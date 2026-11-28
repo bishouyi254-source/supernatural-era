@@ -1,0 +1,2009 @@
+{
+  "schema_version": 1,
+  "atlas_id": "shared-ui-phase05",
+  "image": "atlas/shared-ui-atlas-v1.png",
+  "size": [
+    4096,
+    512
+  ],
+  "sprites": {
+    "card-cooldown-v1": {
+      "id": "card-cooldown-v1",
+      "semantic_name": "card-cooldown-v1",
+      "component_id": "card",
+      "state": "cooldown",
+      "source_path": "assets/shared/frames/card-cooldown-v1.png",
+      "region": [
+        6,
+        6,
+        184,
+        203
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "card-default-v1": {
+      "id": "card-default-v1",
+      "semantic_name": "card-default-v1",
+      "component_id": "card",
+      "state": "default",
+      "source_path": "assets/shared/frames/card-default-v1.png",
+      "region": [
+        196,
+        6,
+        184,
+        203
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "card-disabled-v1": {
+      "id": "card-disabled-v1",
+      "semantic_name": "card-disabled-v1",
+      "component_id": "card",
+      "state": "disabled",
+      "source_path": "assets/shared/frames/card-disabled-v1.png",
+      "region": [
+        386,
+        6,
+        184,
+        203
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "card-locked-v1": {
+      "id": "card-locked-v1",
+      "semantic_name": "card-locked-v1",
+      "component_id": "card",
+      "state": "locked",
+      "source_path": "assets/shared/frames/card-locked-v1.png",
+      "region": [
+        576,
+        6,
+        184,
+        203
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "card-selected-v1": {
+      "id": "card-selected-v1",
+      "semantic_name": "card-selected-v1",
+      "component_id": "card",
+      "state": "selected",
+      "source_path": "assets/shared/frames/card-selected-v1.png",
+      "region": [
+        766,
+        6,
+        184,
+        203
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "effect-action-line-v1": {
+      "id": "effect-action-line-v1",
+      "semantic_name": "effect-action-line-v1",
+      "component_id": "effect",
+      "state": "default",
+      "source_path": "assets/shared/effect-action-line-v1.png",
+      "region": [
+        956,
+        6,
+        320,
+        160
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "effect-suppression-ring-v1": {
+      "id": "effect-suppression-ring-v1",
+      "semantic_name": "effect-suppression-ring-v1",
+      "component_id": "effect",
+      "state": "default",
+      "source_path": "assets/shared/effect-suppression-ring-v1.png",
+      "region": [
+        1282,
+        6,
+        320,
+        160
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "panel-default-v1": {
+      "id": "panel-default-v1",
+      "semantic_name": "panel-default-v1",
+      "component_id": "panel",
+      "state": "default",
+      "source_path": "assets/shared/frames/panel-default-v1.png",
+      "region": [
+        1608,
+        6,
+        260,
+        147
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "9-slice",
+        "margins": [
+          18,
+          18,
+          18,
+          18
+        ]
+      }
+    },
+    "panel-disabled-v1": {
+      "id": "panel-disabled-v1",
+      "semantic_name": "panel-disabled-v1",
+      "component_id": "panel",
+      "state": "disabled",
+      "source_path": "assets/shared/frames/panel-disabled-v1.png",
+      "region": [
+        1874,
+        6,
+        260,
+        147
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "9-slice",
+        "margins": [
+          18,
+          18,
+          18,
+          18
+        ]
+      }
+    },
+    "panel-selected-v1": {
+      "id": "panel-selected-v1",
+      "semantic_name": "panel-selected-v1",
+      "component_id": "panel",
+      "state": "selected",
+      "source_path": "assets/shared/frames/panel-selected-v1.png",
+      "region": [
+        2140,
+        6,
+        260,
+        147
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "9-slice",
+        "margins": [
+          18,
+          18,
+          18,
+          18
+        ]
+      }
+    },
+    "node-available-v1": {
+      "id": "node-available-v1",
+      "semantic_name": "node-available-v1",
+      "component_id": "node",
+      "state": "available",
+      "source_path": "assets/shared/node-available-v1.png",
+      "region": [
+        2406,
+        6,
+        128,
+        128
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "node-complete-v1": {
+      "id": "node-complete-v1",
+      "semantic_name": "node-complete-v1",
+      "component_id": "node",
+      "state": "complete",
+      "source_path": "assets/shared/node-complete-v1.png",
+      "region": [
+        2540,
+        6,
+        128,
+        128
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "node-current-v1": {
+      "id": "node-current-v1",
+      "semantic_name": "node-current-v1",
+      "component_id": "node",
+      "state": "current",
+      "source_path": "assets/shared/node-current-v1.png",
+      "region": [
+        2674,
+        6,
+        128,
+        128
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "node-disabled-v1": {
+      "id": "node-disabled-v1",
+      "semantic_name": "node-disabled-v1",
+      "component_id": "node",
+      "state": "disabled",
+      "source_path": "assets/shared/node-disabled-v1.png",
+      "region": [
+        2808,
+        6,
+        128,
+        128
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "node-future-v1": {
+      "id": "node-future-v1",
+      "semantic_name": "node-future-v1",
+      "component_id": "node",
+      "state": "future",
+      "source_path": "assets/shared/node-future-v1.png",
+      "region": [
+        2942,
+        6,
+        128,
+        128
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "node-locked-v1": {
+      "id": "node-locked-v1",
+      "semantic_name": "node-locked-v1",
+      "component_id": "node",
+      "state": "locked",
+      "source_path": "assets/shared/node-locked-v1.png",
+      "region": [
+        3076,
+        6,
+        128,
+        128
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "node-selected-v1": {
+      "id": "node-selected-v1",
+      "semantic_name": "node-selected-v1",
+      "component_id": "node",
+      "state": "selected",
+      "source_path": "assets/shared/node-selected-v1.png",
+      "region": [
+        3210,
+        6,
+        128,
+        128
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "legacy-icon-blade-default-v1": {
+      "id": "legacy-icon-blade-default-v1",
+      "semantic_name": "legacy-icon-blade-default-v1",
+      "component_id": "legacy-icon",
+      "state": "default",
+      "source_path": "assets/reused/icon-blade-default-v1.png",
+      "region": [
+        3344,
+        6,
+        112,
+        112
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "legacy-icon-briefcase-default-v1": {
+      "id": "legacy-icon-briefcase-default-v1",
+      "semantic_name": "legacy-icon-briefcase-default-v1",
+      "component_id": "legacy-icon",
+      "state": "default",
+      "source_path": "assets/reused/icon-briefcase-default-v1.png",
+      "region": [
+        3462,
+        6,
+        112,
+        112
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "legacy-icon-cassette-default-v1": {
+      "id": "legacy-icon-cassette-default-v1",
+      "semantic_name": "legacy-icon-cassette-default-v1",
+      "component_id": "legacy-icon",
+      "state": "default",
+      "source_path": "assets/reused/icon-cassette-default-v1.png",
+      "region": [
+        3580,
+        6,
+        112,
+        112
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "legacy-icon-eye-default-v1": {
+      "id": "legacy-icon-eye-default-v1",
+      "semantic_name": "legacy-icon-eye-default-v1",
+      "component_id": "legacy-icon",
+      "state": "default",
+      "source_path": "assets/reused/icon-eye-default-v1.png",
+      "region": [
+        3698,
+        6,
+        112,
+        112
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "legacy-icon-hand-default-v1": {
+      "id": "legacy-icon-hand-default-v1",
+      "semantic_name": "legacy-icon-hand-default-v1",
+      "component_id": "legacy-icon",
+      "state": "default",
+      "source_path": "assets/reused/icon-hand-default-v1.png",
+      "region": [
+        3816,
+        6,
+        112,
+        112
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "legacy-icon-retreat-default-v1": {
+      "id": "legacy-icon-retreat-default-v1",
+      "semantic_name": "legacy-icon-retreat-default-v1",
+      "component_id": "legacy-icon",
+      "state": "default",
+      "source_path": "assets/reused/icon-retreat-default-v1.png",
+      "region": [
+        3934,
+        6,
+        112,
+        112
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "legacy-icon-rule-book-default-v1": {
+      "id": "legacy-icon-rule-book-default-v1",
+      "semantic_name": "legacy-icon-rule-book-default-v1",
+      "component_id": "legacy-icon",
+      "state": "default",
+      "source_path": "assets/reused/icon-rule-book-default-v1.png",
+      "region": [
+        6,
+        215,
+        112,
+        112
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "legacy-icon-status-default-v1": {
+      "id": "legacy-icon-status-default-v1",
+      "semantic_name": "legacy-icon-status-default-v1",
+      "component_id": "legacy-icon",
+      "state": "default",
+      "source_path": "assets/reused/icon-status-default-v1.png",
+      "region": [
+        124,
+        215,
+        112,
+        112
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "legacy-icon-warning-default-v1": {
+      "id": "legacy-icon-warning-default-v1",
+      "semantic_name": "legacy-icon-warning-default-v1",
+      "component_id": "legacy-icon",
+      "state": "default",
+      "source_path": "assets/reused/icon-warning-default-v1.png",
+      "region": [
+        242,
+        215,
+        112,
+        112
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "icon-arrow-default-v1": {
+      "id": "icon-arrow-default-v1",
+      "semantic_name": "icon-arrow-default-v1",
+      "component_id": "icon",
+      "state": "default",
+      "source_path": "assets/shared/icon-arrow-default-v1.png",
+      "region": [
+        360,
+        215,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "icon-back-default-v1": {
+      "id": "icon-back-default-v1",
+      "semantic_name": "icon-back-default-v1",
+      "component_id": "icon",
+      "state": "default",
+      "source_path": "assets/shared/icon-back-default-v1.png",
+      "region": [
+        462,
+        215,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "icon-bag-default-v1": {
+      "id": "icon-bag-default-v1",
+      "semantic_name": "icon-bag-default-v1",
+      "component_id": "icon",
+      "state": "default",
+      "source_path": "assets/shared/icon-bag-default-v1.png",
+      "region": [
+        564,
+        215,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "icon-body-default-v1": {
+      "id": "icon-body-default-v1",
+      "semantic_name": "icon-body-default-v1",
+      "component_id": "icon",
+      "state": "default",
+      "source_path": "assets/shared/icon-body-default-v1.png",
+      "region": [
+        666,
+        215,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "icon-book-default-v1": {
+      "id": "icon-book-default-v1",
+      "semantic_name": "icon-book-default-v1",
+      "component_id": "icon",
+      "state": "default",
+      "source_path": "assets/shared/icon-book-default-v1.png",
+      "region": [
+        768,
+        215,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "icon-burden-default-v1": {
+      "id": "icon-burden-default-v1",
+      "semantic_name": "icon-burden-default-v1",
+      "component_id": "icon",
+      "state": "default",
+      "source_path": "assets/shared/icon-burden-default-v1.png",
+      "region": [
+        870,
+        215,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "icon-check-default-v1": {
+      "id": "icon-check-default-v1",
+      "semantic_name": "icon-check-default-v1",
+      "component_id": "icon",
+      "state": "default",
+      "source_path": "assets/shared/icon-check-default-v1.png",
+      "region": [
+        972,
+        215,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "icon-document-default-v1": {
+      "id": "icon-document-default-v1",
+      "semantic_name": "icon-document-default-v1",
+      "component_id": "icon",
+      "state": "default",
+      "source_path": "assets/shared/icon-document-default-v1.png",
+      "region": [
+        1074,
+        215,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "icon-door-default-v1": {
+      "id": "icon-door-default-v1",
+      "semantic_name": "icon-door-default-v1",
+      "component_id": "icon",
+      "state": "default",
+      "source_path": "assets/shared/icon-door-default-v1.png",
+      "region": [
+        1176,
+        215,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "icon-elite-default-v1": {
+      "id": "icon-elite-default-v1",
+      "semantic_name": "icon-elite-default-v1",
+      "component_id": "icon",
+      "state": "default",
+      "source_path": "assets/shared/icon-elite-default-v1.png",
+      "region": [
+        1278,
+        215,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "icon-encounter-default-v1": {
+      "id": "icon-encounter-default-v1",
+      "semantic_name": "icon-encounter-default-v1",
+      "component_id": "icon",
+      "state": "default",
+      "source_path": "assets/shared/icon-encounter-default-v1.png",
+      "region": [
+        1380,
+        215,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "icon-energy-default-v1": {
+      "id": "icon-energy-default-v1",
+      "semantic_name": "icon-energy-default-v1",
+      "component_id": "icon",
+      "state": "default",
+      "source_path": "assets/shared/icon-energy-default-v1.png",
+      "region": [
+        1482,
+        215,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "icon-event-default-v1": {
+      "id": "icon-event-default-v1",
+      "semantic_name": "icon-event-default-v1",
+      "component_id": "icon",
+      "state": "default",
+      "source_path": "assets/shared/icon-event-default-v1.png",
+      "region": [
+        1584,
+        215,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "icon-filter-default-v1": {
+      "id": "icon-filter-default-v1",
+      "semantic_name": "icon-filter-default-v1",
+      "component_id": "icon",
+      "state": "default",
+      "source_path": "assets/shared/icon-filter-default-v1.png",
+      "region": [
+        1686,
+        215,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "icon-gear-default-v1": {
+      "id": "icon-gear-default-v1",
+      "semantic_name": "icon-gear-default-v1",
+      "component_id": "icon",
+      "state": "default",
+      "source_path": "assets/shared/icon-gear-default-v1.png",
+      "region": [
+        1788,
+        215,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "icon-ghost-default-v1": {
+      "id": "icon-ghost-default-v1",
+      "semantic_name": "icon-ghost-default-v1",
+      "component_id": "icon",
+      "state": "default",
+      "source_path": "assets/shared/icon-ghost-default-v1.png",
+      "region": [
+        1890,
+        215,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "icon-lock-default-v1": {
+      "id": "icon-lock-default-v1",
+      "semantic_name": "icon-lock-default-v1",
+      "component_id": "icon",
+      "state": "default",
+      "source_path": "assets/shared/icon-lock-default-v1.png",
+      "region": [
+        1992,
+        215,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "icon-map-default-v1": {
+      "id": "icon-map-default-v1",
+      "semantic_name": "icon-map-default-v1",
+      "component_id": "icon",
+      "state": "default",
+      "source_path": "assets/shared/icon-map-default-v1.png",
+      "region": [
+        2094,
+        215,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "icon-minus-default-v1": {
+      "id": "icon-minus-default-v1",
+      "semantic_name": "icon-minus-default-v1",
+      "component_id": "icon",
+      "state": "default",
+      "source_path": "assets/shared/icon-minus-default-v1.png",
+      "region": [
+        2196,
+        215,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "icon-person-default-v1": {
+      "id": "icon-person-default-v1",
+      "semantic_name": "icon-person-default-v1",
+      "component_id": "icon",
+      "state": "default",
+      "source_path": "assets/shared/icon-person-default-v1.png",
+      "region": [
+        2298,
+        215,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "icon-puzzle-default-v1": {
+      "id": "icon-puzzle-default-v1",
+      "semantic_name": "icon-puzzle-default-v1",
+      "component_id": "icon",
+      "state": "default",
+      "source_path": "assets/shared/icon-puzzle-default-v1.png",
+      "region": [
+        2400,
+        215,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "icon-rest-default-v1": {
+      "id": "icon-rest-default-v1",
+      "semantic_name": "icon-rest-default-v1",
+      "component_id": "icon",
+      "state": "default",
+      "source_path": "assets/shared/icon-rest-default-v1.png",
+      "region": [
+        2502,
+        215,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "icon-revival-default-v1": {
+      "id": "icon-revival-default-v1",
+      "semantic_name": "icon-revival-default-v1",
+      "component_id": "icon",
+      "state": "default",
+      "source_path": "assets/shared/icon-revival-default-v1.png",
+      "region": [
+        2604,
+        215,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "icon-source-default-v1": {
+      "id": "icon-source-default-v1",
+      "semantic_name": "icon-source-default-v1",
+      "component_id": "icon",
+      "state": "default",
+      "source_path": "assets/shared/icon-source-default-v1.png",
+      "region": [
+        2706,
+        215,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "icon-supply-default-v1": {
+      "id": "icon-supply-default-v1",
+      "semantic_name": "icon-supply-default-v1",
+      "component_id": "icon",
+      "state": "default",
+      "source_path": "assets/shared/icon-supply-default-v1.png",
+      "region": [
+        2808,
+        215,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "icon-swap-default-v1": {
+      "id": "icon-swap-default-v1",
+      "semantic_name": "icon-swap-default-v1",
+      "component_id": "icon",
+      "state": "default",
+      "source_path": "assets/shared/icon-swap-default-v1.png",
+      "region": [
+        2910,
+        215,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "icon-sync-default-v1": {
+      "id": "icon-sync-default-v1",
+      "semantic_name": "icon-sync-default-v1",
+      "component_id": "icon",
+      "state": "default",
+      "source_path": "assets/shared/icon-sync-default-v1.png",
+      "region": [
+        3012,
+        215,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "icon-tree-default-v1": {
+      "id": "icon-tree-default-v1",
+      "semantic_name": "icon-tree-default-v1",
+      "component_id": "icon",
+      "state": "default",
+      "source_path": "assets/shared/icon-tree-default-v1.png",
+      "region": [
+        3114,
+        215,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "icon-warning-default-v1": {
+      "id": "icon-warning-default-v1",
+      "semantic_name": "icon-warning-default-v1",
+      "component_id": "icon",
+      "state": "default",
+      "source_path": "assets/shared/icon-warning-default-v1.png",
+      "region": [
+        3216,
+        215,
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "primary-default-v1": {
+      "id": "primary-default-v1",
+      "semantic_name": "primary-default-v1",
+      "component_id": "primary",
+      "state": "default",
+      "source_path": "assets/shared/frames/primary-default-v1.png",
+      "region": [
+        3318,
+        215,
+        260,
+        87
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "9-slice",
+        "margins": [
+          18,
+          18,
+          18,
+          18
+        ]
+      }
+    },
+    "primary-disabled-v1": {
+      "id": "primary-disabled-v1",
+      "semantic_name": "primary-disabled-v1",
+      "component_id": "primary",
+      "state": "disabled",
+      "source_path": "assets/shared/frames/primary-disabled-v1.png",
+      "region": [
+        3584,
+        215,
+        260,
+        87
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "9-slice",
+        "margins": [
+          18,
+          18,
+          18,
+          18
+        ]
+      }
+    },
+    "primary-hover-v1": {
+      "id": "primary-hover-v1",
+      "semantic_name": "primary-hover-v1",
+      "component_id": "primary",
+      "state": "hover",
+      "source_path": "assets/shared/frames/primary-hover-v1.png",
+      "region": [
+        6,
+        333,
+        260,
+        87
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "9-slice",
+        "margins": [
+          18,
+          18,
+          18,
+          18
+        ]
+      }
+    },
+    "primary-pressed-v1": {
+      "id": "primary-pressed-v1",
+      "semantic_name": "primary-pressed-v1",
+      "component_id": "primary",
+      "state": "pressed",
+      "source_path": "assets/shared/frames/primary-pressed-v1.png",
+      "region": [
+        272,
+        333,
+        260,
+        87
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "9-slice",
+        "margins": [
+          18,
+          18,
+          18,
+          18
+        ]
+      }
+    },
+    "secondary-default-v1": {
+      "id": "secondary-default-v1",
+      "semantic_name": "secondary-default-v1",
+      "component_id": "secondary",
+      "state": "default",
+      "source_path": "assets/shared/frames/secondary-default-v1.png",
+      "region": [
+        538,
+        333,
+        260,
+        87
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "9-slice",
+        "margins": [
+          18,
+          18,
+          18,
+          18
+        ]
+      }
+    },
+    "secondary-disabled-v1": {
+      "id": "secondary-disabled-v1",
+      "semantic_name": "secondary-disabled-v1",
+      "component_id": "secondary",
+      "state": "disabled",
+      "source_path": "assets/shared/frames/secondary-disabled-v1.png",
+      "region": [
+        804,
+        333,
+        260,
+        87
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "9-slice",
+        "margins": [
+          18,
+          18,
+          18,
+          18
+        ]
+      }
+    },
+    "secondary-hover-v1": {
+      "id": "secondary-hover-v1",
+      "semantic_name": "secondary-hover-v1",
+      "component_id": "secondary",
+      "state": "hover",
+      "source_path": "assets/shared/frames/secondary-hover-v1.png",
+      "region": [
+        1070,
+        333,
+        260,
+        87
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "9-slice",
+        "margins": [
+          18,
+          18,
+          18,
+          18
+        ]
+      }
+    },
+    "secondary-pressed-v1": {
+      "id": "secondary-pressed-v1",
+      "semantic_name": "secondary-pressed-v1",
+      "component_id": "secondary",
+      "state": "pressed",
+      "source_path": "assets/shared/frames/secondary-pressed-v1.png",
+      "region": [
+        1336,
+        333,
+        260,
+        87
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "9-slice",
+        "margins": [
+          18,
+          18,
+          18,
+          18
+        ]
+      }
+    },
+    "secondary-selected-v1": {
+      "id": "secondary-selected-v1",
+      "semantic_name": "secondary-selected-v1",
+      "component_id": "secondary",
+      "state": "selected",
+      "source_path": "assets/shared/frames/secondary-selected-v1.png",
+      "region": [
+        1602,
+        333,
+        260,
+        87
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "9-slice",
+        "margins": [
+          18,
+          18,
+          18,
+          18
+        ]
+      }
+    },
+    "route-line-available-v1": {
+      "id": "route-line-available-v1",
+      "semantic_name": "route-line-available-v1",
+      "component_id": "route-line",
+      "state": "available",
+      "source_path": "assets/shared/route-line-available-v1.png",
+      "region": [
+        1868,
+        333,
+        256,
+        40
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "route-line-complete-v1": {
+      "id": "route-line-complete-v1",
+      "semantic_name": "route-line-complete-v1",
+      "component_id": "route-line",
+      "state": "complete",
+      "source_path": "assets/shared/route-line-complete-v1.png",
+      "region": [
+        2130,
+        333,
+        256,
+        40
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "route-line-disabled-v1": {
+      "id": "route-line-disabled-v1",
+      "semantic_name": "route-line-disabled-v1",
+      "component_id": "route-line",
+      "state": "disabled",
+      "source_path": "assets/shared/route-line-disabled-v1.png",
+      "region": [
+        2392,
+        333,
+        256,
+        40
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "route-line-future-v2": {
+      "id": "route-line-future-v2",
+      "semantic_name": "route-line-future-v2",
+      "component_id": "route-line",
+      "state": "future",
+      "source_path": "assets/shared/route-line-future-v2.png",
+      "region": [
+        2654,
+        333,
+        256,
+        40
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "route-line-selected-v1": {
+      "id": "route-line-selected-v1",
+      "semantic_name": "route-line-selected-v1",
+      "component_id": "route-line",
+      "state": "selected",
+      "source_path": "assets/shared/route-line-selected-v1.png",
+      "region": [
+        2916,
+        333,
+        256,
+        40
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "meter-body-v1": {
+      "id": "meter-body-v1",
+      "semantic_name": "meter-body-v1",
+      "component_id": "meter",
+      "state": "body",
+      "source_path": "assets/shared/meter-body-v1.png",
+      "region": [
+        3178,
+        333,
+        240,
+        24
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "9-slice",
+        "margins": [
+          4,
+          4,
+          4,
+          4
+        ]
+      }
+    },
+    "meter-burden-v1": {
+      "id": "meter-burden-v1",
+      "semantic_name": "meter-burden-v1",
+      "component_id": "meter",
+      "state": "burden",
+      "source_path": "assets/shared/meter-burden-v1.png",
+      "region": [
+        3424,
+        333,
+        240,
+        24
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "9-slice",
+        "margins": [
+          4,
+          4,
+          4,
+          4
+        ]
+      }
+    },
+    "meter-energy-v1": {
+      "id": "meter-energy-v1",
+      "semantic_name": "meter-energy-v1",
+      "component_id": "meter",
+      "state": "energy",
+      "source_path": "assets/shared/meter-energy-v1.png",
+      "region": [
+        3670,
+        333,
+        240,
+        24
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "9-slice",
+        "margins": [
+          4,
+          4,
+          4,
+          4
+        ]
+      }
+    },
+    "meter-revival-v1": {
+      "id": "meter-revival-v1",
+      "semantic_name": "meter-revival-v1",
+      "component_id": "meter",
+      "state": "revival",
+      "source_path": "assets/shared/meter-revival-v1.png",
+      "region": [
+        6,
+        426,
+        240,
+        24
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "9-slice",
+        "margins": [
+          4,
+          4,
+          4,
+          4
+        ]
+      }
+    },
+    "meter-track-v1": {
+      "id": "meter-track-v1",
+      "semantic_name": "meter-track-v1",
+      "component_id": "meter",
+      "state": "track",
+      "source_path": "assets/shared/meter-track-v1.png",
+      "region": [
+        252,
+        426,
+        240,
+        24
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "rotated": false,
+      "slice": {
+        "type": "9-slice",
+        "margins": [
+          4,
+          4,
+          4,
+          4
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "project_id": "supernatural-era-phase-05",
+  "engine": "generic HTML/CSS/JS asset handoff only, no runtime behavior",
+  "assets_manifest": "asset-manifest.json",
+  "component_bindings": "component-bindings.json",
+  "atlas": "atlas/generic-atlas-v2.json",
+  "atlas_png": "atlas/shared-ui-atlas-v1.png",
+  "style_contract": "contracts/style-contract.yaml",
+  "pages": {
+    "lobby": {
+      "desktop": "previews/desktop/lobby-1920x1080-final.png",
+      "mobile": "previews/mobile/lobby-390x844-final.png",
+      "source_reference": "references/lobby-approved-v2.png"
+    },
+    "route": {
+      "desktop": "previews/desktop/route-1920x1080-final.png",
+      "mobile": "previews/mobile/route-390x844-final.png",
+      "source_reference": "references/route-v2.png"
+    },
+    "combat": {
+      "desktop": "previews/desktop/combat-1920x1080-final.png",
+      "mobile": "previews/mobile/combat-390x844-final.png",
+      "source_reference": "references/combat-v1.png"
+    },
+    "build": {
+      "desktop": "previews/desktop/build-1920x1080-final.png",
+      "mobile": "previews/mobile/build-390x844-final.png",
+      "source_reference": "references/build-v2.png"
+    }
+  },
+  "source_of_truth": "existing state and available/act; UI cannot decide ownership, rewards, action legality or capacity",
+  "excluded": "settlement UI stays existing production version",
+  "route_mapping": {
+    "nodes": "render at supplied position using ring state + icon",
+    "edges": "draw independently between endpoints; no fixed graph in background",
+    "future_example": [
+      [
+        "当前位置",
+        "遭遇"
+      ],
+      [
+        "当前位置",
+        "事件"
+      ],
+      [
+        "遭遇",
+        "物资"
+      ],
+      [
+        "遭遇",
+        "休整"
+      ],
+      [
+        "事件",
+        "休整"
+      ],
+      [
+        "物资",
+        "战斗"
+      ],
+      [
+        "休整",
+        "战斗"
+      ],
+      [
+        "休整",
+        "精英"
+      ],
+      [
+        "战斗",
+        "源头"
+      ],
+      [
+        "精英",
+        "源头"
+      ]
+    ],
+    "example_only": true
+  },
+  "mobile": "four independent 390x844 layouts; 48px effective touch targets and safe areas required at implementation; runtime unverified"
+}

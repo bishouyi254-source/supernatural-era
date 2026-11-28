@@ -1,0 +1,2010 @@
+{
+  "base_sha256": "b601210480e640981895bae522845f30e36a0d0ed2042b2ba214a7060790a713",
+  "delta_sha256": "f42dd8b05c22a8292b31cd9803c19628316b8259922e96ed2a20abbb04b3d2ec",
+  "assets": [
+    {
+      "id": "lobby-background-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/lobby/lobby-background-v1.png",
+      "path": "assets/phase15/lobby/lobby-background-v1.png",
+      "sha256": "8ef668f70d553c7a64324a5bbc95bc7f6c1eb58da88fc35273dbbbcf30121631",
+      "dimensions": [
+        1672,
+        941
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "route-background-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/route/route-background-v1.png",
+      "path": "assets/phase15/route/route-background-v1.png",
+      "sha256": "79af5361a3b42ea3b9e4c9c869a84258e092354c61f37db06dee4bd88970f102",
+      "dimensions": [
+        1672,
+        941
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "combat-background-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/combat/combat-background-v1.png",
+      "path": "assets/phase15/combat/combat-background-v1.png",
+      "sha256": "d9caa65815a281761fe41d29d05c6e5829dc8b79bdf315c431fdff1c4b2b9f0e",
+      "dimensions": [
+        1672,
+        941
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "hero-standing-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/hero-standing-v1.png",
+      "path": "assets/phase15/shared/hero-standing-v1.png",
+      "sha256": "9bac583ac23ae36b0a5fa40c5ec3cf2df6555bc2472ddecefe7002b0af1f8e67",
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "hero-battle-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/combat/hero-battle-v1.png",
+      "path": "assets/phase15/combat/hero-battle-v1.png",
+      "sha256": "84633d7dda59ca096aec55c6f7f7b4800b41285ead76739a538341912c98be72",
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "unidentified-anomaly-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/combat/unidentified-anomaly-v1.png",
+      "path": "assets/phase15/combat/unidentified-anomaly-v1.png",
+      "sha256": "802bde035d33cac2eb4bb4346efa666f66fcf346abe186d3e861f231f18f0b72",
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "cassette-art-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/build/cassette-art-v1.png",
+      "path": "assets/phase15/build/cassette-art-v1.png",
+      "sha256": "e993bdbe7b88cd606e89bbc569cdcf2d12714a835174f0e7eec0391321f6ea80",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "echo-phone-art-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/build/echo-phone-art-v1.png",
+      "path": "assets/phase15/build/echo-phone-art-v1.png",
+      "sha256": "ec4e615244e18976c91519ec2b9a4fafe10b2bdc1d50f5c1530c7fecfdfceffc",
+      "dimensions": [
+        1605,
+        980
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "hero-avatar-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/hero-avatar-v1.png",
+      "path": "assets/phase15/shared/hero-avatar-v1.png",
+      "sha256": "8c5f4243b706fd7dc10728c229ece2534cf4868ec8cc1825299bbb14883c4ef1",
+      "dimensions": [
+        256,
+        256
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "game-logo-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/game-logo-v1.png",
+      "path": "assets/phase15/shared/game-logo-v1.png",
+      "sha256": "2af9486455ca3efa8b35940772b166e6fd80b3448057b535a6e3f03457ad4d88",
+      "dimensions": [
+        620,
+        175
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "legacy-icon-blade-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/reused/icon-blade-default-v1.png",
+      "path": "assets/phase15/reused/icon-blade-default-v1.png",
+      "sha256": "b489350f761b6faf751ab87cc1be88fd7e70f31788bdfb1957830cfc86e7c10e",
+      "dimensions": [
+        112,
+        112
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "legacy-icon-briefcase-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/reused/icon-briefcase-default-v1.png",
+      "path": "assets/phase15/reused/icon-briefcase-default-v1.png",
+      "sha256": "e07b90585b278a6b42f9d034d42633d550dd05c69e6dc9c0d87d774c07078b81",
+      "dimensions": [
+        112,
+        112
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "legacy-icon-cassette-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/reused/icon-cassette-default-v1.png",
+      "path": "assets/phase15/reused/icon-cassette-default-v1.png",
+      "sha256": "d6d41ee5e4d4276236487ccdfa152f4c3227adc16a270f17b3f5fdded8b588aa",
+      "dimensions": [
+        112,
+        112
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "legacy-icon-eye-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/reused/icon-eye-default-v1.png",
+      "path": "assets/phase15/reused/icon-eye-default-v1.png",
+      "sha256": "61f3e5e6e95bab91358fc45dc796459e21328a37c08e15ec6044f73d3cebbef8",
+      "dimensions": [
+        112,
+        112
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "legacy-icon-hand-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/reused/icon-hand-default-v1.png",
+      "path": "assets/phase15/reused/icon-hand-default-v1.png",
+      "sha256": "84fe083ae5a6603a6f0e2c70ea9fce33e67651fe15bbb69cfb83ff017904e567",
+      "dimensions": [
+        112,
+        112
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "legacy-icon-retreat-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/reused/icon-retreat-default-v1.png",
+      "path": "assets/phase15/reused/icon-retreat-default-v1.png",
+      "sha256": "d8ef94c38ec10fbbf7861eccf66395cdfbf8c0590fbdc9b88e8f818eeee88816",
+      "dimensions": [
+        112,
+        112
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "legacy-icon-rule-book-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/reused/icon-rule-book-default-v1.png",
+      "path": "assets/phase15/reused/icon-rule-book-default-v1.png",
+      "sha256": "afa9d3031df002f99278ade30b26822c5439dfce14c6ba6c8e9c7a02f010590b",
+      "dimensions": [
+        112,
+        112
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "legacy-icon-status-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/reused/icon-status-default-v1.png",
+      "path": "assets/phase15/reused/icon-status-default-v1.png",
+      "sha256": "2053c2f89981db225f331268d0346ba96cbfa95ad08fcd6330278ac3cc1863ed",
+      "dimensions": [
+        112,
+        112
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "legacy-icon-warning-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/reused/icon-warning-default-v1.png",
+      "path": "assets/phase15/reused/icon-warning-default-v1.png",
+      "sha256": "dd22f756f001982efa78fd614c4208093dbc994f18f5bc018f068deb3693ee34",
+      "dimensions": [
+        112,
+        112
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "effect-action-line-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/effect-action-line-v1.png",
+      "path": "assets/phase15/shared/effect-action-line-v1.png",
+      "sha256": "e6b17b0e9875ead40f0684b4350a6709048683177aa19bf77ccc0c24a28b3ffa",
+      "dimensions": [
+        320,
+        160
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "effect-suppression-ring-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/effect-suppression-ring-v1.png",
+      "path": "assets/phase15/shared/effect-suppression-ring-v1.png",
+      "sha256": "7bc01fdea62498b6b175b10098027171cab32a376ed615d2de7a5caf38b3c347",
+      "dimensions": [
+        320,
+        160
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "icon-arrow-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/icon-arrow-default-v1.png",
+      "path": "assets/phase15/shared/icon-arrow-default-v1.png",
+      "sha256": "940b6b07074652e7d17844fa192318aea6e9090c12d8225f325c633d9f46d8a2",
+      "dimensions": [
+        96,
+        96
+      ],
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "icon-back-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/icon-back-default-v1.png",
+      "path": "assets/phase15/shared/icon-back-default-v1.png",
+      "sha256": "d1d420cdf19c3e964b10c1ecd6480fed92f46d18e6aecd1c2f0a0d1c097b92f9",
+      "dimensions": [
+        96,
+        96
+      ],
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "icon-bag-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/icon-bag-default-v1.png",
+      "path": "assets/phase15/shared/icon-bag-default-v1.png",
+      "sha256": "65a8a0657e2ff1b677ecba65b73afc4e17352d640db289f843c833b359814ec7",
+      "dimensions": [
+        96,
+        96
+      ],
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "icon-body-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/icon-body-default-v1.png",
+      "path": "assets/phase15/shared/icon-body-default-v1.png",
+      "sha256": "4b94130f0ead418fca1e2dd203f8de05fe6326a451aa0e4cea2e28892e4b05b8",
+      "dimensions": [
+        96,
+        96
+      ],
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "icon-book-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/icon-book-default-v1.png",
+      "path": "assets/phase15/shared/icon-book-default-v1.png",
+      "sha256": "9ffaba843896e12eddcc38714b2d681af3c6d4da704cdb716b8a32c190c8d4f7",
+      "dimensions": [
+        96,
+        96
+      ],
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "icon-burden-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/icon-burden-default-v1.png",
+      "path": "assets/phase15/shared/icon-burden-default-v1.png",
+      "sha256": "72cb0de3cff5792e3e47d6bb129da6d94cbcff24ee9f41572043d7b5fc4c5bee",
+      "dimensions": [
+        96,
+        96
+      ],
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "icon-check-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/icon-check-default-v1.png",
+      "path": "assets/phase15/shared/icon-check-default-v1.png",
+      "sha256": "3b66a0af3403eef34cb2f08b12276a14c57f769225a40711a028d0607fde0209",
+      "dimensions": [
+        96,
+        96
+      ],
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "icon-document-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/icon-document-default-v1.png",
+      "path": "assets/phase15/shared/icon-document-default-v1.png",
+      "sha256": "d58b0de412db02335b4ab5aa42ded65ddd5f88e95ef0fd3480796613079dd1d9",
+      "dimensions": [
+        96,
+        96
+      ],
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "icon-door-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/icon-door-default-v1.png",
+      "path": "assets/phase15/shared/icon-door-default-v1.png",
+      "sha256": "2e382a0947586fce1b24f683fffaec41cf1f42fe57781e033c5a4fbafd2face1",
+      "dimensions": [
+        96,
+        96
+      ],
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "icon-elite-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/icon-elite-default-v1.png",
+      "path": "assets/phase15/shared/icon-elite-default-v1.png",
+      "sha256": "a1ae53b5ba3382531edc4d9bdd4e6d118360b0bd11c89025f482171484b7c0c0",
+      "dimensions": [
+        96,
+        96
+      ],
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "icon-encounter-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/icon-encounter-default-v1.png",
+      "path": "assets/phase15/shared/icon-encounter-default-v1.png",
+      "sha256": "b1f0d5d10742b3c5f2247b848e57a796d6a635b2995c3bdefc611291460c0cf5",
+      "dimensions": [
+        96,
+        96
+      ],
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "icon-energy-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/icon-energy-default-v1.png",
+      "path": "assets/phase15/shared/icon-energy-default-v1.png",
+      "sha256": "679fc41b4e9c88adbdce4ea18e1b1aa9d3eed5d2e4e6a58963ff5c20ee2eb31e",
+      "dimensions": [
+        96,
+        96
+      ],
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "icon-event-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/icon-event-default-v1.png",
+      "path": "assets/phase15/shared/icon-event-default-v1.png",
+      "sha256": "bca74d1f4d1c6da5b46a7c491e6d994f91198e6a68c4396d66decf83a52b5888",
+      "dimensions": [
+        96,
+        96
+      ],
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "icon-filter-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/icon-filter-default-v1.png",
+      "path": "assets/phase15/shared/icon-filter-default-v1.png",
+      "sha256": "7bd37349e4e9e15fceb6863c5be7cb4de2110cfc46392d99309be24661e82b04",
+      "dimensions": [
+        96,
+        96
+      ],
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "icon-gear-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/icon-gear-default-v1.png",
+      "path": "assets/phase15/shared/icon-gear-default-v1.png",
+      "sha256": "bd87eb41e7d9dffc378431888d41980a569cc0a457eb39c4553bc1d3d29e35a6",
+      "dimensions": [
+        96,
+        96
+      ],
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "icon-ghost-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/icon-ghost-default-v1.png",
+      "path": "assets/phase15/shared/icon-ghost-default-v1.png",
+      "sha256": "83626203515dd19b19a17b50085ee82778dbbd679a30b1beaee3dc0e55e8ea41",
+      "dimensions": [
+        96,
+        96
+      ],
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "icon-lock-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/icon-lock-default-v1.png",
+      "path": "assets/phase15/shared/icon-lock-default-v1.png",
+      "sha256": "054c123da145d1826af29c2de802733ac2a748fadf2faf7cf1b625757635cbd8",
+      "dimensions": [
+        96,
+        96
+      ],
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "icon-map-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/icon-map-default-v1.png",
+      "path": "assets/phase15/shared/icon-map-default-v1.png",
+      "sha256": "cc2c452a2a2c6145c1c88f9b83d38f7533da4edbaef48fb586385a24b6ed9a2f",
+      "dimensions": [
+        96,
+        96
+      ],
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "icon-minus-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/icon-minus-default-v1.png",
+      "path": "assets/phase15/shared/icon-minus-default-v1.png",
+      "sha256": "a181945922b377bfda0e9826ca88cce908749b959b4a84cc672bd69644c53f33",
+      "dimensions": [
+        96,
+        96
+      ],
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "icon-person-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/icon-person-default-v1.png",
+      "path": "assets/phase15/shared/icon-person-default-v1.png",
+      "sha256": "bf9d979c27054ed4d4fd25defebd426ce4daf847667773d61ad53fa8c3c152e6",
+      "dimensions": [
+        96,
+        96
+      ],
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "icon-puzzle-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/icon-puzzle-default-v1.png",
+      "path": "assets/phase15/shared/icon-puzzle-default-v1.png",
+      "sha256": "73bc07ec2a7725b29bef83c8d9473f7ad6c01560496be7bbf803c0fbf371def2",
+      "dimensions": [
+        96,
+        96
+      ],
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "icon-rest-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/icon-rest-default-v1.png",
+      "path": "assets/phase15/shared/icon-rest-default-v1.png",
+      "sha256": "b8ad525f8a08b190f914e988f987c12651c1b7ded2c2d4d605834e2738984ad3",
+      "dimensions": [
+        96,
+        96
+      ],
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "icon-revival-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/icon-revival-default-v1.png",
+      "path": "assets/phase15/shared/icon-revival-default-v1.png",
+      "sha256": "44aedeca0b3f4889fcb01360530be556821bba7522ab17752a991efcd9cb74e5",
+      "dimensions": [
+        96,
+        96
+      ],
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "icon-source-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/icon-source-default-v1.png",
+      "path": "assets/phase15/shared/icon-source-default-v1.png",
+      "sha256": "5c19a7d51003c4405de35c3bbec7a3c8fd7845c889b3aa1e76b1a6fd1bf9d5ae",
+      "dimensions": [
+        96,
+        96
+      ],
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "icon-supply-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/icon-supply-default-v1.png",
+      "path": "assets/phase15/shared/icon-supply-default-v1.png",
+      "sha256": "12789afb21f0cb19085d0d33a76c50d7d17b1d61e9b9aa2a3b12e374d1b2bce9",
+      "dimensions": [
+        96,
+        96
+      ],
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "icon-swap-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/icon-swap-default-v1.png",
+      "path": "assets/phase15/shared/icon-swap-default-v1.png",
+      "sha256": "dd034462e4b109940b2e8518f61dc73e5815a25c36b9ba95fbb70b625dbb1a3d",
+      "dimensions": [
+        96,
+        96
+      ],
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "icon-sync-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/icon-sync-default-v1.png",
+      "path": "assets/phase15/shared/icon-sync-default-v1.png",
+      "sha256": "f4e2154e3809067738f3c4d18e7a8c1654353c031035bfc1327a674d2b9141a7",
+      "dimensions": [
+        96,
+        96
+      ],
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "icon-tree-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/icon-tree-default-v1.png",
+      "path": "assets/phase15/shared/icon-tree-default-v1.png",
+      "sha256": "c36098dd372717caf544c8be3f4d8ce81fc1fc9e26f92745815a7584eae88bd9",
+      "dimensions": [
+        96,
+        96
+      ],
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "icon-warning-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/icon-warning-default-v1.png",
+      "path": "assets/phase15/shared/icon-warning-default-v1.png",
+      "sha256": "50f03d3b07a150bef071ae05206eb4b4aebc243268d5477883142bf46e137dc8",
+      "dimensions": [
+        96,
+        96
+      ],
+      "slice": {
+        "type": "1:1",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "meter-body-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/meter-body-v1.png",
+      "path": "assets/phase15/shared/meter-body-v1.png",
+      "sha256": "06788bb04494c75d48ca7ce97ef3feafde9e73fb6395292a68c59f15a7330aed",
+      "dimensions": [
+        240,
+        24
+      ],
+      "slice": {
+        "type": "9-slice",
+        "margins": [
+          4,
+          4,
+          4,
+          4
+        ]
+      }
+    },
+    {
+      "id": "meter-burden-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/meter-burden-v1.png",
+      "path": "assets/phase15/shared/meter-burden-v1.png",
+      "sha256": "fbd18654532a88c3cda6e0df946a01295d2fbb4a4fd73bb65a5bf4a20be7ae08",
+      "dimensions": [
+        240,
+        24
+      ],
+      "slice": {
+        "type": "9-slice",
+        "margins": [
+          4,
+          4,
+          4,
+          4
+        ]
+      }
+    },
+    {
+      "id": "meter-energy-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/meter-energy-v1.png",
+      "path": "assets/phase15/shared/meter-energy-v1.png",
+      "sha256": "173fd60586c741524f4aac1144dbaca50a021914a42492fdfa24d4092d1391e4",
+      "dimensions": [
+        240,
+        24
+      ],
+      "slice": {
+        "type": "9-slice",
+        "margins": [
+          4,
+          4,
+          4,
+          4
+        ]
+      }
+    },
+    {
+      "id": "meter-revival-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/meter-revival-v1.png",
+      "path": "assets/phase15/shared/meter-revival-v1.png",
+      "sha256": "d847929aa57e9f82027a7b75992c5ec3b244cc3a53f1531584c9ddbbc652bd46",
+      "dimensions": [
+        240,
+        24
+      ],
+      "slice": {
+        "type": "9-slice",
+        "margins": [
+          4,
+          4,
+          4,
+          4
+        ]
+      }
+    },
+    {
+      "id": "meter-track-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/meter-track-v1.png",
+      "path": "assets/phase15/shared/meter-track-v1.png",
+      "sha256": "6b262f263c02424088973d4d0928f33bc9508147f6f001258193e5fc6703f035",
+      "dimensions": [
+        240,
+        24
+      ],
+      "slice": {
+        "type": "9-slice",
+        "margins": [
+          4,
+          4,
+          4,
+          4
+        ]
+      }
+    },
+    {
+      "id": "node-available-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/node-available-v1.png",
+      "path": "assets/phase15/shared/node-available-v1.png",
+      "sha256": "ac65dd723c2849f5c52d3d2b23b4681391dd96d0b7749453be3d3b5b09619887",
+      "dimensions": [
+        128,
+        128
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "node-complete-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/node-complete-v1.png",
+      "path": "assets/phase15/shared/node-complete-v1.png",
+      "sha256": "01638622bed139789fcf5112c6859b6e70148b7484328c21cbdc0a856a703685",
+      "dimensions": [
+        128,
+        128
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "node-current-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/node-current-v1.png",
+      "path": "assets/phase15/shared/node-current-v1.png",
+      "sha256": "09f0ecf4db744ebfe8f5a71090bc1464901efc933f3385fd6e37d6e81d2caa61",
+      "dimensions": [
+        128,
+        128
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "node-disabled-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/node-disabled-v1.png",
+      "path": "assets/phase15/shared/node-disabled-v1.png",
+      "sha256": "8d9305ddafb4c1616b6537749d08f26ed7ec7eff37ca6c07bad787e17b5abe4c",
+      "dimensions": [
+        128,
+        128
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "node-future-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/node-future-v1.png",
+      "path": "assets/phase15/shared/node-future-v1.png",
+      "sha256": "843b5fe1c50cb433ba8bd09499af555c70a893ff7aa855a5f56d37e5bcc00866",
+      "dimensions": [
+        128,
+        128
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "node-locked-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/node-locked-v1.png",
+      "path": "assets/phase15/shared/node-locked-v1.png",
+      "sha256": "843b5fe1c50cb433ba8bd09499af555c70a893ff7aa855a5f56d37e5bcc00866",
+      "dimensions": [
+        128,
+        128
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "node-selected-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/node-selected-v1.png",
+      "path": "assets/phase15/shared/node-selected-v1.png",
+      "sha256": "b6d9e718a37457260328563b5de101ce8ff8c7931b916ec83be7681fb057630f",
+      "dimensions": [
+        128,
+        128
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "route-line-available-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/route-line-available-v1.png",
+      "path": "assets/phase15/shared/route-line-available-v1.png",
+      "sha256": "19d27eb89919bc6dd576eac5b31525463086bc132d0578f8b72e1871c70d6fb1",
+      "dimensions": [
+        256,
+        40
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "route-line-complete-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/route-line-complete-v1.png",
+      "path": "assets/phase15/shared/route-line-complete-v1.png",
+      "sha256": "19d27eb89919bc6dd576eac5b31525463086bc132d0578f8b72e1871c70d6fb1",
+      "dimensions": [
+        256,
+        40
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "route-line-disabled-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/route-line-disabled-v1.png",
+      "path": "assets/phase15/shared/route-line-disabled-v1.png",
+      "sha256": "22718fa06c46a41e4a0ea1be580267515057fd7ce41e893f0b9b23a4479f7bed",
+      "dimensions": [
+        256,
+        40
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "route-line-future-v2",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/route-line-future-v2.png",
+      "path": "assets/phase15/shared/route-line-future-v2.png",
+      "sha256": "23013e1d9d8839aaf8d455bda38b8cdab0599db64c2d87b67a943af504755f58",
+      "dimensions": [
+        256,
+        40
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "route-line-selected-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/route-line-selected-v1.png",
+      "path": "assets/phase15/shared/route-line-selected-v1.png",
+      "sha256": "4cd398e7df6581258a52a317a305702b807c1f6df79e204e5d6cd95984d4c0aa",
+      "dimensions": [
+        256,
+        40
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "card-cooldown-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/frames/card-cooldown-v1.png",
+      "path": "assets/phase15/shared/frames/card-cooldown-v1.png",
+      "sha256": "ebf2a34d193cc1b81d9fe25278f8b31522ad5d7e6b2b4bcfa03d4845a363412d",
+      "dimensions": [
+        184,
+        203
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "card-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/frames/card-default-v1.png",
+      "path": "assets/phase15/shared/frames/card-default-v1.png",
+      "sha256": "9730a1b1be21d149f360c9ecfc01a05a939ba0047aaf76554a8550efdae2c26c",
+      "dimensions": [
+        184,
+        203
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "card-disabled-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/frames/card-disabled-v1.png",
+      "path": "assets/phase15/shared/frames/card-disabled-v1.png",
+      "sha256": "5251ac121cc1305e55a7cc13ada83f60534b26bad6dcc864408b34a69f23f6b4",
+      "dimensions": [
+        184,
+        203
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "card-locked-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/frames/card-locked-v1.png",
+      "path": "assets/phase15/shared/frames/card-locked-v1.png",
+      "sha256": "bfb05cc1c6893370ec4e5dde9ac6def337b8a96837679b2f955d81c6edfe6f9c",
+      "dimensions": [
+        184,
+        203
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "card-selected-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/frames/card-selected-v1.png",
+      "path": "assets/phase15/shared/frames/card-selected-v1.png",
+      "sha256": "3e5c53554bc2e62032fbf0a1f6123017b68401d3c433f07becd1a32ef4ba2914",
+      "dimensions": [
+        184,
+        203
+      ],
+      "slice": {
+        "type": "full",
+        "margins": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "panel-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/frames/panel-default-v1.png",
+      "path": "assets/phase15/shared/frames/panel-default-v1.png",
+      "sha256": "fd2be3f1d21572e9858d49389bc63df03f017e1fa8d710a6cd7ce4727e8decca",
+      "dimensions": [
+        260,
+        147
+      ],
+      "slice": {
+        "type": "9-slice",
+        "margins": [
+          18,
+          18,
+          18,
+          18
+        ]
+      }
+    },
+    {
+      "id": "panel-disabled-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/frames/panel-disabled-v1.png",
+      "path": "assets/phase15/shared/frames/panel-disabled-v1.png",
+      "sha256": "d8cd0a79b2f43c267bc669287196feef15634c4340d52c401093e49c9575b5b6",
+      "dimensions": [
+        260,
+        147
+      ],
+      "slice": {
+        "type": "9-slice",
+        "margins": [
+          18,
+          18,
+          18,
+          18
+        ]
+      }
+    },
+    {
+      "id": "panel-selected-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/frames/panel-selected-v1.png",
+      "path": "assets/phase15/shared/frames/panel-selected-v1.png",
+      "sha256": "9680a90bca20831e6a930743aab9d57c6f7e5b486313bd9cb32eb0b4d79acf74",
+      "dimensions": [
+        260,
+        147
+      ],
+      "slice": {
+        "type": "9-slice",
+        "margins": [
+          18,
+          18,
+          18,
+          18
+        ]
+      }
+    },
+    {
+      "id": "primary-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/frames/primary-default-v1.png",
+      "path": "assets/phase15/shared/frames/primary-default-v1.png",
+      "sha256": "8ded4eba217789d25753ee9197d5d5a79f36d6563ff957f0380bd9445862da31",
+      "dimensions": [
+        260,
+        87
+      ],
+      "slice": {
+        "type": "9-slice",
+        "margins": [
+          18,
+          18,
+          18,
+          18
+        ]
+      }
+    },
+    {
+      "id": "primary-disabled-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/frames/primary-disabled-v1.png",
+      "path": "assets/phase15/shared/frames/primary-disabled-v1.png",
+      "sha256": "eb1d7ed1846795699dd42c1929848d2532aa1dd4219fd9f7c87dd03ed7cd1378",
+      "dimensions": [
+        260,
+        87
+      ],
+      "slice": {
+        "type": "9-slice",
+        "margins": [
+          18,
+          18,
+          18,
+          18
+        ]
+      }
+    },
+    {
+      "id": "primary-hover-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/frames/primary-hover-v1.png",
+      "path": "assets/phase15/shared/frames/primary-hover-v1.png",
+      "sha256": "548910614cd5c50be9eff8602d00369dd9de77093133c8e95973a2d21c307b0f",
+      "dimensions": [
+        260,
+        87
+      ],
+      "slice": {
+        "type": "9-slice",
+        "margins": [
+          18,
+          18,
+          18,
+          18
+        ]
+      }
+    },
+    {
+      "id": "primary-pressed-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/frames/primary-pressed-v1.png",
+      "path": "assets/phase15/shared/frames/primary-pressed-v1.png",
+      "sha256": "4eb43462ffec00f6320fd0fb31444f456ecefc1cbb494b1fa2c851d3857bae62",
+      "dimensions": [
+        260,
+        87
+      ],
+      "slice": {
+        "type": "9-slice",
+        "margins": [
+          18,
+          18,
+          18,
+          18
+        ]
+      }
+    },
+    {
+      "id": "secondary-default-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/frames/secondary-default-v1.png",
+      "path": "assets/phase15/shared/frames/secondary-default-v1.png",
+      "sha256": "535a4b1bb03196e25fc2f8bd013444b23278d987bc0456b0396552521824121c",
+      "dimensions": [
+        260,
+        87
+      ],
+      "slice": {
+        "type": "9-slice",
+        "margins": [
+          18,
+          18,
+          18,
+          18
+        ]
+      }
+    },
+    {
+      "id": "secondary-disabled-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/frames/secondary-disabled-v1.png",
+      "path": "assets/phase15/shared/frames/secondary-disabled-v1.png",
+      "sha256": "1f1f765edbd4e423baacaa11b9d0b3733ed4353a5ef30691b15b7302a18436a7",
+      "dimensions": [
+        260,
+        87
+      ],
+      "slice": {
+        "type": "9-slice",
+        "margins": [
+          18,
+          18,
+          18,
+          18
+        ]
+      }
+    },
+    {
+      "id": "secondary-hover-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/frames/secondary-hover-v1.png",
+      "path": "assets/phase15/shared/frames/secondary-hover-v1.png",
+      "sha256": "7cad604ee4b3fa387a1e2689361cfd8ea1bb948344fbfd2f05c3b9a521960513",
+      "dimensions": [
+        260,
+        87
+      ],
+      "slice": {
+        "type": "9-slice",
+        "margins": [
+          18,
+          18,
+          18,
+          18
+        ]
+      }
+    },
+    {
+      "id": "secondary-pressed-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/frames/secondary-pressed-v1.png",
+      "path": "assets/phase15/shared/frames/secondary-pressed-v1.png",
+      "sha256": "3a8786405f25bf9e87512847862dd86e8379262ac171891738e5a789d96e62be",
+      "dimensions": [
+        260,
+        87
+      ],
+      "slice": {
+        "type": "9-slice",
+        "margins": [
+          18,
+          18,
+          18,
+          18
+        ]
+      }
+    },
+    {
+      "id": "secondary-selected-v1",
+      "source_pack": "reviewed",
+      "source_path": "assets/shared/frames/secondary-selected-v1.png",
+      "path": "assets/phase15/shared/frames/secondary-selected-v1.png",
+      "sha256": "67156f7616913074878d470d4fe3e7a1a94bb4236ade2d6455b4b6f6c649ae1e",
+      "dimensions": [
+        260,
+        87
+      ],
+      "slice": {
+        "type": "9-slice",
+        "margins": [
+          18,
+          18,
+          18,
+          18
+        ]
+      }
+    },
+    {
+      "id": "card-cooldown-polish-v1",
+      "source_pack": "polish",
+      "source_path": "assets/skins/card-cooldown-polish-v1.png",
+      "path": "assets/phase15/skins/card-cooldown-polish-v1.png",
+      "sha256": "9ffca27fe444605477cf45bf5688d1501151d0156f5bcaf95240989e7729c52f",
+      "dimensions": [
+        184,
+        203
+      ],
+      "slice": null
+    },
+    {
+      "id": "card-default-polish-v1",
+      "source_pack": "polish",
+      "source_path": "assets/skins/card-default-polish-v1.png",
+      "path": "assets/phase15/skins/card-default-polish-v1.png",
+      "sha256": "49d9d4599361bd7ce45e34896d18b2939f927d435feee8ed3af4c1226d368274",
+      "dimensions": [
+        184,
+        203
+      ],
+      "slice": null
+    },
+    {
+      "id": "card-disabled-polish-v1",
+      "source_pack": "polish",
+      "source_path": "assets/skins/card-disabled-polish-v1.png",
+      "path": "assets/phase15/skins/card-disabled-polish-v1.png",
+      "sha256": "3641adf732a5d76095d92039ba004821061bb6058371ce0b053079c6a2cd8fa5",
+      "dimensions": [
+        184,
+        203
+      ],
+      "slice": null
+    },
+    {
+      "id": "card-locked-polish-v1",
+      "source_pack": "polish",
+      "source_path": "assets/skins/card-locked-polish-v1.png",
+      "path": "assets/phase15/skins/card-locked-polish-v1.png",
+      "sha256": "67c587bc799de63b498f1b76665e0cbbed28be16c3ed706530a0049fdef5c5fe",
+      "dimensions": [
+        184,
+        203
+      ],
+      "slice": null
+    },
+    {
+      "id": "card-selected-polish-v1",
+      "source_pack": "polish",
+      "source_path": "assets/skins/card-selected-polish-v1.png",
+      "path": "assets/phase15/skins/card-selected-polish-v1.png",
+      "sha256": "7369ff75302ab8ecd4f7950192de6f2baee0b27c5eba94f0cb6c0f7c5a44e68b",
+      "dimensions": [
+        184,
+        203
+      ],
+      "slice": null
+    },
+    {
+      "id": "panel-default-polish-v1",
+      "source_pack": "polish",
+      "source_path": "assets/skins/panel-default-polish-v1.png",
+      "path": "assets/phase15/skins/panel-default-polish-v1.png",
+      "sha256": "c38b356ca28b09951d5ec52ec288942cddb5b8d8f43ab90b0675e27fe197492d",
+      "dimensions": [
+        260,
+        147
+      ],
+      "slice": [
+        18,
+        18,
+        18,
+        18
+      ]
+    },
+    {
+      "id": "panel-disabled-polish-v1",
+      "source_pack": "polish",
+      "source_path": "assets/skins/panel-disabled-polish-v1.png",
+      "path": "assets/phase15/skins/panel-disabled-polish-v1.png",
+      "sha256": "f3ecec72324f61d951551071e4e3467568a373a474dc8b392e144e36538c90c6",
+      "dimensions": [
+        260,
+        147
+      ],
+      "slice": [
+        18,
+        18,
+        18,
+        18
+      ]
+    },
+    {
+      "id": "panel-selected-polish-v1",
+      "source_pack": "polish",
+      "source_path": "assets/skins/panel-selected-polish-v1.png",
+      "path": "assets/phase15/skins/panel-selected-polish-v1.png",
+      "sha256": "0f00f5d52cba1a3c81a2aa63750c46a6802f885a92b14ec99ab737d6543f8622",
+      "dimensions": [
+        260,
+        147
+      ],
+      "slice": [
+        18,
+        18,
+        18,
+        18
+      ]
+    },
+    {
+      "id": "primary-default-polish-v1",
+      "source_pack": "polish",
+      "source_path": "assets/skins/primary-default-polish-v1.png",
+      "path": "assets/phase15/skins/primary-default-polish-v1.png",
+      "sha256": "5cbab8285f4541502722d43142b812db6ea88ab064088ec15f783bf15421b7cf",
+      "dimensions": [
+        260,
+        87
+      ],
+      "slice": [
+        18,
+        18,
+        18,
+        18
+      ]
+    },
+    {
+      "id": "primary-disabled-polish-v1",
+      "source_pack": "polish",
+      "source_path": "assets/skins/primary-disabled-polish-v1.png",
+      "path": "assets/phase15/skins/primary-disabled-polish-v1.png",
+      "sha256": "da0acda08df150c574c5736bbbccd0749a283e4a1ec316ed58cf53576054b296",
+      "dimensions": [
+        260,
+        87
+      ],
+      "slice": [
+        18,
+        18,
+        18,
+        18
+      ]
+    },
+    {
+      "id": "primary-hover-polish-v1",
+      "source_pack": "polish",
+      "source_path": "assets/skins/primary-hover-polish-v1.png",
+      "path": "assets/phase15/skins/primary-hover-polish-v1.png",
+      "sha256": "5d1f5f5a0c41718e67a02adec1b7ebb5ac03fd5e0d3bc8ac0b50ceb78a031fa5",
+      "dimensions": [
+        260,
+        87
+      ],
+      "slice": [
+        18,
+        18,
+        18,
+        18
+      ]
+    },
+    {
+      "id": "primary-pressed-polish-v1",
+      "source_pack": "polish",
+      "source_path": "assets/skins/primary-pressed-polish-v1.png",
+      "path": "assets/phase15/skins/primary-pressed-polish-v1.png",
+      "sha256": "9104a4e4ed131f9a67166ee9000465ffbc4a99c2bb9dc92639b512f2475e1160",
+      "dimensions": [
+        260,
+        87
+      ],
+      "slice": [
+        18,
+        18,
+        18,
+        18
+      ]
+    },
+    {
+      "id": "secondary-default-polish-v1",
+      "source_pack": "polish",
+      "source_path": "assets/skins/secondary-default-polish-v1.png",
+      "path": "assets/phase15/skins/secondary-default-polish-v1.png",
+      "sha256": "69575107facdad944a9704bf19676fcadc7f2684a240da4404edfd0170d193c3",
+      "dimensions": [
+        260,
+        87
+      ],
+      "slice": [
+        18,
+        18,
+        18,
+        18
+      ]
+    },
+    {
+      "id": "secondary-disabled-polish-v1",
+      "source_pack": "polish",
+      "source_path": "assets/skins/secondary-disabled-polish-v1.png",
+      "path": "assets/phase15/skins/secondary-disabled-polish-v1.png",
+      "sha256": "7ebc11e69204bbcda3dc420eaf4ab9172fa98c5a92efac3a8a3cdc0ca7701c9e",
+      "dimensions": [
+        260,
+        87
+      ],
+      "slice": [
+        18,
+        18,
+        18,
+        18
+      ]
+    },
+    {
+      "id": "secondary-hover-polish-v1",
+      "source_pack": "polish",
+      "source_path": "assets/skins/secondary-hover-polish-v1.png",
+      "path": "assets/phase15/skins/secondary-hover-polish-v1.png",
+      "sha256": "2931e0441cff463cd26546fa56d13b811ec3c7a06327af4175e9831610f92aaf",
+      "dimensions": [
+        260,
+        87
+      ],
+      "slice": [
+        18,
+        18,
+        18,
+        18
+      ]
+    },
+    {
+      "id": "secondary-pressed-polish-v1",
+      "source_pack": "polish",
+      "source_path": "assets/skins/secondary-pressed-polish-v1.png",
+      "path": "assets/phase15/skins/secondary-pressed-polish-v1.png",
+      "sha256": "a9073a05c53b4ed9fb73aad5153863a9e83a44863e9d39e99cc5df8c0bf5eab2",
+      "dimensions": [
+        260,
+        87
+      ],
+      "slice": [
+        18,
+        18,
+        18,
+        18
+      ]
+    },
+    {
+      "id": "secondary-selected-polish-v1",
+      "source_pack": "polish",
+      "source_path": "assets/skins/secondary-selected-polish-v1.png",
+      "path": "assets/phase15/skins/secondary-selected-polish-v1.png",
+      "sha256": "6efbc486288cd380fed6b249ed313f02ea17c8d61f98cb748f0bb0cf52c9e6b9",
+      "dimensions": [
+        260,
+        87
+      ],
+      "slice": [
+        18,
+        18,
+        18,
+        18
+      ]
+    },
+    {
+      "id": "node-selected-ring-polish-v1",
+      "source_pack": "polish",
+      "source_path": "assets/effects/node-selected-ring-polish-v1.png",
+      "path": "assets/phase15/effects/node-selected-ring-polish-v1.png",
+      "sha256": "798c656b6244d895db0a2774b5ea7be4558b8c4148fe2d38d67234acb87dad9a",
+      "dimensions": [
+        256,
+        256
+      ],
+      "slice": null
+    },
+    {
+      "id": "node-current-ring-polish-v1",
+      "source_pack": "polish",
+      "source_path": "assets/effects/node-current-ring-polish-v1.png",
+      "path": "assets/phase15/effects/node-current-ring-polish-v1.png",
+      "sha256": "aaaaf1418f0fe1c42c0633a3503c39458d43d51fdfade934d0d0fc3a9f85c01e",
+      "dimensions": [
+        256,
+        256
+      ],
+      "slice": null
+    },
+    {
+      "id": "node-danger-ring-polish-v1",
+      "source_pack": "polish",
+      "source_path": "assets/effects/node-danger-ring-polish-v1.png",
+      "path": "assets/phase15/effects/node-danger-ring-polish-v1.png",
+      "sha256": "e0328607531d0557579e98489f9f4d3b5efe69faa70bfc4d73e7822ed3df32bf",
+      "dimensions": [
+        256,
+        256
+      ],
+      "slice": null
+    },
+    {
+      "id": "build-orbit-polish-v1",
+      "source_pack": "polish",
+      "source_path": "assets/effects/build-orbit-polish-v1.png",
+      "path": "assets/phase15/effects/build-orbit-polish-v1.png",
+      "sha256": "0fdc085cef558df90011dd8c8d87daea686085bf6abc7f1cbee77dc259863b0a",
+      "dimensions": [
+        640,
+        550
+      ],
+      "slice": null
+    },
+    {
+      "id": "relation-line-polish-v1",
+      "source_pack": "polish",
+      "source_path": "assets/effects/relation-line-polish-v1.png",
+      "path": "assets/phase15/effects/relation-line-polish-v1.png",
+      "sha256": "afa2e6a50e71150f42af44ff2123e4c99325119e9de6cc0123f98bf83383496f",
+      "dimensions": [
+        300,
+        32
+      ],
+      "slice": null
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+import {hostState,revivalStage} from './spirits.js';
+import {activeIds} from './v1.js';
+import {activityById} from './activity-catalog.js';
+import {activityProjection} from './adventure-lifecycle.js';
+import {catalogView} from './activity-catalog-view.js';
+import {events} from './content.js';
+import {raidLabels} from './raid.js';
+import {buildRealCombatData} from './combat-stage4-adapter.js';
+
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const base='assets/phase15/';
+const art=(path,cls='',alt='')=>`<img class="${cls}" src="${base+path}" alt="${esc(alt)}" draggable="false">`;
+const icon=name=>art('shared/icon-'+name+'-default-v1.png','p15-icon');
+const nameOf=(s)=>s.spirits.length?'驾驭者':'普通人';
+const nav=(target,txt,ic,cls='')=>`<button class="p15-button ${cls}" data-tab="${esc(target)}">${ic?icon(ic):''}<span>${esc(txt)}</span></button>`;
+const shell=(target,txt,ic,cls='')=>`<button class="p15-button ${cls}" data-shell-target="${esc(target)}">${ic?icon(ic):''}<span>${esc(txt)}</span></button>`;
+const logo=()=>art('shared/game-logo-v1.png','p15-logo','神秘复苏 RPG · 灵异时代');
+function header(title){return `<header class="p15-header p15-panel">${shell('shell:lobby','返回大厅','back','p15-back')}${logo()}<h1>${esc(title)}</h1>${nav('更新与显示','设置','gear','p15-settings')}</header>`;}
+function meter(label,value,max,kind){return `<div class="p15-meter"><span>${icon(kind)}${esc(label)}</span><b>${esc(value)} / ${esc(max)}</b><progress class="p15-progress ${kind}" value="${Math.min(value,max)}" max="${max||1}" aria-label="${esc(label)}"></progress></div>`;}
+function status(s,portrait=false){const h=hostState(s);return `<section class="p15-panel p15-status" aria-label="当前角色状态"><div class="p15-person">${portrait?art('shared/hero-avatar-v1.png','p15-avatar','角色头像'):icon('person')}<div><strong>${esc(nameOf(s))}</strong><small>${esc(s.name)}</small></div></div>${meter('身体',s.life,100,'body')}${meter('能量',s.energy,3,'energy')}${meter('宿主负荷',h.effectiveBurden,h.hostCapacity,'burden')}</section>`;}
+const labels={body:'身体',energy:'能量',burden:'宿主负荷'};
+export function isLobby(s,tab){if(!s||s.crisis||s.systems.death!=='alive')return false;if(tab==='主大厅')return true;const life=activityProjection(s);return tab==='首页'&&!s.combat&&['idle','ended'].includes(life.phase);}
+export function lobbyScreen(s,snapshot){
+ const h=hostState(s),life=activityProjection(s),raid=activityById(s,'raid');
+ const running=['active','awaiting-settlement','awaiting-archive','restricted'].includes(life.phase);
+ const start=running?shell('shell:resume','继续当前活动','arrow','p15-primary'):raid?.canStart?shell('activity:raid','开始挑战','arrow','p15-primary'):nav('地图','查看可用活动','map','p15-primary');
+ return `<div class="phase15-lobby p15-surface"><section class="p15-lobby-scene"><header class="p15-lobby-head">${logo()}${nav('更新与显示','设置','gear','p15-settings')}</header><div class="p15-lobby-left">${status(s)}<nav class="p15-lobby-links" aria-label="大厅功能">${nav('角色','角色档案','document')}${shell('shell:build','厉鬼构筑','puzzle')}${nav('背包与装备','背包物资','bag')}${nav('厉鬼图鉴','厉鬼图鉴','book')}</nav></div><div class="p15-lobby-hero">${art('shared/hero-standing-v1.png','','普通人状态的中性主角立绘')}</div><div class="p15-lobby-right"><section class="p15-panel p15-driving"><h2>当前驾驭状态</h2><strong>${s.spirits.length?('持有 '+s.spirits.length+' · 启用 '+activeIds(s).length):'尚未驾驭厉鬼'}</strong><p>宿主 · ${esc(h.balanceState)} / ${esc(h.hostRisk)}风险</p></section><button class="p15-panel p15-map-entry" data-tab="地图">${icon('map')}<span><strong>世界地图</strong><small>选择区域 · 查看事件</small></span>${art('route/route-background-v1.png','p15-map-thumb','')}</button><p class="p15-start-hint">${running?'恢复已有活动，不重新开始':raid?.canStart?'出发前确认物资':esc(raid?.entryReason||'查看当前活动')}</p>${start}</div></section><div class="p15-catalog-wrap">${catalogView(s,snapshot)}</div></div>`;
+}
+function raidButton(a,label,cls=''){return `<button class="p15-button ${cls}" data-raid-action="${esc(a)}">${esc(a==='combat:avoid'?'执行行动 · 避开媒介':raidLabels[a]||label(a)||a)}</button>`;}
+const nodeIcons=['person','encounter','supply','encounter','check'];
+const nodeNotes=['选择接近方式；稳步或抢运。','真实接线室对抗；封锁路径需避险、行动窗口与容器。','取符膜或短歇，仅按现有资格。','真实背影对抗；未解决区域的危险仍保留。','按实际成果提交撤收，奖励由原引擎结算。'];
+function routeNodes(s,row){const r=s.raid,active=r?.status==='active',i=active?r.node:-1;
+ return `<ol class="p15-route-nodes" aria-label="五个真实活动节点">${row.nodes.map(n=>{const state=n.index===i?'current':active&&n.index<i?'complete':!active&&n.index===0?(row.canStart?'available':'disabled'):'future';return `<li class="p15-route-node ${state}" data-node-index="${n.index}" data-node-state="${state}" ${state==='current'?'aria-current="step"':''}><button type="button" class="p15-node-select" data-route-node="${n.index}" data-route-note="${esc(nodeNotes[n.index])}" aria-pressed="${state==='current'||state==='available'}"><div class="p15-node-disc">${art('shared/node-'+state+'-v1.png','p15-node-ring')}${(state==='current'||state==='available')?art('effects/node-'+(state==='current'?'current':'selected')+'-ring-polish-v1.png','p15-node-halo'):''}${icon(nodeIcons[n.index])}</div><strong>${esc(n.name)}</strong><span>${state==='current'?'当前位置':state==='complete'?'已推进':state==='available'?'可出发':state==='disabled'?'受限制':'未到达'}</span></button></li>`;}).join('')}</ol>`;
+}
+function raidHistory(s){const r=s.raid,x=r?.result;return x?`<section class="raid-result"><h3>${esc(x.ending)}</h3><p>${esc(x.world)}</p><p>现金 ＋${x.reward} · 封锁 ${r.contained}/2 · 运回物资 ${r.cargo}</p><p>身体 ${r.start.life} → ${x.after.life}；能量 ${r.start.energy} → ${x.after.energy}；容器 ${r.start.bags} → ${x.after.bags}；负荷 ${r.start.burden} → ${x.after.burden}</p>${x.after.spirits.map(g=>{const old=r.start.spirits.find(v=>v.id===g.id);return `<p>${esc(g.name)}：开发 ${old?.development??0} → ${g.development}% · 独立复苏 ${old?.revival??0} → ${g.revival.toFixed(2)}%</p>`;}).join('')}</section>`:'';}
+function routeScreen(s,legal,label){
+ const row=activityById(s,'raid'),r=s.raid,active=r?.status==='active';const i=active?r.node:0;
+ const actions=legal.filter(a=>a.startsWith('raid:')||!active&&a==='rest');
+ return `<article class="raid phase15-route p15-surface">${header('住宅区 · 灵异路线')}<div class="p15-route-main">${status(s,true)}<div class="p15-route-graph">${routeNodes(s,row)}</div></div><section class="p15-panel p15-route-bottom"><div data-route-detail><h2>${active?'当前节点 · '+esc(row.nodes[i]?.name):'运输封锁 · 五节点真实路线'}</h2><p>${esc(active?nodeNotes[i]:row.canStart?'选择开始挑战；不会强制授予首鬼。':row.entryReason)}</p><small data-route-inspect>当前操作区仅执行实际当前位置动作。</small><small>容器 ${s.bags} · 符膜 ${s.systems.items.barrier}${active?' · 已封锁 '+r.contained+'/2 · 运回 '+r.cargo:''}</small></div><div class="p15-route-actions">${actions.map(a=>raidButton(a,label, a==='raid:leave'||a==='rest'?'':'p15-primary')).join('')}${!active&&!row.canStart?shell('shell:resume','返回当前活动','back'):''}</div></section><nav class="p15-aux">${nav('地图','世界地图','map')}${shell('shell:build','厉鬼构筑','puzzle')}${nav('背包与装备','物资','bag')}${nav('调查现场','旧调查路线','book')}</nav>${raidHistory(s)}</article>`;
+}
+function ghostArt(id){return id==='watch'?art('build/cassette-art-v1.png','p15-skill-art'):id==='echo'?art('build/echo-phone-art-v1.png','p15-skill-art'):icon('ghost');}
+function raidCombat(s,legal,label,preview){
+ const c=s.combat,r=s.raid,data=buildRealCombatData(s),known=data.enemy.displayName,h=hostState(s),a=activeIds(s);
+ const skills=data.skills.filter(k=>k.ghostId!=='utility'||legal.includes(k.id)&&!['combat:avoid','combat:item','combat:risk','combat:observe'].includes(k.id));
+ const ordinary=legal.filter(a=>['combat:avoid','combat:item','combat:risk','raid:contain','raid:leave'].includes(a));
+ const skillKeys=new Set(skills.map(x=>x.id));
+ const other=legal.filter(x=>!ordinary.includes(x)&&!skillKeys.has(x));
+ const feedback=c.turn===0?'本回合尚未执行行动':c.logs?.at(-1)?.text||'已执行 '+c.turn+' 个实际行动窗口';
+ const selected=preview&&data.skills.find(v=>v.id===preview);
+ const chosen=selected||data.skills.find(v=>v.id==='combat:avoid'&&v.status==='available');
+ return `<article class="raid phase15-combat p15-surface">${header('灵异战斗 · '+esc(c.eventId==='echo'?'接线室':'住宅区对抗'))}<div class="p15-battle-caption p15-panel">回合 ${c.turn+1} · ${esc(data.phase)} · ${esc(data.stageState)}</div><div class="p15-battle-stage ${c.eventId==='echo'?'p15-echo':''}"><div class="p15-player-art">${art('combat/hero-battle-v1.png','','主角战斗立绘')}</div><div class="p15-enemy-art">${art('combat/unidentified-anomaly-v1.png','','未识别异常的视觉示意')}</div><div class="p15-battle-feedback p15-panel" role="status">${esc(feedback)}</div><div class="p15-battle-huds">${status(s)}<section class="p15-panel p15-enemy"><h2>${esc(known)}</h2><p>${esc(data.stageRisk)}</p><p>目标：维持避险并封锁路径</p><strong>源头行动窗口 ${c.sourceGauge} / 100</strong><progress max="100" value="${c.sourceGauge}" aria-label="源头行动窗口"></progress><small>不是生命值 · 封锁 ${r.contained}/2</small></section></div></div><section class="p15-panel p15-console"><div class="p15-console-head"><h2>动态厉鬼能力库</h2><span>${s.spirits.length} 持有 · ${a.length} 启用</span><label class="p15-skill-filter">筛选 <select data-phase15-skill-filter><option value="all">全部</option>${s.spirits.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}<option value="available">仅可用</option></select></label></div><div class="p15-console-grid"><div><div class="p15-skills" aria-label="实际能力卡片">${skills.map(k=>{const g=s.spirits.find(x=>x.id===k.ghostId),allowed=legal.includes(k.id);return `<button data-skill-owner="${esc(k.ghostId)}" data-skill-status="${esc(k.status)}" class="p15-skill ${preview===k.id?'selected':''} ${allowed?'':'disabled'}" ${allowed?'data-raid-action="'+esc(k.id)+'"':'disabled'}>${ghostArt(g?.sourceId)}<strong>${esc(k.name)}</strong><span>${allowed?'能量 '+k.energy:k.status==='cooldown'?'冷却中':esc(k.reason)}</span></button>`;}).join('')||'<p>尚未驾驭厉鬼。可从普通行动、物品或合法撤离处理。</p>'}</div><div class="p15-ordinary"><strong>普通行动</strong>${ordinary.map(x=>raidButton(x,label,x==='combat:avoid'?'p15-primary':'')).join('')}${other.map(x=>raidButton(x,label)).join('')}</div></div><div class="p15-panel p15-action-detail"><h3>${chosen?esc(chosen.name):'当前行动资格'}</h3><p>${chosen?esc(chosen.description):'仅显示实际规则提供的可用动作。'}</p>${chosen?`<p>能量消耗 ${chosen.energy} · 额外负荷 ${chosen.burden}</p>`:''}<details open><summary>逐鬼独立复苏</summary>${s.spirits.map(g=>`<div><span>${esc(g.name)} · ${esc(revivalStage(g.revivalProgress))}</span><b>${g.revivalProgress.toFixed(1)}% · 负荷 ${g.burden}</b><progress class="p15-revival" value="${g.revivalProgress}" max="100"></progress>${chosen&&Object.hasOwn(chosen.revivalByGhost,g.id)?'<small>本动作预估 +'+esc(chosen.revivalByGhost[g.id])+'%</small>':''}</div>`).join('')||'<p>无持有厉鬼</p>'}</details><details><summary>查看规律</summary><p>${esc(data.knownRules?.join('；')||'尚无已确认规律；以实际现场和合法行动为准。')}</p></details>${nav('背包与装备','查看物品','bag')}${nav('地图','地图','map')}</div></div></section></article>`;
+}
+export function phase15RaidView(s,legal,label,preview=null){return s.combat&&s.raid?.status==='active'?raidCombat(s,legal,label,preview):routeScreen(s,legal,label);}
+export function stampPhase15(root){
+ const page=root.querySelector('.phase15-lobby')?'lobby':root.querySelector('.phase15-route')?'route':root.querySelector('.phase15-combat')?'combat':root.querySelector('.workshop-page')?'build':root.querySelector('#real-combat-root')?'real-combat':'';
+ if(page){
+ root.dataset.phase15Page=page;
+ const w=root.querySelector('.workspace'),surface=w?.querySelector('.p15-surface,.workshop-page,#real-combat-root');
+ if(w&&surface){
+  for(const node of surface.querySelectorAll('[data-route-node]'))node.onclick=()=>{
+   surface.querySelectorAll('[data-route-node]').forEach(b=>b.setAttribute('aria-pressed',String(b===node)));
+   const out=surface.querySelector('[data-route-inspect]');if(out)out.textContent='查看节点 '+(Number(node.dataset.routeNode)+1)+'：'+node.dataset.routeNote+' 当前操作仍以实际位置为准。';
+  };
+  const filter=surface.querySelector('[data-phase15-skill-filter]');
+  if(filter)filter.onchange=()=>{for(const card of surface.querySelectorAll('[data-skill-owner]'))card.hidden=!(filter.value==='all'||filter.value==='available'&&card.dataset.skillStatus==='available'||card.dataset.skillOwner===filter.value);};
+  const confirm=w.querySelector('.raid-preview'),detail=surface.querySelector('.p15-action-detail');
+  if(confirm&&detail)detail.prepend(confirm);
+  const extras=[...w.children].filter(x=>x!==surface&&!x.matches('.game-shell-nav,.raid-preview,.status,.view-heading'));
+  if(extras.length){
+   const details=document.createElement('details');details.className='p15-legacy-help';const summary=document.createElement('summary');summary.textContent='原有教程、行动与辅助档案';details.append(summary,...extras);w.append(details);
+  }
+ }
+ }else delete root.dataset.phase15Page;
+}

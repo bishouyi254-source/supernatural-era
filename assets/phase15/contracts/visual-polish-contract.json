@@ -1,0 +1,43 @@
+{
+  "scope": "Visual layer delta only; requires reviewed-complete base package. Original files and IDs unchanged.",
+  "frames": {
+    "card-cooldown-v1": "assets/skins/card-cooldown-polish-v1.png",
+    "card-default-v1": "assets/skins/card-default-polish-v1.png",
+    "card-disabled-v1": "assets/skins/card-disabled-polish-v1.png",
+    "card-locked-v1": "assets/skins/card-locked-polish-v1.png",
+    "card-selected-v1": "assets/skins/card-selected-polish-v1.png",
+    "panel-default-v1": "assets/skins/panel-default-polish-v1.png",
+    "panel-disabled-v1": "assets/skins/panel-disabled-polish-v1.png",
+    "panel-selected-v1": "assets/skins/panel-selected-polish-v1.png",
+    "primary-default-v1": "assets/skins/primary-default-polish-v1.png",
+    "primary-disabled-v1": "assets/skins/primary-disabled-polish-v1.png",
+    "primary-hover-v1": "assets/skins/primary-hover-polish-v1.png",
+    "primary-pressed-v1": "assets/skins/primary-pressed-polish-v1.png",
+    "secondary-default-v1": "assets/skins/secondary-default-polish-v1.png",
+    "secondary-disabled-v1": "assets/skins/secondary-disabled-polish-v1.png",
+    "secondary-hover-v1": "assets/skins/secondary-hover-polish-v1.png",
+    "secondary-pressed-v1": "assets/skins/secondary-pressed-polish-v1.png",
+    "secondary-selected-v1": "assets/skins/secondary-selected-polish-v1.png"
+  },
+  "effects": {
+    "route-selected": "assets/effects/node-selected-ring-polish-v1.png",
+    "route-current": "assets/effects/node-current-ring-polish-v1.png",
+    "route-source-danger": "assets/effects/node-danger-ring-polish-v1.png",
+    "build-orbit": "assets/effects/build-orbit-polish-v1.png",
+    "build-relation": "assets/effects/relation-line-polish-v1.png"
+  },
+  "rule_overrides": {
+    "combat-feedback": {
+      "before_real_execution": "hide all trajectories and suppression effects, neutral text only",
+      "after_real_execution": "only render action-appropriate feedback from confirmed receipt; never infer success from art"
+    },
+    "route": "No sample graph is a formal event pool. Danger is a type indicator, not accessibility.",
+    "build": "Orbits and presentation positions never define capacity. Relation light only for known state; per-ghost revival independent."
+  },
+  "fonts": {
+    "large_title": "existing MaShanZheng or local Song; no font bundled",
+    "body": "Microsoft YaHei UI; mobile 15-22 px"
+  },
+  "mobile": "independent layouts; effective hitboxes >=48 logical px and safe areas to verify on actual game",
+  "demo": "Multi-ghost values and state are isolated illustrative fixtures; no real save or engine calls; candidates gated, execute disabled."
+}
