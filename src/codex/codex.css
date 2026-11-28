@@ -15,4 +15,4 @@
 @media(max-width:350px){.cx-sidebar nav>*{font-size:14px}.cx-rating-row img{display:none}.cx-card-copy>strong{font-size:21px}.cx-actions button{font-size:14px}.cx-actions .cx-icon{width:12px;height:12px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
-.cx-live-back{display:none}.cx-dialog textarea{display:block;width:100%;max-width:100%;color:#eee;background:#080b0e;border:1px solid #a91422;padding:10px}.cx-dialog{max-height:90svh;overflow:auto}.cx-dialog [data-action-result]{margin:10px 0}@media(max-width:760px){.cx-live-back{display:block;font-size:12px;padding:5px 10px}}
+.cx-live-back{display:block}.cx-dialog textarea{display:block;width:100%;max-width:100%;color:#eee;background:#080b0e;border:1px solid #a91422;padding:10px}.cx-dialog{max-height:90svh;overflow:auto}.cx-dialog [data-action-result]{margin:10px 0}@media(max-width:760px){.cx-live-back{display:block;font-size:12px;padding:5px 10px}}

@@ -47,7 +47,7 @@ try{
   await frame.locator('#map-demo').waitFor();
   await frame.locator('[data-action="back"]').first().click();await page.locator('#world-map-overlay').waitFor({state:'hidden'});await same(page,done);
   await click(page,'[data-tab="地图"]');await page.locator('#world-map-overlay:visible').waitFor();await frame.locator('[data-action="legacy"]').first().click();await page.locator('#world-map-overlay').waitFor({state:'hidden'});await same(page,done);
-  assert.deepEqual(errors,[],name+' page errors');result.push({name,raid:'pass',map:'pass',exactSaveBytes:'pass'});
+  await click(page,'#game-codex-launcher');await page.locator('#game-codex-overlay[data-open=true]').waitFor();await page.locator('#game-codex-overlay .cx-live-back').click();await page.locator('#game-codex-overlay[data-open=false]').waitFor({state:'attached'});await same(page,done);assert.deepEqual(errors,[],name+' page errors');result.push({name,raid:'pass',map:'pass',codexReturn:'pass',exactSaveBytes:'pass'});
   await context.close();
  }
  // Independent synthetic, validator-approved real combat state. This is not a player save.
@@ -74,7 +74,14 @@ try{
    const e=events[id];multi.spirits.push({id:'player-'+id,sourceId:id,name:e.spirit,burden:e.load,revivalProgress:value,naturalRevivalRate:e.naturalRevivalRate,usageRevivalRate:e.usageRevivalRate,suppressionRemaining:0,suppressionReceived:0,activityLevel:'正常',development:0,stability:'稳定'});
  }
  assert.ok(validate(multi));await seed(p,multi);const multiRaw=await raw(p);
- await shell(p,'build');await pageIs(p,'build');await same(p,multiRaw);await shell(p,'lobby');await same(p,multiRaw);
+ await shell(p,'build');await pageIs(p,'build');await same(p,multiRaw);
+ await click(p,'[data-published-page="拼图背包"],[data-tab="拼图背包"]');await p.locator('#live-backpack-root').waitFor();await same(p,multiRaw);
+ await click(p,'[data-published-page="厉鬼装配"]');await p.locator('.game-shell-nav').waitFor();await same(p,multiRaw);
+ await click(p,'#game-resonance-launcher');await p.locator('iframe[title="同步共鸣 · 当前游戏数据"]:visible').waitFor();
+ await p.frameLocator('iframe[title="同步共鸣 · 当前游戏数据"]').locator('#return-game').click();await p.locator('.game-shell-nav').waitFor();await same(p,multiRaw);
+ await click(p,'#game-codex-launcher');await p.locator('#game-codex-overlay[data-open=true]').waitFor();
+ await p.locator('#game-codex-overlay .cx-live-back').click();await p.locator('#game-codex-overlay[data-open=false]').waitFor({state:'attached'});await same(p,multiRaw);
+ await shell(p,'lobby');await same(p,multiRaw);
  await shell(p,'settlement');await pageIs(p,'settlement');await same(p,multiRaw);
  await shell(p,'resume');await same(p,multiRaw);
  multi.spirits[0].revivalProgress=100;multi.crisis=true;assert.ok(validate(multi));await seed(p,multi);
@@ -82,6 +89,6 @@ try{
  await click(p,'[data-tab="地图"]');await p.locator('#world-map-overlay:visible').waitFor();
  await p.frameLocator('#world-map-overlay iframe').locator('[data-action="back"]').first().click();await p.locator('#world-map-overlay').waitFor({state:'hidden'});
  await same(p,crisisRaw);assert.equal((await snapshot(p)).spirits[0].revivalProgress,100);
- result.push({name:'two ghost and crisis fixture',exactSaveBytes:'pass',crisisNavigation:'pass'});await context2.close();
+ result.push({name:'two ghost and crisis fixture',exactSaveBytes:'pass',crisisNavigation:'pass',backpackReturn:'pass',resonanceReturn:'pass',codexReturn:'pass'});await context2.close();
  await writeFile(out+'/results.json',JSON.stringify(result,null,2));console.log(JSON.stringify(result));
 }finally{await browser.close();}
