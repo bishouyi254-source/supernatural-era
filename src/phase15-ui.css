@@ -124,7 +124,7 @@
 #app[data-phase15-page] .p15-action-detail summary{min-height:42px;padding:8px 0}
 #app[data-phase15-page] .p15-action-detail .p15-button{font-size:15px}
 #app[data-phase15-page] .raid-preview{position:sticky;top:0;z-index:20;background:#12151ddf;border-image:var(--p15-panel) 18 fill stretch;border:18px solid transparent;padding:0 6px}
-@media(max-width:767px){
+@media(max-width:900px){
  #app[data-phase15-page]>.topbar{padding:5px 8px;min-height:42px;gap:6px}
  #app[data-phase15-page]>.topbar .identity{font-size:13px;min-width:0}
  #app[data-phase15-page]>.topbar .resource-bar{font-size:12px;gap:3px}
@@ -273,7 +273,7 @@
 #app[data-phase15-page="real-combat"] .skill-card.selected{background-image:url('../assets/phase15/skins/card-selected-polish-v1.png')!important}
 #app[data-phase15-page="real-combat"] .skill-card.not-ready{background-image:url('../assets/phase15/skins/card-locked-polish-v1.png')!important}
 #app[data-phase15-page="real-combat"] .execute-button{background:var(--p15-primary) center/100% 100% no-repeat!important;min-height:48px}
-@media(max-width:767px){
+@media(max-width:900px){
  #app[data-phase15-page="build"] .workshop-canvas{grid-template-columns:minmax(0,1fr);background-attachment:scroll!important}
  #app[data-phase15-page="build"] .workshop-sidebar{padding:6px;gap:5px}
  #app[data-phase15-page="build"] .desktop-brand,#app[data-phase15-page="build"] .desktop-pages,#app[data-phase15-page="build"] .desktop-resources{display:none!important}
@@ -339,7 +339,7 @@ body:has(#app[data-phase15-page]) #game-codex-launcher,body:has(#app[data-phase1
 #app[data-phase15-page="build"] .mosaic-section,#app[data-phase15-page="build"] .relation-line,#app[data-phase15-page="build"] .plan-ribbon{min-height:0!important;height:auto!important;overflow:visible!important}
 #app[data-phase15-page="build"] .mosaic-heading{position:relative!important;width:auto!important;inset:auto!important;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px}
 #app[data-phase15-page="build"] .mosaic-track{height:auto!important;max-height:none!important}
-@media(max-width:767px){
+@media(max-width:900px){
  #app[data-phase15-page]>.topbar{min-height:45px;max-height:65px;padding:4px 5px;gap:4px}
  #app[data-phase15-page]>.topbar .identity{flex:0 1 35%;display:block!important}
  #app[data-phase15-page]>.topbar .identity strong{display:block;white-space:nowrap;font-size:12px!important}
@@ -370,7 +370,7 @@ body:has(#app[data-phase15-page]) #game-codex-launcher,body:has(#app[data-phase1
 #app[data-phase15-page="build"] .p15-card-revival{font:12px/1.2 system-ui;color:#d4d0b8}
 #app[data-phase15-page="build"] .detail-emblem{background:none!important;box-shadow:none!important;border:0!important}
 #app[data-phase15-page="build"] .summoning-sigil{max-height:none!important;max-width:none!important;aspect-ratio:auto!important;border-radius:50%;outline:1px solid #c448506b}
-@media(min-width:768px){
+@media(min-width:901px){
  #app[data-phase15-page] .p15-lobby-hero img{height:140%;max-height:128vh;bottom:-10vh;width:190%;max-width:900px}
  #app[data-phase15-page] .p15-header{border-width:12px}
  #app[data-phase15-page] .p15-header .p15-logo{width:min(230px,21vw)}
@@ -379,7 +379,7 @@ body:has(#app[data-phase15-page]) #game-codex-launcher,body:has(#app[data-phase1
  #app[data-phase15-page] .p15-player-art,#app[data-phase15-page] .p15-enemy-art{height:116%;width:48%;top:-4%;bottom:auto}
  #app[data-phase15-page="build"] .host-figure{height:132%!important;top:-7%!important;bottom:auto!important;width:50%!important}
 }
-@media(max-width:767px){
+@media(max-width:900px){
  #app[data-phase15-page] .p15-lobby-head .p15-logo{width:min(210px,62vw)}
  #app[data-phase15-page] .p15-lobby-scene{grid-template-rows:auto minmax(215px,29vh) auto;padding:6px 10px 12px;gap:6px}
  #app[data-phase15-page] .p15-driving{border-width:12px}
@@ -429,15 +429,15 @@ body:has(#app[data-phase15-page]) #game-codex-launcher,body:has(#app[data-phase1
 #app[data-phase15-page] .p15-skills{width:100%;min-width:0;max-width:100%;overflow-x:auto}
 #app[data-phase15-page] .p15-skills .p15-skill{min-width:0;max-width:150px}
 #app[data-phase15-page] .p15-ordinary,#app[data-phase15-page] .p15-action-detail{min-width:0;max-width:100%}
-@media(max-width:767px){#app[data-phase15-page] .p15-console-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){#app[data-phase15-page] .p15-console-grid{grid-template-columns:minmax(0,1fr)}}
 
 #app[data-phase15-page] .p15-skill[data-skill-status=cooldown]{background-image:url('../assets/phase15/skins/card-cooldown-polish-v1.png')!important}
 #app[data-phase15-page="build"] .p15-build-tabs button:disabled,#app[data-phase15-page="build"] .workshop-actions button:disabled,#app[data-phase15-page="build"] .desktop-develop:disabled{border-image:url('../assets/phase15/skins/secondary-disabled-polish-v1.png') 18 fill stretch!important;opacity:.65;color:#95a1ac}
-@media(max-width:767px){
+@media(max-width:900px){
  #app[data-phase15-page="route"] .p15-route-bottom{position:sticky;bottom:env(safe-area-inset-bottom,0px);z-index:4}
  #app[data-phase15-page="combat"] .p15-ordinary{position:sticky;bottom:env(safe-area-inset-bottom,0px);z-index:4;background:#071019eb;padding:4px 0}
 }
-@media(max-width:767px){
+@media(max-width:900px){
  #app[data-phase15-page="build"] .workshop-workbench>header{grid-template-areas:'back title' 'status status' 'tabs tabs';grid-template-rows:48px auto auto!important;align-content:start!important;align-items:center!important}
  #app[data-phase15-page="build"] .workshop-workbench>header .p15-build-status{position:static!important;grid-area:status!important;grid-column:1/-1!important;grid-row:2!important;width:100%!important;max-width:none!important;min-width:0!important;height:auto!important;display:block!important;margin:0!important;padding:7px 9px!important;text-align:left!important;text-align-last:auto!important;white-space:normal!important;line-height:1.4!important}
  #app[data-phase15-page="build"] .workshop-top .workshop-resources{display:none!important}
@@ -448,7 +448,7 @@ body:has(#app[data-phase15-page]) #game-codex-launcher,body:has(#app[data-phase1
 #app[data-phase15-page="build"] .mosaic-filters button{font-size:14px!important;min-width:48px;min-height:48px}
 #app[data-phase15-page="build"] .ribbon-label{font:17px/1.35 "Microsoft YaHei UI",system-ui!important;display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:48px}
 #app[data-phase15-page="build"] .plan-manage{min-height:48px!important;font:14px/1.3 system-ui!important}
-@media(max-width:767px){#app[data-phase15-page="build"] .p15-build-tabs button{font-size:14px!important}#app[data-phase15-page="build"] .mosaic-name{font-size:14px!important}#app[data-phase15-page="build"] .mosaic-level{font-size:12px!important}}
+@media(max-width:900px){#app[data-phase15-page="build"] .p15-build-tabs button{font-size:14px!important}#app[data-phase15-page="build"] .mosaic-name{font-size:14px!important}#app[data-phase15-page="build"] .mosaic-level{font-size:12px!important}}
 
 /* Phase 1.6: preserve original PNGs; picture uses a pixel-exact lossless variant. */
 .p16-picture{display:contents}
@@ -471,4 +471,40 @@ body:has(#app[data-phase15-page]) #game-codex-launcher,body:has(#app[data-phase1
 @supports (background-image: image-set(url("x.webp") type("image/webp"),url("x.png") type("image/png"))){
  #app[data-phase15-page] .p15-map-thumb{background-image:image-set(url('../assets/phase15/route/route-thumbnail-v1.webp') type('image/webp'),url('../assets/phase15/route/route-background-v1.png') type('image/png'))}
 }
-@media(max-width:767px){#app[data-phase15-page] .p15-map-thumb{display:none;background-image:none}}
+@media(max-width:900px){#app[data-phase15-page] .p15-map-thumb{display:none;background-image:none}}
+
+/* Narrow-screen visual QA: intrinsic status height and usable, non-overlapping plan controls. */
+@media(max-width:360px){
+ #app[data-phase15-page="lobby"] .p15-lobby-scene{grid-template-columns:minmax(138px,48%) minmax(0,1fr);grid-template-rows:auto minmax(260px,auto) auto}
+ #app[data-phase15-page="lobby"] .p15-lobby-left .p15-status{padding:7px}
+ #app[data-phase15-page="lobby"] .p15-lobby-left .p15-person{gap:5px;margin-bottom:5px}
+ #app[data-phase15-page="lobby"] .p15-lobby-left .p15-person strong{font-size:19px}
+ #app[data-phase15-page="lobby"] .p15-lobby-left .p15-person small{font-size:12px}
+ #app[data-phase15-page="lobby"] .p15-lobby-left .p15-meter{font-size:13px;gap:3px;margin-top:6px}
+ #app[data-phase15-page="lobby"] .p15-lobby-left .p15-meter span{gap:4px}
+}
+@media(min-width:601px) and (max-width:900px){
+ #app[data-phase15-page="lobby"] .p15-lobby-scene{grid-template-columns:minmax(200px,36%) minmax(0,1fr);grid-template-rows:auto minmax(350px,38vh) auto}
+ #app[data-phase15-page="combat"] .p15-battle-stage{padding-top:330px}
+ #app[data-phase15-page="combat"] :is(.p15-player-art,.p15-enemy-art){height:330px}
+ #app[data-phase15-page="combat"] .p15-battle-feedback{top:220px}
+ #app[data-phase15-page="build"] .constellation{min-height:400px!important}
+}
+@media(max-width:900px){
+ #app[data-phase15-page="build"] .plan-ribbon{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:start;padding:2px 5px!important;max-height:none!important}
+ #app[data-phase15-page="build"] .plan-ribbon .ribbon-label{position:static!important;inset:auto!important;grid-column:1;grid-row:1;width:auto!important;height:auto!important;min-width:0;white-space:normal}
+ #app[data-phase15-page="build"] .plan-ribbon .plan-manage{display:inline-flex!important;align-items:center;justify-content:center;position:static!important;inset:auto!important;grid-column:2;grid-row:1;width:auto!important;max-width:100%;align-self:start;padding:7px!important}
+ #app[data-phase15-page="build"] .plan-ribbon .plan-strip{position:static!important;inset:auto!important;grid-column:1/-1;grid-row:2;display:flex!important;flex:none;height:auto!important;width:100%;min-width:0;overflow-x:auto!important;gap:6px;padding:3px}
+ #app[data-phase15-page="build"] .plan-ribbon .plan-card{flex:0 0 105px!important;min-width:105px;min-height:58px!important;height:auto!important;white-space:normal;padding:6px!important;border-width:1px!important}
+ #app[data-phase15-page="build"] .plan-ribbon .plan-card strong{font-size:15px!important}
+ #app[data-phase15-page="build"] .plan-ribbon .plan-card small{font-size:12px!important}
+ #app[data-phase15-page="build"] .plan-ribbon .plan-help{font-size:18px!important;width:48px!important;height:48px!important;min-width:48px;min-height:48px}
+ #app[data-phase15-page="build"] .plan-ribbon .desktop-collection{display:none!important}
+}
+
+@media(max-width:900px){#app[data-phase15-page="build"] .plan-ribbon .ribbon-label span{font:13px/1.3 system-ui!important;display:block;margin:0!important}}
+@media(max-width:900px){
+ #app[data-phase15-page="build"] .workshop-canvas{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important;grid-template-areas:none!important;grid-auto-flow:row!important}
+ #app[data-phase15-page="build"] .workshop-workbench{grid-column:1/-1!important;grid-row:1!important;width:100%!important}
+ #app[data-phase15-page="build"] .workshop-sidebar{grid-column:1/-1!important;grid-row:2!important;width:100%!important;max-width:100%!important}
+}
