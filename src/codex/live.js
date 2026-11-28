@@ -28,7 +28,8 @@ export function mountLive(root,{getState,storage=localStorage,navigate=()=>{},cl
  const sidebar=root.querySelector('.cx-sidebar');mountPublishedSidebar(sidebar,{active:'厉鬼图鉴',navigate});
  return {refresh(){view.refresh();status();mountPublishedSidebar(sidebar,{active:'厉鬼图鉴',navigate});},destroy:()=>view.destroy()};
 }
-export function installGameCodex({getState,navigate}){
+export function installGameCodex({store,navigate}){
+ const getState=()=>store.read().state;
  let host=null,view=null,previous=null,lastSnapshot=null,warmPending=false;
  const link=document.createElement('link');link.rel='stylesheet';link.href='src/codex/launcher.css';document.head.append(link);
  const font=document.createElement('style');font.textContent="@font-face{font-family:CodexBrush;src:url('assets/fonts/MaShanZheng-Regular.ttf')}";document.head.append(font);
@@ -44,7 +45,7 @@ export function installGameCodex({getState,navigate}){
   const shadow=host.attachShadow({mode:'open'});
   shadow.innerHTML='<link rel="stylesheet" href="src/codex/codex.css"><style>:host{--paper:#eeeae4;--muted:#b5bdc7;--red:#a91422;--ink:#08090b;color:#eeeae4;font:15px/1.5 "Microsoft YaHei",sans-serif;color-scheme:dark}</style><div id="codex-root"></div>';
   view=mountLive(shadow.querySelector('#codex-root'),{getState,close,navigate:page=>{close();navigate(page);}});
-  lastSnapshot=localStorage.getItem(SAVE_KEY);
+  lastSnapshot=store.read().token;
   // Decode only the evidence-scoped images already rendered by the adapter.
   for(const img of shadow.querySelectorAll('img'))img.decode?.().catch(()=>{});
   document.fonts.load('24px CodexBrush').catch(()=>{});
@@ -57,12 +58,12 @@ export function installGameCodex({getState,navigate}){
  }
  launcher.addEventListener('click',()=>{
   if(isOpen()||!getState())return;prepare();
-  const raw=localStorage.getItem(SAVE_KEY);if(raw!==lastSnapshot){view.refresh();lastSnapshot=raw;}
+  const raw=store.read().token;if(raw!==lastSnapshot){view.refresh();lastSnapshot=raw;}
   previous=document.body.style.overflow;document.body.style.overflow='hidden';document.querySelector('#app')?.setAttribute('inert','');document.body.dataset.systemPanel='codex';launcher.setAttribute('inert','');
-  host.dataset.open='true';host.removeAttribute('inert');host.removeAttribute('aria-hidden');host.shadowRoot.querySelector('input').focus({preventScroll:true});
+  const s=store.read();host.dataset.storeVersion=String(s.version);host.dataset.gameRevision=String(s.revision??'');host.dataset.open='true';host.removeAttribute('inert');host.removeAttribute('aria-hidden');host.shadowRoot.querySelector('input').focus({preventScroll:true});
  });
  scheduleWarm();
- return {refresh(){launcher.hidden=!getState();const raw=localStorage.getItem(SAVE_KEY);if(isOpen()&&raw!==lastSnapshot){view.refresh();lastSnapshot=raw;}scheduleWarm();}};
+ const refresh=()=>{const s=store.read();launcher.hidden=!s.state;if(host){host.dataset.storeVersion=String(s.version);host.dataset.gameRevision=String(s.revision??'');}if(isOpen()&&s.token!==lastSnapshot){view.refresh();lastSnapshot=s.token;}scheduleWarm();};store.subscribe(refresh);return {refresh};
 }
 // Separate live entry reads the same origin's save; never migrates/writes it on open.
 export function startStandalone(root){

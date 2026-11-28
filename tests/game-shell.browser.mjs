@@ -11,7 +11,7 @@ await mkdir(out,{recursive:true});
 const browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_EXECUTABLE}:{})});
 const result=[];
 const state=(id)=>newGame('隔离导航测试','普通职员',101,id,{heightCm:182,weightKg:70,age:22});
-async function click(page,selector){await page.locator(selector).filter({visible:true}).first().click({timeout:15000});}
+async function click(page,selector){await page.locator(selector).filter({visible:true}).first().click({timeout:15000});await page.evaluate(()=>navigator.locks?.request('supernatural-era.prototype.v2:writer',()=>{}));}
 async function shell(page,target){await click(page,'.game-shell-nav [data-shell-target="shell:'+target+'"]');}
 async function pageIs(page,expected){await page.locator('#app[data-shell-page="'+expected+'"]').waitFor({timeout:15000});}
 async function raw(page){return page.evaluate(k=>localStorage.getItem(k),KEY)}

@@ -70,6 +70,7 @@ try{
     await checkVisual('death','.potential-death');
     await page.screenshot({path:'candidate-artifacts/'+name+'-death.png',fullPage:true});
     await page.locator('[data-potential-allocate="mentalBase"]').click();
+    await page.evaluate(()=>navigator.locks?.request('supernatural-era.prototype.v2:writer',()=>{}));
     const afterAllocate=await page.evaluate(()=>JSON.parse(localStorage.getItem('supernatural-era.prototype.v2')));
     assert.equal(afterAllocate.traits.mentalBase,60);
     assert.equal(afterAllocate.lineage.unspent,0);
@@ -77,6 +78,7 @@ try{
     await page.locator('#potential-next-life [name="name"]').fill('第二轮角色');
     await page.locator('#potential-next-life [name="heightCm"]').fill('168');
     await page.locator('#potential-next-life button[type="submit"]').click();
+    await page.evaluate(()=>navigator.locks?.request('supernatural-era.prototype.v2:writer',()=>{}));
     await page.locator('.topbar .identity').waitFor({timeout:20000});
     const next=await page.evaluate(()=>JSON.parse(localStorage.getItem('supernatural-era.prototype.v2')));
     assert.equal(next.name,'第二轮角色');assert.equal(next.traits.heightCm,168);
