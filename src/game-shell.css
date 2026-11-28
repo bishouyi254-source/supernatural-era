@@ -1,0 +1,5 @@
+/* Phase 1.1 navigation only; final art is deferred to Phase 1.5. */
+.game-shell-nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.game-shell-nav button{flex:0 1 auto;min-height:44px;max-width:100%;white-space:normal}
+.game-shell-nav button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(max-width:720px){.game-shell-nav button{flex:1 1 30%;min-height:48px}}

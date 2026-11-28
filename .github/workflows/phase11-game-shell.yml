@@ -1,0 +1,39 @@
+name: Phase 1.1 GameShell candidate
+on:
+  push:
+    branches: [feature/phase-1-1-game-shell]
+jobs:
+  navigation-regression:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax and unit regressions
+        run: |
+          node --check src/game-shell.js
+          node --check src/app.js
+          node --check src/world-map/launcher.js
+          node --test tests/game-shell.test.mjs tests/character-potential.test.mjs
+      - name: Install isolated Playwright harness
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Isolated browser regressions
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/phase11-http.log 2>&1 &
+          for n in 1 2 3 4 5; do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          node tests/game-shell.browser.mjs
+          node tests/character-potential.browser.mjs
+      - name: Upload browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase11-isolated-browser
+          path: |
+            phase11-artifacts/
+            candidate-artifacts/
+          if-no-files-found: ignore
