@@ -49,7 +49,8 @@ try{
   if(tag==='desktop'||tag==='mobile')metrics.afterCast=await capture(p,tag,'multi-after-cast','.phase15-combat');
   await raid(p,'combat:avoid');assert.equal((await state(p)).combat.turn,2);
   if(tag==='desktop'||tag==='mobile'){
-   const danger=await state(p);danger.spirits[0].revivalProgress=100;danger.crisis=true;danger.life=0;danger.systems.death='pending';assert.ok(validate(danger));
+   // Independent valid fixture at a non-combat raid node; never alter a live battle's bound settlement session.
+   const danger=act(multi(tag+'-danger'),'raid:start');danger.spirits[0].revivalProgress=100;danger.crisis=true;danger.life=0;danger.systems.death='pending';assert.ok(validate(danger));
    await seed(p,danger);const dangerBytes=await raw(p);assert.equal(await p.locator('[data-raid-action="raid:leave"]').count(),0);assert.equal((await state(p)).systems.death,'pending');assert.ok(available(danger).includes('death:commit'));
    await p.screenshot({path:OUT+'/'+tag+'-protected-death-reaction.png'});await same(p,dangerBytes);
   }
