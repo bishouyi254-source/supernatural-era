@@ -42,9 +42,19 @@ try{
   const m=multi(tag);await seed(p,m);await nav(p,'build');await page(p,'build');await click(p,'[data-select-spirit="player-echo"]');assert.ok((await p.locator('#spirit-detail').innerText()).includes('22'));metrics.build=await capture(p,tag,'build','.workshop-page');
   const mRaw=await raw(p);await nav(p,'route');await page(p,'route');await same(p,mRaw);await raid(p,'raid:start');await raid(p,'raid:silent');await page(p,'combat');assert.equal(await p.locator('.battle-line').count(),0);assert.ok(await p.locator('[data-skill-owner]').count()>=2);metrics.multi=await capture(p,tag,'multi-combat','.phase15-combat');
   // Filter immutable; execute allowed actual ordinary action for real separate revival calculation.
-  const prior=await raw(p);await p.locator('[data-phase15-skill-filter]').selectOption('available');await same(p,prior);await raid(p,'combat:avoid');assert.ok((await state(p)).combat.turn===1);
+  const prior=await raw(p);await p.locator('[data-phase15-skill-filter]').selectOption('available');await same(p,prior);
+  await raid(p,'combat:ability:player-watch');await same(p,prior);assert.equal((await state(p)).combat.turn,0);
+  await click(p,'[data-raid-confirm]');const cast=await state(p);assert.equal(cast.combat.turn,1);assert.deepEqual(cast.spirits.map(g=>g.revivalProgress),[46,22]);assert.equal(cast.combat.cooldowns['player-watch'],1);
+  assert.ok(await p.locator('[data-skill-owner="player-watch"][data-skill-status="cooldown"]:disabled').count()>0);assert.equal(await p.locator('.battle-line').count(),0);
+  if(tag==='desktop'||tag==='mobile')metrics.afterCast=await capture(p,tag,'multi-after-cast','.phase15-combat');
+  await raid(p,'combat:avoid');assert.equal((await state(p)).combat.turn,2);
+  if(tag==='desktop'||tag==='mobile'){
+   const danger=await state(p);danger.spirits[0].revivalProgress=100;danger.crisis=true;danger.life=0;danger.systems.death='pending';assert.ok(validate(danger));
+   await seed(p,danger);const dangerBytes=await raw(p);assert.equal(await p.locator('[data-raid-action="raid:leave"]').count(),0);assert.equal((await state(p)).systems.death,'pending');assert.ok(available(danger).includes('death:commit'));
+   await p.screenshot({path:OUT+'/'+tag+'-protected-death-reaction.png'});await same(p,dangerBytes);
+  }
   assert.deepEqual(errors,[]);assert.deepEqual(requestFailures,[]);
-  results.push({tag,viewport,metrics,realRaid:tag==='desktop'||tag==='mobile',noPrematureTrajectory:true,multiActualState:true,assetFailures:0,layoutOverflow:0});await c.close();
+  results.push({tag,viewport,metrics,realRaid:tag==='desktop'||tag==='mobile',noPrematureTrajectory:true,multiActualState:true,realCastRevival:[46,22],cooldown:true,assetFailures:0,layoutOverflow:0});await c.close();
  }
  await writeFile(OUT+'/results.json',JSON.stringify(results,null,2));console.log(JSON.stringify(results.map(r=>({tag:r.tag,realRaid:r.realRaid,assetFailures:r.assetFailures,layoutOverflow:r.layoutOverflow}))));
 }finally{await browser.close();}
