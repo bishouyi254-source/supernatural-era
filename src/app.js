@@ -4,7 +4,7 @@ import {lobbyScreen,isLobby,phase15RaidView,stampPhase15} from './phase15-ui.js'
 import {createGameShell,stampShell} from './game-shell.js';
 import {createAdventureController} from './adventure-controller.js';
 import {shouldShowRaid,inspectionTab,activityProjection} from './adventure-lifecycle.js';
-import {gameStoreFor,SAVE_KEY,withGameWriteLock} from './game-store.js';
+import {gameStoreFor,SAVE_KEY,withGameWriteLock,browserWriteAvailable} from './game-store.js';
 import {liveRecords} from './world-map/live-adapter.js';
 import {raidLabels} from './raid.js';
 import {actionCost} from './gameplay-guide.js';
@@ -140,7 +140,7 @@ function persist({replace=false}={}) {
  const result=gameStore.persistDraft({source:'app',replace});
  if(!result.committed){
   syncSettlementUi();
-  notice=result.reason==='NO_ACTION'?'未发生需要保存的状态变化。':result.reason==='STALE'?'其他页面已更新，旧行动未提交，请重新确认。':'保存失败：本次行动未提交，原存档保持；请导出副本。';
+  notice=result.reason==='LOCK_UNAVAILABLE'?'浏览器缺少安全写入锁，存档保持只读。':result.reason==='NO_ACTION'?'未发生需要保存的状态变化。':result.reason==='STALE'?'其他页面已更新，旧行动未提交，请重新确认。':'保存失败：本次行动未提交，原存档保持；请导出副本。';
   return result;
  }
  notice='进度已保存到此浏览器。';saveSettlementUi();
@@ -384,6 +384,7 @@ function bindViewGuard(root,token,version,epoch){
     const writes=prop!=='onclick'||node.hasAttribute('data-action')||node.hasAttribute('data-raid-action')||node.hasAttribute('data-potential-allocate')||node.hasAttribute('data-dual-teaching')||node.hasAttribute('data-regional-teach')||node.hasAttribute('data-door-teaching')||node.hasAttribute('data-door-focus')||[...node.attributes].some(a=>a.name.startsWith('data-')&&a.name.endsWith('-confirm'))||['migrate','safe-auto'].includes(node.dataset.command);
     const run=()=>{if(!guardView(token,version,epoch)){event?.preventDefault();return;}return fn.call(this,event);};
     if(!writes)return run();
+    if(!browserWriteAvailable()){event?.preventDefault();render();return;}
     if(prop==='onsubmit')event?.preventDefault();
     return withGameWriteLock(run).catch(e=>{notice='操作未提交，请重新确认。';console.error(e);render();});
    };
@@ -391,6 +392,7 @@ function bindViewGuard(root,token,version,epoch){
  }
 }
 function render() {
+ if(!browserWriteAvailable())notice='当前浏览器不支持安全的多标签写入锁。仅允许查看和导出存档，请使用支持 Web Locks 的浏览器继续游戏。';
  gameStore.discardDraft();const view=gameStore.refresh();const viewToken=view.token,viewVersion=view.version;
  const viewEpoch=++renderEpoch;const appRoot=document.querySelector('#app');delete appRoot.dataset.phase15Page;appRoot.dataset.storeVersion=String(viewVersion);appRoot.dataset.gameRevision=String(view.revision??'');const life=activityProjection(view.state);appRoot.dataset.adventurePhase=life.phase;appRoot.dataset.adventureActivity=life.id||'';
  syncSettlementUi();
@@ -404,7 +406,7 @@ function render() {
  if(isBackpack){
   const root=document.querySelector('#app');root.removeAttribute('data-loop');root.dataset.view=tab;root.dataset.page=tab;
   if(!liveBackpack){backpackRoot=document.createElement('div');backpackRoot.id='live-backpack-root';root.replaceChildren(backpackRoot);liveBackpack=mountLiveBackpack(backpackRoot,{store:gameStore,onRefresh(){publishedSidebar.refresh();},navigate(target){shell.navigate(target,{origin:'backpack'});}});backpackToken=gameStore.snapshot().token;}else{root.replaceChildren(backpackRoot);const raw=gameStore.snapshot().token;if(raw!==backpackToken){liveBackpack.refresh();backpackToken=raw;}}
-  stampShell(root,tab,gameStore.state);publishedSidebar.refresh();resonanceUI.preload();return;
+  stampShell(root,tab,gameStore.state);publishedSidebar.refresh();return;
  }
 
  const workshopUI=captureWorkshopUI(document.querySelector('#app'));
@@ -603,7 +605,8 @@ function render() {
   });
  }
  bindScene({getState:()=>gameStore.state,legal:()=>available(gameStore.state),label,storage:localStorage,root:document.querySelector('#app')});
- publishedSidebar.refresh();if(gameStore.state)resonanceUI.preload();
+ publishedSidebar.refresh();if(tab==='技能工坊')resonanceUI.preload();
+ if(!browserWriteAvailable())appRoot.insertAdjacentHTML('afterbegin','<p role="alert" class="p16-read-only">当前浏览器不支持安全写入锁；仅允许查看及导出，请在支持 Web Locks 的浏览器继续。</p>');
  restoreWorkshopUI(document.querySelector('#app'),workshopUI);
  bindViewGuard(appRoot,viewToken,viewVersion,viewEpoch);
 }

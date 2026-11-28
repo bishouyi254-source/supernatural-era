@@ -12,6 +12,6 @@ export function openRelationPreview({storage,store,action,title,onCommitted,onUn
  const preview=previewResonance(storage,action,store);if(!preview.ok){onUnavailable?.(preview);return null;}
  const dialog=doc.createElement('dialog');dialog.className=className;dialog.setAttribute('aria-label',title+' · 实际结算预览');dialog.innerHTML=relationPreviewMarkup(preview,title);doc.body.append(dialog);
  const dispose=()=>dialog.remove();dialog.querySelector('[data-cancel]').onclick=dispose;dialog.addEventListener('cancel',dispose);
- dialog.querySelector('[data-confirm]').onclick=()=>{dialog.querySelector('[data-confirm]').disabled=true;withGameWriteLock(()=>{const result=submitResonance(storage,preview,store);if(!result.committed){dialog.querySelector('[role="status"]').textContent=({STALE:'存档已变化，本次未执行。取消后重新预览。',STORAGE_FAILED:'保存失败，未提交本次行动。',NO_ACTION:'当前行动不合法，本次未执行。'})[result.reason]||'本次未提交，原进度保留。';dialog.querySelector('[data-confirm]').disabled=true;return;}dispose();onCommitted?.(result.state);});};
+ dialog.querySelector('[data-confirm]').onclick=()=>{dialog.querySelector('[data-confirm]').disabled=true;withGameWriteLock(()=>{const result=submitResonance(storage,preview,store);if(!result.committed){dialog.querySelector('[role="status"]').textContent=({LOCK_UNAVAILABLE:'浏览器缺少安全写入锁，原存档保持只读。',STALE:'存档已变化，本次未执行。取消后重新预览。',STORAGE_FAILED:'保存失败，未提交本次行动。',NO_ACTION:'当前行动不合法，本次未执行。'})[result.reason]||'本次未提交，原进度保留。';dialog.querySelector('[data-confirm]').disabled=true;return;}dispose();onCommitted?.(result.state);});};
  dialog.showModal();return dialog;
 }

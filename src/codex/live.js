@@ -30,9 +30,9 @@ export function mountLive(root,{getState,storage=localStorage,navigate=()=>{},cl
 }
 export function installGameCodex({store,navigate}){
  const getState=()=>store.read().state;
- let host=null,view=null,previous=null,lastSnapshot=null,warmPending=false;
+ let host=null,view=null,previous=null,lastSnapshot=null;
  const link=document.createElement('link');link.rel='stylesheet';link.href='src/codex/launcher.css';document.head.append(link);
- const font=document.createElement('style');font.textContent="@font-face{font-family:CodexBrush;src:url('assets/fonts/MaShanZheng-Regular.ttf')}";document.head.append(font);
+ const font=document.createElement('style');font.textContent="@font-face{font-family:CodexBrush;src:url('assets/fonts/MaShanZheng-Regular.woff2') format('woff2'),url('assets/fonts/MaShanZheng-Regular.ttf') format('truetype')}";document.head.append(font);
  const launcher=document.createElement('button');launcher.id='game-codex-launcher';launcher.textContent='厉鬼图鉴';launcher.setAttribute('aria-label','打开厉鬼图鉴');document.body.append(launcher);
  document.addEventListener('click',e=>{const b=e.target.closest('button[data-scroll-target="spirit-detail"]');if(b&&b.textContent.trim()==='厉鬼图鉴'){e.preventDefault();e.stopImmediatePropagation();launcher.click();}},true);
  const isOpen=()=>host?.dataset.open==='true';
@@ -51,19 +51,13 @@ export function installGameCodex({store,navigate}){
   document.fonts.load('24px CodexBrush').catch(()=>{});
   shadow.addEventListener('keydown',e=>{if(e.key==='Escape'&&!shadow.querySelector('dialog').open){e.preventDefault();close();}});
  }
- function scheduleWarm(){
-  if(host||warmPending||!getState())return;warmPending=true;
-  const run=()=>{warmPending=false;prepare();};
-  if('requestIdleCallback' in window)requestIdleCallback(run);else setTimeout(run,100);
- }
  launcher.addEventListener('click',()=>{
   if(isOpen()||!getState())return;prepare();
   const raw=store.read().token;if(raw!==lastSnapshot){view.refresh();lastSnapshot=raw;}
   previous=document.body.style.overflow;document.body.style.overflow='hidden';document.querySelector('#app')?.setAttribute('inert','');document.body.dataset.systemPanel='codex';launcher.setAttribute('inert','');
   const s=store.read();host.dataset.storeVersion=String(s.version);host.dataset.gameRevision=String(s.revision??'');host.dataset.open='true';host.removeAttribute('inert');host.removeAttribute('aria-hidden');host.shadowRoot.querySelector('input').focus({preventScroll:true});
  });
- scheduleWarm();
- const refresh=()=>{const s=store.read();launcher.hidden=!s.state;if(host){host.dataset.storeVersion=String(s.version);host.dataset.gameRevision=String(s.revision??'');}if(isOpen()&&s.token!==lastSnapshot){view.refresh();lastSnapshot=s.token;}scheduleWarm();};store.subscribe(refresh);return {refresh};
+ const refresh=()=>{const s=store.read();launcher.hidden=!s.state;if(host){host.dataset.storeVersion=String(s.version);host.dataset.gameRevision=String(s.revision??'');}if(isOpen()&&s.token!==lastSnapshot){view.refresh();lastSnapshot=s.token;}};store.subscribe(refresh);return {refresh};
 }
 // Separate live entry reads the same origin's save; never migrates/writes it on open.
 export function startStandalone(root){

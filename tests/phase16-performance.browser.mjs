@@ -1,0 +1,22 @@
+import {chromium} from 'playwright';
+import {writeFile} from 'node:fs/promises';
+const base=process.env.P16_BASE||'http://127.0.0.1:8765/',out=process.env.P16_OUT||'phase16-performance.json';
+const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_EXECUTABLE});
+const results=[];
+const ready=async(p,sel)=>{await p.locator(sel).waitFor({timeout:60000}); await p.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].filter(x=>x.getClientRects().length).map(x=>x.decode().catch(()=>{})));});await p.waitForLoadState('networkidle',{timeout:60000});};
+const frame=p=>p.evaluate(()=>new Promise(resolve=>{let prior;const a=[];const step=t=>{if(prior!==undefined)a.push(t-prior);prior=t;if(a.length<60)requestAnimationFrame(step);else {a.sort((x,y)=>x-y);resolve({n:a.length,p50:a[30],p95:a[57],max:a[59]});}};requestAnimationFrame(step);}));
+async function capture(p,cdp,t){const stats=await p.evaluate(()=>{const rs=performance.getEntriesByType('resource'),a=rs.filter(x=>x.name.includes('/assets/phase15/'));return {lcp:window.__perf.lcp,cls:window.__perf.cls,requests:rs.length,transferred:rs.reduce((s,x)=>s+x.transferSize,0),encoded:rs.reduce((s,x)=>s+x.encodedBodySize,0),phase15Requests:a.length,phase15Transfer:a.reduce((s,x)=>s+x.transferSize,0),phase15Encoded:a.reduce((s,x)=>s+x.encodedBodySize,0),phase15Paths:a.map(x=>({path:new URL(x.name).pathname,transfer:x.transferSize})),visibleImgRGBABytes:[...document.images].filter(i=>i.getClientRects().length).reduce((s,i)=>s+i.naturalWidth*i.naturalHeight*4,0)};});const metrics=Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(x=>[x.name,x.value]));return {...stats,readyMs:Math.round(performance.now()-t),jsHeap:metrics.JSHeapUsedSize,nodes:metrics.Nodes};}
+try{for(const [name,viewport] of [['desktop',{width:1440,height:900}],['mobile',{width:390,height:844}]]){
+const ctx=await browser.newContext({viewport}),p=await ctx.newPage(),cdp=await ctx.newCDPSession(p);
+await p.addInitScript(()=>{window.__perf={lcp:0,cls:0};try{new PerformanceObserver(l=>{for(const x of l.getEntries())window.__perf.lcp=x.startTime;}).observe({type:'largest-contentful-paint',buffered:true});new PerformanceObserver(l=>{for(const x of l.getEntries())if(!x.hadRecentInput)window.__perf.cls+=x.value;}).observe({type:'layout-shift',buffered:true});}catch{}});
+await cdp.send('Performance.enable');await cdp.send('Network.enable');await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:30,downloadThroughput:2500000,uploadThroughput:1250000});
+await p.goto(base,{waitUntil:'domcontentloaded',timeout:60000});await p.locator('#create [name=name]').fill('隔离性能角色');await p.locator('#create button').first().click();await ready(p,'.phase15-lobby');
+await cdp.send('Network.clearBrowserCache');let t=performance.now();await p.reload({waitUntil:'domcontentloaded',timeout:60000});await ready(p,'.phase15-lobby');const cold=await capture(p,cdp,t);
+t=performance.now();await p.reload({waitUntil:'domcontentloaded',timeout:60000});await ready(p,'.phase15-lobby');const warm=await capture(p,cdp,t);
+t=performance.now();await p.locator('.p15-lobby-right [data-shell-target="activity:raid"]').click();await ready(p,'.phase15-route');const route=await capture(p,cdp,t);
+t=performance.now();await p.locator('[data-raid-action="raid:start"]').click();await p.locator('#app[data-adventure-phase="active"]').waitFor();const actionCommitMs=Math.round(performance.now()-t);
+t=performance.now();await p.locator('[data-raid-action="raid:silent"]').click();await ready(p,'.phase15-combat');const combat=await capture(p,cdp,t);const frameCombat=await frame(p);
+for(let i=0;i<3;i++){await p.locator('.game-shell-nav [data-shell-target="shell:build"]').click();await ready(p,'.workshop-page');await p.locator('.game-shell-nav [data-shell-target="shell:resume"]').click();await ready(p,'.phase15-combat');}
+await cdp.send('HeapProfiler.collectGarbage');const after=await capture(p,cdp,performance.now());results.push({name,viewport,cold,warm,route,combat,actionCommitMs,frameCombat,afterThreeRoundTrips:after});await ctx.close();
+console.log(name,JSON.stringify({cold:cold.phase15Transfer,warm:warm.phase15Transfer,ready:cold.readyMs,lcp:cold.lcp}));
+}await writeFile(out,JSON.stringify({browser:browser.version(),network:{latencyMs:30,downloadBytesSecond:2500000,uploadBytesSecond:1250000},results},null,2));}finally{await browser.close();}

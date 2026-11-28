@@ -40,13 +40,13 @@ export function mountCombatUI(root, config={}){
       <div class="round-line"><span>回合 ${safe(String(data.round).padStart(2,'0'))}</span><span class="phase">${safe(data.phase)}</span></div>
       <div class="header-tools">${live?'<span class="demo-pill">真实游戏数据 · 规则结算</span>':`<button type="button" data-do="toggle-expanded" class="quiet-button" aria-label="切换演示技能数量">测试 ${data.skills.length} 项能力 <span aria-hidden="true">↻</span></button><span class="demo-pill">独立 DEMO · 不接存档</span>`}</div>
     </header>
-    <section class="battle-stage" aria-label="灵异战斗场景" style="--scene:url('${live&&data.enemy?.id==='echo'?p15Art('combat/combat-background-v1.png'):scene}')">
+    <section class="battle-stage" aria-label="灵异战斗场景" ${live&&data.enemy?.id==='echo'?'data-phase16-echo':''} style="--scene:url('${live&&data.enemy?.id==='echo'?p15Art('combat/combat-background-v1.png'):scene}')">
       <div class="stage-caption" style="--bar:url('${svg('panels/battle_state.svg')}')">
        <span>当前区域：${safe(data.room)}</span><span>战场状态：<b>${safe(data.stageState)}</b></span><span class="risk">${icon('warning')}${safe(data.stageRisk)}</span>
       </div>
       <div class="stage-spotlight" aria-hidden="true"></div>
-      <div class="figure fighter-left"><img src="${live?p15Art('combat/hero-battle-v1.png'):playerArt}" alt="${live?'批准的正常比例玩家立绘':'玩家演示立绘'}" draggable="false"></div>
-      <div class="figure fighter-right"><img src="${live?p15Art('combat/unidentified-anomaly-v1.png'):ghostArt}" alt="灵异对手立绘（不代表已确认身份）" draggable="false"></div>
+      <div class="figure fighter-left">${live?'<picture class="p16-picture"><source type="image/webp" srcset="'+p15Art('combat/hero-battle-v1.webp')+'">':''}<img src="${live?p15Art('combat/hero-battle-v1.png'):playerArt}" alt="${live?'批准的正常比例玩家立绘':'玩家演示立绘'}" draggable="false">${live?'</picture>':''}</div>
+      <div class="figure fighter-right">${live?'<picture class="p16-picture"><source type="image/webp" srcset="'+p15Art('combat/unidentified-anomaly-v1.webp')+'">':''}<img src="${live?p15Art('combat/unidentified-anomaly-v1.png'):ghostArt}" alt="灵异对手立绘（不代表已确认身份）" draggable="false">${live?'</picture>':''}</div>
       ${live?'':`<div class="battle-line" aria-hidden="true"><img src="${svg('effects/fx_suppress_link.svg')}" alt=""></div>`}
       <div class="battle-feedback" aria-live="polite">${safe(state.notice||data.feedback||(live?'规则遭遇 · 以实际结算日志为准':'当前压制有效（仅视觉示例）'))}</div>
       <article class="battle-hud player-hud" style="--hud:url('${svg('panels/player_hud.svg')}')" aria-label="玩家状态">

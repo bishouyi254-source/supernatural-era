@@ -7,7 +7,7 @@ try{snapshot=readLive(localStorage,store);}catch(e){root.innerHTML='<main class=
 ui=new LivePuzzleBackpack(root,{items:snapshot.items,onAction(e){
  if(e.type==='navigate'){if(navigate){navigate(e.payload.target);return;}const urls={'驾驭厉鬼':'index.html?view=workshop','物资背包':'index.html?view=supplies','档案记录':'index.html?view=history','厉鬼图鉴':'index.html?view=archives','同步共鸣':'index.html?view=workshop#relations'};location.href=urls[e.payload.target]||'index.html';return;}
  withGameWriteLock(()=>{const result=submitLive(localStorage,e.payload.token,e.payload.id,e.type,store);
- const texts={STALE:'其他页面更新了存档，本次未执行。已刷新，请重新确认。',NO_ACTION:'当前行动已不可用，本次未结算。',STORAGE_FAILED:'保存失败，本次未提交，原存档保持不变。',INVALID:'存档校验失败，本次未提交。',NO_SAVE:'本服务尚无游戏存档，请先返回游戏创建或导入。'};
+ const texts={LOCK_UNAVAILABLE:'当前浏览器缺少安全写入锁，仅允许查看，原存档未改变。',STALE:'其他页面更新了存档，本次未执行。已刷新，请重新确认。',NO_ACTION:'当前行动已不可用，本次未结算。',STORAGE_FAILED:'保存失败，本次未提交，原存档保持不变。',INVALID:'存档校验失败，本次未提交。',NO_SAVE:'本服务尚无游戏存档，请先返回游戏创建或导入。'};
  refresh();const feedback=root.querySelector('.feedback');feedback.textContent=result.committed?`已保存真实行动：${result.action}；${snapshot.state.journal.at(-1)}`:texts[result.reason]||'本次未提交。';
  const li=document.createElement('li');li.textContent=feedback.textContent;root.querySelector('.event-log ol').prepend(li);root.querySelector('.log-count').textContent=root.querySelectorAll('.event-log li').length;});
 }});

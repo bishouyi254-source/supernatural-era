@@ -15,7 +15,9 @@ const frozen=value=>{
 };
 const stores=new WeakMap();
 // All browser write entrypoints use the same origin-wide exclusive lock.
-// On browsers without Web Locks, the token check still rejects stale sequential writes.
+// A browser that cannot join the writer lock is read-only. A token check alone
+// cannot provide cross-tab atomicity. In-memory Node test stores remain writable.
+export function browserWriteAvailable(){return typeof globalThis.window==='undefined'||typeof globalThis.navigator?.locks?.request==='function';}
 export function withGameWriteLock(fn){
  const locks=globalThis.navigator?.locks;return locks?.request?locks.request(SAVE_KEY+':writer',{mode:'exclusive'},fn):Promise.resolve().then(fn);
 }
@@ -38,7 +40,7 @@ export function createGameStore(storage){
     if(!parsed.settlement){let cache=null;try{cache=JSON.parse(storage.getItem(CACHE_KEY)||'null');}catch{}loaded=migratePresentationCache(loaded,cache);}
     if(!validate(loaded))throw Error('invalid upgrade');
     current=frozen(loaded);
-    if(migrate&&(!parsed.settlement||!parsed.traits&&!parsed.lineage)){
+    if(migrate&&browserWriteAvailable()&&(!parsed.settlement||!parsed.traits&&!parsed.lineage)){
      try{
       if(storage.getItem(SAVE_KEY)!==raw) return refresh({source:'external'});
       if(!storage.getItem(BACKUP_KEY))storage.setItem(BACKUP_KEY,raw);
@@ -59,6 +61,7 @@ export function createGameStore(storage){
   draft=candidate;
  }
  function commit(candidate,{expectedToken=token,source='app',replace=false}={}){
+  if(!browserWriteAvailable()){draft=null;draftToken=null;return {committed:false,reason:'LOCK_UNAVAILABLE',state:current};}
   if(busy)return {committed:false,reason:'BUSY',state:current};
   if(!isCurrent(expectedToken)){
    draft=null;draftToken=null;refresh({source:'external'});return {committed:false,reason:'STALE',state:current};

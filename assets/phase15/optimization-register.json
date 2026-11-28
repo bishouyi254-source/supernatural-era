@@ -1,0 +1,137 @@
+[
+  {
+    "source": "build/cassette-art-v1.png",
+    "runtime": "build/cassette-art-v1.webp",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "sourceBytes": 2164466,
+    "runtimeBytes": 1327288,
+    "sha256": "95ca3588ab541dfcd1d98133f061c17ebe42e5b47d64e3167c7f858f838d8fb2",
+    "pixelExact": true
+  },
+  {
+    "source": "build/echo-phone-art-v1.png",
+    "runtime": "build/echo-phone-art-v1.webp",
+    "dimensions": [
+      1605,
+      980
+    ],
+    "sourceBytes": 1212984,
+    "runtimeBytes": 774848,
+    "sha256": "9b9e3d048538aef797a5e350f80550c44df38fa1a8ddd3926d15976b49d41ba2",
+    "pixelExact": true
+  },
+  {
+    "source": "combat/combat-background-v1.png",
+    "runtime": "combat/combat-background-v1.webp",
+    "dimensions": [
+      1672,
+      941
+    ],
+    "sourceBytes": 2462621,
+    "runtimeBytes": 1738980,
+    "sha256": "ea5e2306efa40502768a00a966c992be52f46cdfbe300362b92cc668ac37ade0",
+    "pixelExact": true
+  },
+  {
+    "source": "combat/hero-battle-v1.png",
+    "runtime": "combat/hero-battle-v1.webp",
+    "dimensions": [
+      1024,
+      1536
+    ],
+    "sourceBytes": 1465605,
+    "runtimeBytes": 878742,
+    "sha256": "0ab69694b5cc661288d0ef89578eb4ce0483f84d8301cfa4d287413458308a80",
+    "pixelExact": true
+  },
+  {
+    "source": "combat/unidentified-anomaly-v1.png",
+    "runtime": "combat/unidentified-anomaly-v1.webp",
+    "dimensions": [
+      1024,
+      1536
+    ],
+    "sourceBytes": 2453459,
+    "runtimeBytes": 1517964,
+    "sha256": "9cd6a6c678f9e6936c1434963eb116cf0c5f0418d710b32803ad6577f87360f0",
+    "pixelExact": true
+  },
+  {
+    "source": "lobby/lobby-background-v1.png",
+    "runtime": "lobby/lobby-background-v1.webp",
+    "dimensions": [
+      1672,
+      941
+    ],
+    "sourceBytes": 2575554,
+    "runtimeBytes": 1812012,
+    "sha256": "e7454691d52287f8fbcd5962402debd7a87bd27bc4d5be49eb4d455b824920df",
+    "pixelExact": true
+  },
+  {
+    "source": "route/route-background-v1.png",
+    "runtime": "route/route-background-v1.webp",
+    "dimensions": [
+      1672,
+      941
+    ],
+    "sourceBytes": 2957115,
+    "runtimeBytes": 2072480,
+    "sha256": "d9ed6ccda1695cbab24f530f550de09950efc9ded0b1aa53afa568b67c806132",
+    "pixelExact": true
+  },
+  {
+    "source": "shared/hero-standing-v1.png",
+    "runtime": "shared/hero-standing-v1.webp",
+    "dimensions": [
+      1024,
+      1536
+    ],
+    "sourceBytes": 1578023,
+    "runtimeBytes": 944272,
+    "sha256": "28cf9b5ea73f38f4a3eeb24583c924fde78d44aaa8bc3f82f0dd9a8b424dcf7a",
+    "pixelExact": true
+  },
+  {
+    "source": "route/route-background-v1.png",
+    "runtime": "route/route-thumbnail-v1.webp",
+    "dimensions": [
+      640,
+      360
+    ],
+    "sourceBytes": 2957115,
+    "runtimeBytes": 326192,
+    "sha256": "dcc8d3e89e28a160bfc941769c51291d4b0e199df87ecf299fd85ef7c78d247a",
+    "pixelExact": false,
+    "note": "Lanczos reduced preview only; approved composition maintained; full size retained on route."
+  },
+  {
+    "source": "shared/hero-standing-v1.png",
+    "runtime": "shared/hero-standing-medium.webp",
+    "dimensions": [
+      768,
+      1152
+    ],
+    "sourceBytes": 1578023,
+    "runtimeBytes": 411972,
+    "sha256": "3a62c65adc501e9b618c1c0907f88a5e78235d19769448cc27d6dc379764e348",
+    "pixelExact": false,
+    "note": "Lanczos responsive derivation, no crop or recolor; WebP lossless to resized pixels; original for high resolution"
+  },
+  {
+    "source": "shared/hero-standing-v1.png",
+    "runtime": "shared/hero-standing-mobile.webp",
+    "dimensions": [
+      512,
+      768
+    ],
+    "sourceBytes": 1578023,
+    "runtimeBytes": 188462,
+    "sha256": "b891006ec2b38b90dd43de6a2d6b10ff2cbf0c86b9eacee353db79a3d546413a",
+    "pixelExact": false,
+    "note": "Lanczos responsive derivation, no crop or recolor; WebP lossless to resized pixels; original for high resolution"
+  }
+]

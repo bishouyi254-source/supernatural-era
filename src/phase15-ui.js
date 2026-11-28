@@ -9,7 +9,20 @@ import {buildRealCombatData} from './combat-stage4-adapter.js';
 
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const base='assets/phase15/';
-const art=(path,cls='',alt='')=>`<img class="${cls}" src="${base+path}" alt="${esc(alt)}" draggable="false">`;
+const optimizedArt=new Map([
+ ['shared/hero-standing-v1.png','shared/hero-standing-v1.webp'],
+ ['combat/hero-battle-v1.png','combat/hero-battle-v1.webp'],
+ ['combat/unidentified-anomaly-v1.png','combat/unidentified-anomaly-v1.webp'],
+ ['build/cassette-art-v1.png','build/cassette-art-v1.webp'],
+ ['build/echo-phone-art-v1.png','build/echo-phone-art-v1.webp'],
+ ['route/route-background-v1.png','route/route-thumbnail-v1.webp']
+]);
+const art=(path,cls='',alt='')=>{
+ const png=`<img class="${cls}" src="${base+path}" alt="${esc(alt)}" draggable="false">`;
+ const webp=optimizedArt.get(path);
+ const responsive=path==='shared/hero-standing-v1.png'?`<source type="image/webp" media="(max-width:600px) and (max-resolution:1.5dppx)" srcset="${base}shared/hero-standing-mobile.webp"><source type="image/webp" media="(max-width:1440px) and (max-resolution:1dppx)" srcset="${base}shared/hero-standing-medium.webp">`:'';
+ return webp?`<picture class="p16-picture">${responsive}<source type="image/webp" srcset="${base+webp}">${png}</picture>`:png;
+};
 const icon=name=>art('shared/icon-'+name+'-default-v1.png','p15-icon');
 const nameOf=(s)=>s.spirits.length?'驾驭者':'普通人';
 const nav=(target,txt,ic,cls='')=>`<button class="p15-button ${cls}" data-tab="${esc(target)}" aria-label="${esc(txt)}">${ic?icon(ic):''}<span>${esc(txt)}</span></button>`;
@@ -24,7 +37,7 @@ export function lobbyScreen(s,snapshot){
  const h=hostState(s),life=activityProjection(s),raid=activityById(s,'raid');
  const running=['active','awaiting-settlement','awaiting-archive','restricted'].includes(life.phase);
  const start=running?shell('shell:resume','继续当前活动','arrow','p15-primary'):raid?.canStart?shell('activity:raid','开始挑战','arrow','p15-primary'):nav('地图','查看可用活动','map','p15-primary');
- return `<div class="phase15-lobby p15-surface"><section class="p15-lobby-scene"><header class="p15-lobby-head">${logo()}${nav('更新与显示','设置','gear','p15-settings')}</header><div class="p15-lobby-left">${status(s)}<nav class="p15-lobby-links" aria-label="大厅功能">${nav('角色','角色档案','document')}${shell('shell:build','厉鬼构筑','puzzle')}${nav('背包与装备','背包物资','bag')}${nav('厉鬼图鉴','厉鬼图鉴','book')}</nav></div><div class="p15-lobby-hero">${art('shared/hero-standing-v1.png','','普通人状态的中性主角立绘')}</div><div class="p15-lobby-right"><section class="p15-panel p15-driving"><h2>当前驾驭状态</h2><strong>${s.spirits.length?('持有 '+s.spirits.length+' · 启用 '+activeIds(s).length):'尚未驾驭厉鬼'}</strong><p>宿主 · ${esc(h.balanceState)} / ${esc(h.hostRisk)}风险</p></section><button class="p15-panel p15-map-entry" data-tab="地图">${icon('map')}<span><strong>世界地图</strong><small>选择区域 · 查看事件</small></span>${art('route/route-background-v1.png','p15-map-thumb','')}</button><p class="p15-start-hint">${running?'恢复已有活动，不重新开始':raid?.canStart?'出发前确认物资':esc(raid?.entryReason||'查看当前活动')}</p>${start}</div></section><div class="p15-catalog-wrap">${catalogView(s,snapshot)}</div></div>`;
+ return `<div class="phase15-lobby p15-surface"><section class="p15-lobby-scene"><header class="p15-lobby-head">${logo()}${nav('更新与显示','设置','gear','p15-settings')}</header><div class="p15-lobby-left">${status(s)}<nav class="p15-lobby-links" aria-label="大厅功能">${nav('角色','角色档案','document')}${shell('shell:build','厉鬼构筑','puzzle')}${nav('背包与装备','背包物资','bag')}${nav('厉鬼图鉴','厉鬼图鉴','book')}</nav></div><div class="p15-lobby-hero">${art('shared/hero-standing-v1.png','','普通人状态的中性主角立绘')}</div><div class="p15-lobby-right"><section class="p15-panel p15-driving"><h2>当前驾驭状态</h2><strong>${s.spirits.length?('持有 '+s.spirits.length+' · 启用 '+activeIds(s).length):'尚未驾驭厉鬼'}</strong><p>宿主 · ${esc(h.balanceState)} / ${esc(h.hostRisk)}风险</p></section><button class="p15-panel p15-map-entry" data-tab="地图">${icon('map')}<span><strong>世界地图</strong><small>选择区域 · 查看事件</small></span><span class="p15-map-thumb" aria-hidden="true"></span></button><p class="p15-start-hint">${running?'恢复已有活动，不重新开始':raid?.canStart?'出发前确认物资':esc(raid?.entryReason||'查看当前活动')}</p>${start}</div></section><div class="p15-catalog-wrap">${catalogView(s,snapshot)}</div></div>`;
 }
 function raidButton(a,label,cls=''){return `<button class="p15-button ${cls}" data-raid-action="${esc(a)}">${esc(a==='combat:avoid'?'执行行动 · 避开媒介':raidLabels[a]||label(a)||a)}</button>`;}
 const nodeIcons=['person','encounter','supply','encounter','check'];
