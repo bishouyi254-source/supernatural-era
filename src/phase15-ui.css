@@ -432,3 +432,8 @@ body:has(#app[data-phase15-page]) #game-codex-launcher,body:has(#app[data-phase1
 @media(max-width:767px){#app[data-phase15-page] .p15-console-grid{grid-template-columns:minmax(0,1fr)}}
 
 #app[data-phase15-page] .p15-skill[data-skill-status=cooldown]{background-image:url('../assets/phase15/skins/card-cooldown-polish-v1.png')!important}
+#app[data-phase15-page="build"] .p15-build-tabs button:disabled,#app[data-phase15-page="build"] .workshop-actions button:disabled,#app[data-phase15-page="build"] .desktop-develop:disabled{border-image:url('../assets/phase15/skins/secondary-disabled-polish-v1.png') 18 fill stretch!important;opacity:.65;color:#95a1ac}
+@media(max-width:767px){
+ #app[data-phase15-page="route"] .p15-route-bottom{position:sticky;bottom:env(safe-area-inset-bottom,0px);z-index:4}
+ #app[data-phase15-page="combat"] .p15-ordinary{position:sticky;bottom:env(safe-area-inset-bottom,0px);z-index:4;background:#071019eb;padding:4px 0}
+}

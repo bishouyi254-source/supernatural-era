@@ -12,8 +12,8 @@ const base='assets/phase15/';
 const art=(path,cls='',alt='')=>`<img class="${cls}" src="${base+path}" alt="${esc(alt)}" draggable="false">`;
 const icon=name=>art('shared/icon-'+name+'-default-v1.png','p15-icon');
 const nameOf=(s)=>s.spirits.length?'驾驭者':'普通人';
-const nav=(target,txt,ic,cls='')=>`<button class="p15-button ${cls}" data-tab="${esc(target)}">${ic?icon(ic):''}<span>${esc(txt)}</span></button>`;
-const shell=(target,txt,ic,cls='')=>`<button class="p15-button ${cls}" data-shell-target="${esc(target)}">${ic?icon(ic):''}<span>${esc(txt)}</span></button>`;
+const nav=(target,txt,ic,cls='')=>`<button class="p15-button ${cls}" data-tab="${esc(target)}" aria-label="${esc(txt)}">${ic?icon(ic):''}<span>${esc(txt)}</span></button>`;
+const shell=(target,txt,ic,cls='')=>`<button class="p15-button ${cls}" data-shell-target="${esc(target)}" aria-label="${esc(txt)}">${ic?icon(ic):''}<span>${esc(txt)}</span></button>`;
 const logo=()=>art('shared/game-logo-v1.png','p15-logo','神秘复苏 RPG · 灵异时代');
 function header(title){return `<header class="p15-header p15-panel">${shell('shell:lobby','返回大厅','back','p15-back')}${logo()}<h1>${esc(title)}</h1>${nav('更新与显示','设置','gear','p15-settings')}</header>`;}
 function meter(label,value,max,kind){return `<div class="p15-meter"><span>${icon(kind)}${esc(label)}</span><b>${esc(value)} / ${esc(max)}</b><progress class="p15-progress ${kind}" value="${Math.min(value,max)}" max="${max||1}" aria-label="${esc(label)}"></progress></div>`;}
