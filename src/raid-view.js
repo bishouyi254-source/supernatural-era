@@ -1,16 +1,17 @@
-import {raidReady,raidNodes,raidLabels} from './raid.js';
+import {activityById} from './activity-catalog.js';
+import {raidNodes,raidLabels} from './raid.js';
 import {events} from './content.js';
 import {growthFor,hostState,revivalStage} from './spirits.js';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const btn=(a,label)=>`<button data-raid-action="${esc(a)}">${esc(raidLabels[a]||label(a))}</button>`;
 export function raidView(s,legal,label){
- const r=s.raid,c=s.combat,h=hostState(s),active=r?.status==='active';
+ const r=s.raid,c=s.combat,h=hostState(s),active=r?.status==='active',catalog=activityById(s,'raid');
  const meters=`<div class="raid-meters"><span>身体 <b>${s.life}/100</b></span><span>能量 <b>${s.energy}/3</b></span><span>容器 <b>${s.bags}/2</b></span><span>符膜 <b>${s.systems.items.barrier}/2</b></span><span>负荷 <b>${h.effectiveBurden}/${h.hostCapacity}</b></span></div>`;
  const spirits=s.spirits.map(g=>`<li>${esc(g.name)} · 开发 ${g.development}%（阶段 ${Math.floor(g.development/25)}） · 本趟实战调用 ${r?.mastery[g.id]||0} 次<br>复苏 ${g.revivalProgress.toFixed(2)}pp · ${revivalStage(g.revivalProgress)} · 再调用预计 ＋${growthFor(s,g,true).toFixed(2)}pp</li>`).join('');
  let body='';
  if(!active){
   const x=r?.result;
-  body=`${x?`<section class="raid-result"><h3>${esc(x.ending)}</h3><p>${esc(x.world)}</p><p>现金 ＋${x.reward} · 封锁 ${r.contained}/2 · 运回物资 ${r.cargo}</p><p>身体 ${r.start.life} → ${x.after.life}；能量 ${r.start.energy} → ${x.after.energy}；容器 ${r.start.bags} → ${x.after.bags}；负荷 ${r.start.burden} → ${x.after.burden}</p>${x.after.spirits.map(g=>{const old=r.start.spirits.find(v=>v.id===g.id);return `<p>${esc(g.name)}：开发 ${old?.development??0} → ${g.development}%；复苏 ${old?.revival??0} → ${g.revival.toFixed(2)}pp</p>`;}).join('')}</section>`:''}<h3>住宅区 · 运输封锁</h3><p>接线室与熄灯楼道，五个短节点。对抗触发媒介、封锁路径、运回物资。普通人可使用容器与符膜；持鬼者使用自己的构筑。</p><p>选择改变暴露位置、物资和结局。三份有限运输委托，每趟最多现金120；不会掉落厉鬼。</p>${raidReady(s)?btn('raid:start',label):'<p>当前不能进入：需结束现有章节／危机，回到安全屋，并有剩余委托。原路线与存档继续保留。</p>'}${legal.includes('rest')?btn('rest',label):''}<details><summary>持续区域结果</summary>${r?.history.map(v=>`<p>委托${v.serial} · ${esc(v.ending)} · ${esc(v.world)}</p>`).join('')||'尚无运输结算'}</details>`;
+  body=`${x?`<section class="raid-result"><h3>${esc(x.ending)}</h3><p>${esc(x.world)}</p><p>现金 ＋${x.reward} · 封锁 ${r.contained}/2 · 运回物资 ${r.cargo}</p><p>身体 ${r.start.life} → ${x.after.life}；能量 ${r.start.energy} → ${x.after.energy}；容器 ${r.start.bags} → ${x.after.bags}；负荷 ${r.start.burden} → ${x.after.burden}</p>${x.after.spirits.map(g=>{const old=r.start.spirits.find(v=>v.id===g.id);return `<p>${esc(g.name)}：开发 ${old?.development??0} → ${g.development}%；复苏 ${old?.revival??0} → ${g.revival.toFixed(2)}pp</p>`;}).join('')}</section>`:''}<h3>住宅区 · 运输封锁</h3><p>接线室与熄灯楼道，五个短节点。对抗触发媒介、封锁路径、运回物资。普通人可使用容器与符膜；持鬼者使用自己的构筑。</p><p>选择改变暴露位置、物资和结局。三份有限运输委托，每趟最多现金120；不会掉落厉鬼。</p>${catalog?.canStart?btn('raid:start',label):'<p>'+esc(catalog?.entryReason)+'</p>'}${legal.includes('rest')?btn('rest',label):''}<details><summary>持续区域结果</summary>${r?.history.map(v=>`<p>委托${v.serial} · ${esc(v.ending)} · ${esc(v.world)}</p>`).join('')||'尚无运输结算'}</details>`;
  }else{
   const crisis=s.crisis||s.systems.death!=='alive';
   const actions=legal.filter(a=>a.startsWith('raid:')||['combat:avoid','combat:item'].includes(a)||a==='combat:risk'&&!legal.includes('raid:contain'));
