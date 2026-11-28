@@ -437,3 +437,9 @@ body:has(#app[data-phase15-page]) #game-codex-launcher,body:has(#app[data-phase1
  #app[data-phase15-page="route"] .p15-route-bottom{position:sticky;bottom:env(safe-area-inset-bottom,0px);z-index:4}
  #app[data-phase15-page="combat"] .p15-ordinary{position:sticky;bottom:env(safe-area-inset-bottom,0px);z-index:4;background:#071019eb;padding:4px 0}
 }
+@media(max-width:767px){
+ #app[data-phase15-page="build"] .workshop-workbench>header{grid-template-areas:'back title' 'status status' 'tabs tabs';grid-template-rows:48px auto auto!important;align-content:start!important;align-items:center!important}
+ #app[data-phase15-page="build"] .workshop-workbench>header .p15-build-status{position:static!important;grid-area:status!important;grid-column:1/-1!important;grid-row:2!important;width:100%!important;max-width:none!important;min-width:0!important;height:auto!important;display:block!important;margin:0!important;padding:7px 9px!important;text-align:left!important;text-align-last:auto!important;white-space:normal!important;line-height:1.4!important}
+ #app[data-phase15-page="build"] .workshop-top .workshop-resources{display:none!important}
+ #app[data-phase15-page="build"] .p15-build-tabs{grid-column:1/-1!important;grid-row:3!important}
+}
