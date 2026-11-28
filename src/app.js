@@ -1,8 +1,10 @@
 import {raidView} from './raid-view.js';
 import {createGameShell,stampShell} from './game-shell.js';
+import {createAdventureController} from './adventure-controller.js';
+import {shouldShowRaid,inspectionTab,activityProjection} from './adventure-lifecycle.js';
 import {gameStoreFor,SAVE_KEY,withGameWriteLock} from './game-store.js';
 import {liveRecords} from './world-map/live-adapter.js';
-import {raidReady,raidLabels} from './raid.js';
+import {raidLabels} from './raid.js';
 import {actionCost} from './gameplay-guide.js';
 let raidPreview=null;
 import {g1dLabel} from './g1d.js';
@@ -90,7 +92,7 @@ import {busCheckpointKey,captureBusCheckpoint} from './bus-saves.js';
 import {busBusy} from './bus.js';
 import {busLabel,busView,busArchiveView,busNetworkView} from './views-bus.js';
 import { events, backgrounds } from './content.js';
-import { newGame, act as engineAct, available, knowledge, validate, migrateLegacy,upgrade } from './engine.js';
+import { newGame, available, knowledge, validate, migrateLegacy,upgrade } from './engine.js';
 import {spendDeathPoint,nextLifeOptions} from './character-potential.js';
 import {fiveTraitInputs,characterPotentialView,deathPotentialView} from './character-potential-ui.js';
 import { hostState, revivalStage, suppressionFor, growthFor } from './spirits.js';
@@ -105,7 +107,7 @@ const gameStore=gameStoreFor(localStorage);
 let notice = '', tab = location.pathname.endsWith('/backpack-live.html')?'拼图背包':new URLSearchParams(location.search).get('view')==='workshop'?'技能工坊':new URLSearchParams(location.search).get('view')==='supplies'?'背包与装备':new URLSearchParams(location.search).get('view')==='archives'?'灵异档案':new URLSearchParams(location.search).get('view')==='history'?'历史':'首页', pendingImport=null, selectedSpiritId=null, workshopFilter='all';
 let helpOpen=false,playPreview=null,viewingHistoryId=null;
 function act(s,a){
- const next=engineAct(s,a);
+ const next=adventure.plan(s,a);
  if(next===s){notice='该行动当前不可执行，未扣资源、未推进。请查看当前目标与合法选择。';return next;}
  viewingHistoryId=null;
  if(next.settlement?.latestId){tab='现场';window.scrollTo({top:0,left:0,behavior:'instant'});}
@@ -216,7 +218,7 @@ function extraView() {
 function buttons(actions) { return '<div class="actions">'+actions.map(a=>'<button data-action="'+a+'" class="'+(a==='risk'||a==='chapter:risk'||a==='abandon'?'danger':'')+'">'+esc(label(a))+'</button>').join('')+'</div>'; }
 const cdButtons=prefix=>buttons(available(gameStore.state).filter(a=>!prefix||a.startsWith(prefix)));
 function chapterView() {
- if(gameStore.state.school)return schoolView(gameStore.state,'七中现场');
+ if(gameStore.state.school?.started||gameStore.state.chapter.stage===0)return schoolView(gameStore.state,'七中现场');
  const c=chapterState(gameStore.state); return '<article class="chapter-detail"><span class="stamp">原著节点 / 玩家路线为游戏改编</span><h2>'+chapterTitle+'</h2><ol class="stages">'+stages.map((n,i)=>'<li class="'+(c.stage===i?'active':'')+'">'+n+'</li>').join('')+'</ol><p>'+esc(chapterDescription(gameStore.state))+'</p><p class="muted">'+esc(backgroundHints[gameStore.state.background])+'</p>'+buttons(available(gameStore.state).filter(a=>a.startsWith('chapter:')&&a!=='chapter:supply'))+'<p>当前路线：'+esc(routes[c.route]||'尚未选择')+' · 救援：'+(c.rescued?'已接应':'未接应')+'</p></article>';
 }
 function mapView() {
@@ -249,11 +251,14 @@ function homeView() {
 function socialRiskPrompt(a){const id=a==='social:domain'?gameStore.state.spirits.find(g=>g.sourceId==='eye')?.id:a.startsWith('social:asset:probe:')?a.slice(19):a.startsWith('social:cast:')?a.slice(12):null,g=gameStore.state.spirits.find(g=>g.id===id);return g?g.name+'当前复苏 '+g.revivalProgress+'%【'+revivalStage(g.revivalProgress)+'】；本次调用按当前条件增长约 '+(growthFor(gameStore.state,g,true)+(a==='social:domain'?6+gameStore.state.v1.eye.layer*2:0)).toFixed(2)+'%，消耗能量1并留下目击，可能引起其他驭鬼者反应。是否实际调用？':'当面威胁可能引起对方灵异回应和失控，历史披露会保留。是否继续？';}
 function hgConfirmation(){return hgPreview&&available(gameStore.state).includes(hgPreview)?'<article class="danger" role="region" aria-label="高风险操作确认"><h2>确认本次高风险操作</h2><p>'+esc(hgPreview.startsWith('dual:stress:')?'高强度验证消耗能量2、身体4、对应鬼额外复苏4，另按实际调用增长；可能破坏平衡，是否执行？':villageRiskPrompt(gameStore.state,hgPreview))+'</p><p>查看与取消不推进时间、不扣资源。</p><button data-hg-confirm>确认执行本次操作</button><button data-hg-cancel>取消，保持当前状态</button></article>':'';}
 function workspaceView() {
-  if(gameStore.state.systems.death==='alive'&&!gameStore.state.crisis&&!liveSettlement()&&(tab==='灵异挑战'||['首页','现场'].includes(tab)&&(gameStore.state.raid||raidReady(gameStore.state))))return (raidPreview?'<section class="raid-preview" role="alert"><h3>确认本次风险行动</h3><p>'+esc(raidLabels[raidPreview]||label(raidPreview))+'</p><p>'+esc(actionCost(gameStore.state,raidPreview))+'</p><p>保持当前目标与引擎资格；取消不推进时间。</p><button data-raid-confirm>执行本次行动</button><button data-raid-cancel>取消</button></section>':'')+raidView(gameStore.state,available(gameStore.state),a=>a==='combat:avoid'?'维持避险，推进一个战斗窗口':a==='combat:risk'?'暴露接近，承担源头侵蚀风险':label(a));
+  if(!liveSettlement()&&shouldShowRaid(gameStore.state,tab))return (raidPreview?'<section class="raid-preview" role="alert"><h3>确认本次风险行动</h3><p>'+esc(raidLabels[raidPreview]||label(raidPreview))+'</p><p>'+esc(actionCost(gameStore.state,raidPreview))+'</p><p>保持当前目标与引擎资格；取消不推进时间。</p><button data-raid-confirm>执行本次行动</button><button data-raid-cancel>取消</button></section>':'')+raidView(gameStore.state,available(gameStore.state),a=>a==='combat:avoid'?'维持避险，推进一个战斗窗口':a==='combat:risk'?'暴露接近，承担源头侵蚀风险':label(a));
   if(gameStore.state?.systems?.death==='committed'&&tab!=='结算历史'&&!viewingHistoryId)return deathPotentialView(gameStore.state)+'<details class="potential-death-legacy"><summary>查看原有死亡状态说明</summary>'+deathView(gameStore.state,cdButtons)+'</details>';
  if(tab==='结算历史'&&!viewingHistoryId)return settlementHistoryView();
  if(liveSettlement())return '<div id="live-settlement-root" class="page" aria-label="真实战斗结算"></div>';
  if(tab==='主大厅'&&gameStore.state.systems.death==='alive'&&!gameStore.state.crisis)return '<article aria-label="游戏主大厅"><h2>主大厅</h2><p>查看当前角色与构筑，或返回正在进行的活动。页面切换不会推进时间或结束活动。</p><button data-shell-target="shell:route">灵异事件路线</button><button data-shell-target="shell:build">厉鬼构筑</button><button data-shell-target="shell:resume">返回当前活动</button></article>';
+ if(inspectionTab(tab,gameStore.state)&&tab==='技能工坊')return workshopView(gameStore.state,available(gameStore.state),label,false,selectedSpiritId,workshopFilter);
+ if(inspectionTab(tab,gameStore.state)&&tab==='背包与装备')return '<article><button data-tab="拼图背包">打开厉鬼拼图背包</button></article>'+workshopView(gameStore.state,available(gameStore.state),label,true);
+ if(inspectionTab(tab,gameStore.state)&&tab==='构筑')return workshopView(gameStore.state,available(gameStore.state),label,false,selectedSpiritId,workshopFilter)+(loopEnabled(gameStore.state)?buildControls(gameStore.state,available(gameStore.state),label):buildView(gameStore.state,cdButtons));
  if(gameStore.state.combat&&gameStore.state.systems.death!=='alive')return deathView(gameStore.state,cdButtons);
  if(gameStore.state?.combat&&['首页','现场'].includes(tab))return '<div class="real-combat-root" id="real-combat-root" aria-label="战斗中"></div>';
  if(sessionForSavedGame(battleSession,gameStore.state)&&gameStore.state.systems.second?.sourceId===battleSession.eventId&&['首页','现场','第二鬼'].includes(tab)&&!gameStore.state.combat){
@@ -297,7 +302,7 @@ function workspaceView() {
  if(gameStore.state.systems.death==='alive'&&!gameStore.state.crisis&&!advancedBusy(gameStore.state)&&(socialBusy(gameStore.state)||socialPages.includes(tab)))return (gameStore.state.cityCrisis.organization.leader==='DEAD'?'<article><h2>旧俱乐部经营已中断</h2><p>旧交易停止；既有联系人和已成交历史保留。具体变动需核实。</p><button data-tab="组织变更">查看组织变更</button></article>':'')+socialView(gameStore.state,socialPages.includes(tab)?tab:'小强俱乐部',{person:socialPerson,preview:socialPreview});
  if(gameStore.state.systems.death==='alive'&&!gameStore.state.crisis&&!advancedBusy(gameStore.state)&&(gameStore.state.mall.active||mallPages.includes(tab)))return mallView(gameStore.state,mallPages.includes(tab)?tab:'商场现场');
  if(gameStore.state.systems.death==='alive'&&!gameStore.state.crisis&&!advancedBusy(gameStore.state)&&!gameStore.state.school.active&&!gameStore.state.doorCase.active&&!gameStore.state.investigation.active&&!gameStore.state.journey.active&&!gameStore.state.city.active&&!busBusy(gameStore.state)&&!gameStore.state.combat&&(dachangPages.includes(tab)||gameStore.state.dachang.started&&tab==='安全屋'))return dachangView(gameStore.state,dachangPages.includes(tab)?tab:'城市生活');
- if(gameStore.state.systems.death==='alive'&&!gameStore.state.crisis&&!advancedBusy(gameStore.state)&&(gameStore.state.school.active||schoolPages.includes(tab)))return schoolView(gameStore.state,schoolPages.includes(tab)?tab:'七中现场');
+ if(gameStore.state.systems.death==='alive'&&!gameStore.state.crisis&&!advancedBusy(gameStore.state)&&(gameStore.state.school.active||schoolPages.includes(tab)))return schoolView(gameStore.state,schoolPages.includes(tab)?tab:'七中现场')+(gameStore.state.school.started&&!gameStore.state.school.active&&!gameStore.state.school.canonResolved?buttons(available(gameStore.state).filter(a=>a==='rest')):'');
  if(gameStore.state.systems.death==='alive'&&!gameStore.state.crisis&&!advancedBusy(gameStore.state)&&(gameStore.state.doorCase.active||doorPages.includes(tab)))return doorView(gameStore.state,doorPages.includes(tab)?tab:'公寓现场');
  if(gameStore.state.systems.death!=='alive')return deathView(gameStore.state,cdButtons)+buttons(available(gameStore.state).filter(a=>a.startsWith('evo:host:')));
  if(['规则压制','平衡网络','宿主结构','主导与驾驭'].includes(tab)||advancedBusy(gameStore.state))return evolutionView(gameStore.state,cdButtons,['规则压制','平衡网络','宿主结构','主导与驾驭'].includes(tab)?tab:'规则压制');
@@ -333,6 +338,7 @@ const shell=createGameShell({getState:()=>gameStore.state,enterTab:(page,options
  else if(name==='resonance')resonanceUI.open();
 }});
 const navigate=(page,options)=>shell.navigate(page,options);
+const adventure=createAdventureController({store:gameStore,navigate});
 const worldMapUI=installWorldMap({store:gameStore,navigate:page=>navigate(page,{origin:'world-map'})});
 const codexUI=installGameCodex({store:gameStore,navigate:page=>navigate(page,{origin:'codex'})});
 const resonanceUI=installResonance({store:gameStore,refreshGame:()=>render(),navigate:page=>navigate(page,{origin:'resonance'}),onCommitted:()=>{viewingHistoryId=null;saveSettlementUi();}});
@@ -340,6 +346,7 @@ const publishedSidebar=installPublishedSidebar({navigate:page=>navigate(page,{or
 // No engine action or core save write is performed here. Only view choices,
 // ephemeral confirmation previews and previously existing UI preferences.
 function enterPage(page,{historyId=null,person=null,origin='app'}={}){
+ if(page==='灵异挑战'&&gameStore.state&&!shouldShowRaid(gameStore.state,page))page=activityProjection(gameStore.state).tab;
  viewingHistoryId=page==='结算历史'?historyId:null;
  tab=page;
  if(tab==='技能工坊'&&gameStore.state&&!gameStore.state.spirits.some(g=>g.id===selectedSpiritId))selectedSpiritId=activeIds(gameStore.state)[0]||gameStore.state.spirits[0]?.id||null;
@@ -380,7 +387,7 @@ function bindViewGuard(root,token,version,epoch){
 }
 function render() {
  gameStore.discardDraft();const view=gameStore.refresh();const viewToken=view.token,viewVersion=view.version;
- const viewEpoch=++renderEpoch;const appRoot=document.querySelector('#app');appRoot.dataset.storeVersion=String(viewVersion);appRoot.dataset.gameRevision=String(view.revision??'');
+ const viewEpoch=++renderEpoch;const appRoot=document.querySelector('#app');appRoot.dataset.storeVersion=String(viewVersion);appRoot.dataset.gameRevision=String(view.revision??'');const life=activityProjection(view.state);appRoot.dataset.adventurePhase=life.phase;appRoot.dataset.adventureActivity=life.id||'';
  syncSettlementUi();
  if(mountedSettlementUI){mountedSettlementUI.destroy();mountedSettlementUI=null;}
  if(mountedCombatUI){mountedCombatUI.destroy();mountedCombatUI=null;}
@@ -398,7 +405,7 @@ function render() {
  const workshopUI=captureWorkshopUI(document.querySelector('#app'));
  document.onkeydown=null;
  if((gameStore.state?.settlement?.active?.chapterKey==='village'||!gameStore.state?.settlement?.active&&gameStore.state?.settlement?.pending?.village)&&gameStore.state.village.escaped&&!gameStore.state.village.aftermath.submitted&&['首页','现场'].includes(tab)&&available(gameStore.state).includes('hg:submit'))tab='撤离与交接';
- if(tab!=='结算历史'&&!viewingHistoryId&&!liveSettlement()){
+ if(!inspectionTab(tab,gameStore.state)&&tab!=='结算历史'&&!viewingHistoryId&&!liveSettlement()){
  if(gameStore.state&&case24Ready(gameStore.state)){tab=({'首页':case24Page,'地图':'鬼橱所在地','角色':'尚未完成义务','安全屋':'合法退出规则','灵异档案':'X档案登记','历史':'版本结算'})[tab]||tab;if(!case24Pages.includes(tab))tab='鬼橱首页';}
  if(gameStore.state&&!case24Ready(gameStore.state)&&transitReady(gameStore.state)){tab=({'首页':transitPage,'地图':'当前停站','角色':'宿主维持','安全屋':'离车判断','灵异档案':'车辆规则','历史':'旅程归档'})[tab]||tab;if(!transitPages.includes(tab))tab='公交现场';}
  if(gameStore.state&&!case24Ready(gameStore.state)&&!transitReady(gameStore.state)&&identityBusy(gameStore.state)&&gameStore.state.systems.death==='alive'&&!gameStore.state.crisis&&!advancedBusy(gameStore.state)){tab=({'首页':identityPage,'地图':'古宅地图','角色':'身份五维','安全屋':'本次归档','灵异档案':'红色报纸','历史':'案件时间线'})[tab]||tab;if(!identityPages.includes(tab))tab='赵磊事件';}
@@ -438,7 +445,7 @@ function render() {
     };
   } else {
     const h=hostState(gameStore.state);
-    document.querySelector('#app').innerHTML = `<div class="topbar"><div class="identity"><span class="avatar" aria-hidden="true"></span><strong>${esc(gameStore.state.name)}</strong><span>${gameStore.state.spirits.length?'驭鬼者':'普通人'} / ${esc(gameStore.state.background)}</span></div><div class="resource-bar"><span>身体 ${gameStore.state.life}/100</span><span>能量 ${gameStore.state.energy}/3</span><span>隔离袋 ${gameStore.state.bags}</span><span>0.24.9 · 战斗成长</span><span>风险 ${h.hostRisk}</span></div></div><main class="layout ${tab==='首页'?'home-layout':''}"><aside>${navigation("side-menu")}<h2>宿主状态</h2><dl><dt>灵异承载</dt><dd>${h.effectiveBurden} / ${hostState(gameStore.state).hostCapacity}</dd><dt>承载状态</dt><dd>${h.carryingState}</dd><dt>总体平衡</dt><dd>${h.balanceState}</dd><dt>综合风险</dt><dd>${h.hostRisk}</dd></dl></aside><section class="workspace">${shellNav()}<div class="view-heading">${esc(tab)}</div>${tab==='首页'&&gameStore.state.village.escaped&&gameStore.state.spirits.length===2?'<article><h2>个人事务 · 验证新的双鬼平衡</h2><button data-tab="长期复核">查看观察与未验证条件</button></article>':''}${!finaleReady(gameStore.state)&&hungryReady(gameStore.state)&&!hungryBusy(gameStore.state)&&!hungryPages.includes(tab)?'<article><h2>大昌市 · 城市危机</h2><p>先查看当前位置、当前目标与合法行动。</p><button data-tab="危机现场">查看城市危机</button></article>':''}${!hungryReady(gameStore.state)&&crisisReady(gameStore.state)&&!crisisBusy(gameStore.state)&&!crisisPages.includes(tab)?'<article><h2>大昌市 · 地区行动与城市异常</h2><p>查看当前态势、独立协作与外围调查。</p><button data-tab="城市态势">查看城市当前事务</button></article>':''}${!hungryReady(gameStore.state)&&!crisisBusy(gameStore.state)&&!crisisPages.includes(tab)&&mirrorReady(gameStore.state)&&!mirrorBusy(gameStore.state)&&!mirrorPages.includes(tab)?'<article><h2>古宅与特殊镜面调查</h2><p>新的调查涉及记录、身份与记忆。先查看当前目标。</p><button data-tab="古宅现场">查看古宅调查</button></article>':''}${!hungryReady(gameStore.state)&&!crisisBusy(gameStore.state)&&!crisisPages.includes(tab)&&regionalReady(gameStore.state)&&!regionalBusy(gameStore.state)&&!regionalPages.includes(tab)&&!mirrorPages.includes(tab)?'<article><h2>城市事务与紧急救援</h2><p>观江花园：独立居住与资产线索；敲门异常：另一区域的应急救援。个人普通住所继续保留。</p><button data-tab="区域救援">查看城市救援行动</button></article>':''}${(case24Pages.includes(tab)||transitPages.includes(tab)||identityPages.includes(tab)||postwarPages.includes(tab)||finalePages.includes(tab)||hungryPages.includes(tab)||crisisPages.includes(tab)||regionalPages.includes(tab)||mirrorPages.includes(tab))?`<p role="status" class="status rescue-feedback">${esc(notice)}</p>`:""}${gameStore.state.investigation.active&&tab==='调查现场'&&!playPreview?sceneView(gameStore.state,scenePosition(gameStore.state.investigation.zone),available(gameStore.state),label):''}${loopEnabled(gameStore.state)&&!(['首页','现场','灵异挑战'].includes(tab)&&(gameStore.state.raid||raidReady(gameStore.state)))?loopNav(gameStore.state,tab):""}${(gameStore.state.raid||raidReady(gameStore.state))&&['首页','现场','灵异挑战'].includes(tab)?'':guideView(gameStore.state,label,helpOpen)}${(gameStore.state.raid||raidReady(gameStore.state))&&['首页','现场','灵异挑战'].includes(tab)?'':compactHost(gameStore.state)}${workspaceView()}${feedbackView(gameStore.state,label)}${!case24Pages.includes(tab)&&!transitPages.includes(tab)&&!identityPages.includes(tab)&&!postwarPages.includes(tab)&&!finalePages.includes(tab)&&!hungryPages.includes(tab)&&!crisisPages.includes(tab)&&!regionalPages.includes(tab)&&!mirrorPages.includes(tab)?`<p role="status" class="status">${esc(notice)}</p>`:""}</section></main><section class="save-tools"><button data-command="low-effects" aria-pressed="${display.low}">低特效：${display.low?"已开启":"已关闭"}</button><button data-command="export">复制导出存档</button><button data-open-settlement-history>结算历史</button><label class="file">导入存档副本<input id="import" type="file" accept=".json,application/json"></label>${busAnchorTools()}<small>进度仅保存在当前浏览器，请保留备份。公交锚点先导出，再通过导入恢复；会返回整份存档，不是鬼眼重启。</small></section>${navigation("bottom-menu")}`;
+    document.querySelector('#app').innerHTML = `<div class="topbar"><div class="identity"><span class="avatar" aria-hidden="true"></span><strong>${esc(gameStore.state.name)}</strong><span>${gameStore.state.spirits.length?'驭鬼者':'普通人'} / ${esc(gameStore.state.background)}</span></div><div class="resource-bar"><span>身体 ${gameStore.state.life}/100</span><span>能量 ${gameStore.state.energy}/3</span><span>隔离袋 ${gameStore.state.bags}</span><span>0.24.9 · 战斗成长</span><span>风险 ${h.hostRisk}</span></div></div><main class="layout ${tab==='首页'?'home-layout':''}"><aside>${navigation("side-menu")}<h2>宿主状态</h2><dl><dt>灵异承载</dt><dd>${h.effectiveBurden} / ${hostState(gameStore.state).hostCapacity}</dd><dt>承载状态</dt><dd>${h.carryingState}</dd><dt>总体平衡</dt><dd>${h.balanceState}</dd><dt>综合风险</dt><dd>${h.hostRisk}</dd></dl></aside><section class="workspace">${shellNav()}<div class="view-heading">${esc(tab)}</div>${tab==='首页'&&gameStore.state.village.escaped&&gameStore.state.spirits.length===2?'<article><h2>个人事务 · 验证新的双鬼平衡</h2><button data-tab="长期复核">查看观察与未验证条件</button></article>':''}${!finaleReady(gameStore.state)&&hungryReady(gameStore.state)&&!hungryBusy(gameStore.state)&&!hungryPages.includes(tab)?'<article><h2>大昌市 · 城市危机</h2><p>先查看当前位置、当前目标与合法行动。</p><button data-tab="危机现场">查看城市危机</button></article>':''}${!hungryReady(gameStore.state)&&crisisReady(gameStore.state)&&!crisisBusy(gameStore.state)&&!crisisPages.includes(tab)?'<article><h2>大昌市 · 地区行动与城市异常</h2><p>查看当前态势、独立协作与外围调查。</p><button data-tab="城市态势">查看城市当前事务</button></article>':''}${!hungryReady(gameStore.state)&&!crisisBusy(gameStore.state)&&!crisisPages.includes(tab)&&mirrorReady(gameStore.state)&&!mirrorBusy(gameStore.state)&&!mirrorPages.includes(tab)?'<article><h2>古宅与特殊镜面调查</h2><p>新的调查涉及记录、身份与记忆。先查看当前目标。</p><button data-tab="古宅现场">查看古宅调查</button></article>':''}${!hungryReady(gameStore.state)&&!crisisBusy(gameStore.state)&&!crisisPages.includes(tab)&&regionalReady(gameStore.state)&&!regionalBusy(gameStore.state)&&!regionalPages.includes(tab)&&!mirrorPages.includes(tab)?'<article><h2>城市事务与紧急救援</h2><p>观江花园：独立居住与资产线索；敲门异常：另一区域的应急救援。个人普通住所继续保留。</p><button data-tab="区域救援">查看城市救援行动</button></article>':''}${(case24Pages.includes(tab)||transitPages.includes(tab)||identityPages.includes(tab)||postwarPages.includes(tab)||finalePages.includes(tab)||hungryPages.includes(tab)||crisisPages.includes(tab)||regionalPages.includes(tab)||mirrorPages.includes(tab))?`<p role="status" class="status rescue-feedback">${esc(notice)}</p>`:""}${gameStore.state.investigation.active&&tab==='调查现场'&&!playPreview?sceneView(gameStore.state,scenePosition(gameStore.state.investigation.zone),available(gameStore.state),label):''}${loopEnabled(gameStore.state)&&!shouldShowRaid(gameStore.state,tab)?loopNav(gameStore.state,tab):""}${shouldShowRaid(gameStore.state,tab)?'':guideView(gameStore.state,label,helpOpen)}${shouldShowRaid(gameStore.state,tab)?'':compactHost(gameStore.state)}${workspaceView()}${feedbackView(gameStore.state,label)}${!case24Pages.includes(tab)&&!transitPages.includes(tab)&&!identityPages.includes(tab)&&!postwarPages.includes(tab)&&!finalePages.includes(tab)&&!hungryPages.includes(tab)&&!crisisPages.includes(tab)&&!regionalPages.includes(tab)&&!mirrorPages.includes(tab)?`<p role="status" class="status">${esc(notice)}</p>`:""}</section></main><section class="save-tools"><button data-command="low-effects" aria-pressed="${display.low}">低特效：${display.low?"已开启":"已关闭"}</button><button data-command="export">复制导出存档</button><button data-open-settlement-history>结算历史</button><label class="file">导入存档副本<input id="import" type="file" accept=".json,application/json"></label>${busAnchorTools()}<small>进度仅保存在当前浏览器，请保留备份。公交锚点先导出，再通过导入恢复；会返回整份存档，不是鬼眼重启。</small></section>${navigation("bottom-menu")}`;
 
   }
   stampShell(document.querySelector('#app'),tab,gameStore.state);
@@ -473,7 +480,7 @@ function render() {
   });
   document.querySelectorAll('[data-raid-confirm]').forEach(b=>b.onclick=()=>{const a=raidPreview;raidPreview=null;if(a&&available(gameStore.state).includes(a)){gameStore.state=act(gameStore.state,a);tab='灵异挑战';persist();}render();});
   document.querySelectorAll('[data-raid-cancel]').forEach(b=>b.onclick=()=>{raidPreview=null;render();});
-  document.querySelectorAll('[data-play-current]').forEach(b=>b.onclick=()=>{navigate(gameStore.state.combat||events[gameStore.state.scene]?'现场':gameStore.state.investigation.active||gameStore.state.investigation.resolution&&!gameStore.state.school.started?'调查现场':'首页');});
+  document.querySelectorAll('[data-play-current]').forEach(b=>b.onclick=()=>adventure.resume());
   document.querySelectorAll('[data-play-confirm]').forEach(b=>b.onclick=()=>{const a=playPreview;playPreview=null;if(available(gameStore.state).includes(a)){gameStore.state=act(gameStore.state,a);persist();}else notice='条件已经变化，此次操作未执行。';render();});
   document.querySelectorAll('[data-play-cancel]').forEach(b=>b.onclick=()=>{playPreview=null;render();});
   document.querySelectorAll('[data-finale-wait]').forEach(b=>b.onclick=()=>{finaleWaitPreview=true;render();});
@@ -596,6 +603,7 @@ function render() {
  bindViewGuard(appRoot,viewToken,viewVersion,viewEpoch);
 }
 const hashRoute=prefix=>{try{return location.hash.startsWith(prefix)?decodeURIComponent(location.hash.slice(prefix.length)):null;}catch{return null;}};
+if(tab==='首页'&&boot.state){const life=activityProjection(boot.state);if(life.legacy&&boot.state.raid?.status!=='active'&&!boot.state.combat&&!boot.state.crisis&&boot.state.systems.death==='alive')tab=life.tab;}
 const mapRoute=hashRoute('#map-route=');
 if(mapRoute&&liveRecords(gameStore.read().state).some(row=>row.canOpen&&row.target===mapRoute)){tab=mapRoute;history.replaceState(null,'',location.pathname+location.search);}
 const codexRoute=hashRoute('#codex-route=');

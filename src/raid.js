@@ -1,10 +1,11 @@
 // Optional format-2 extension. Never fabricates knowledge, sources or ownership.
+import {raidEntryAllowed} from './adventure-lifecycle.js';
 import {newCombat} from './combat.js';
 import {hostState} from './spirits.js';
 export const raidNodes=['接近接线室','接线室对抗','物资岔路','背影对抗','撤收结算'];
 export const raidLabels={'raid:start':'进入住宅区短挑战','raid:silent':'保持沉默，稳步进入','raid:rush':'抢运物资，承受暴露风险','raid:contain':'维持隔离并消耗容器封锁','raid:leave':'撤离，保留已取得成果','raid:salvage':'取走一份符膜，继续挑战','raid:recover':'放弃物资，短歇恢复能量1／身体8','raid:finish':'带回物资，领取现金','raid:kit':'用一份物资换符膜入背包，再结算'};
 const sample=s=>({life:s.life,energy:s.energy,cash:s.v1.cash,bags:s.bags,burden:hostState(s).effectiveBurden,spirits:s.spirits.map(g=>({id:g.id,name:g.name,revival:g.revivalProgress,development:g.development}))});
-export function raidReady(s){return s.scene==='hub'&&!s.combat&&!s.crisis&&s.systems.death==='alive'&&!s.investigation.active&&!s.school.started&&!s.dachang.started&&!s.journey.active&&!s.city.active&&!s.bus.active&&!s.doorCase.active&&!s.evolution.encounter?.active&&!s.evolution.cascade&&!s.systems.second&&!s.g1c?.events.some(e=>e.type==='lost-control')&&!s.g1d?.events.some(e=>e.type==='lost-control')&&(!s.raid||s.raid.status==='done')&&(s.raid?.serial||0)<3;}
+export function raidReady(s){return raidEntryAllowed(s);}
 export function raidActions(s,legal){
  const r=s.raid;
  if(!r||r.status==='done')return raidReady(s)?[...legal,'raid:start']:legal;

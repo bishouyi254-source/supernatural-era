@@ -1,15 +1,10 @@
 // Phase 1.1: navigation only. The existing app and engine own the save/state.
+import {activityProjection} from './adventure-lifecycle.js';
 export const CORE_ROUTES=Object.freeze({
  lobby:'主大厅',route:'灵异挑战',battle:'现场',build:'技能工坊',settlement:'结算历史'
 });
 const aliases=Object.freeze({'驾驭厉鬼':'技能工坊','物资背包':'背包与装备','档案记录':'历史'});
-export function resumeTab(state){
- if(state?.crisis||state?.systems?.death==='committed'||state?.combat)return '现场';
- if(state?.raid?.status==='active')return '灵异挑战';
- if(state?.investigation?.active)return '调查现场';
- // Legacy activity priority is retained in app.render(); no lifecycle ownership here.
- return '首页';
-}
+export function resumeTab(state){return activityProjection(state).tab;}
 export function resolveNavigation(target,state,{origin='app'}={}){
  if(typeof target!=='string'||!target.trim())return null;
  if(target==='shell:resume')return {kind:'tab',tab:resumeTab(state)};
