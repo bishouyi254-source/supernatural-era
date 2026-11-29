@@ -32,7 +32,7 @@ try{
    const rb=await raw(p);await p.reload({waitUntil:'domcontentloaded'});await p.locator('[data-raid-risk]').waitFor();assert.equal(await raw(p),rb);
    for(const action of ['combat:avoid','raid:contain','raid:recover','combat:avoid','combat:avoid','raid:contain','raid:finish'])await raid(p,action);
    s=await state(p);assert.equal(s.raid.result.reward,120);assert.equal(s.raid.history[0].growth.after.energy,s.energy);assert.deepEqual(s.raid.history[0].growth.after.spirits.map(g=>g.development),s.spirits.map(g=>g.development));assert.deepEqual(errors,[]);await shot(p,viewportTag+'-'+tag+'-settlement');
-   if(ids.length){const doneBytes=await raw(p);await nav(p,'build');await p.locator('[data-build-raid-growth]').waitFor();assert.equal(await raw(p),doneBytes);assert.match(await p.locator('[data-build-raid-growth]').innerText(),/实际调用 1 次/);await shot(p,viewportTag+'-'+tag+'-growth');}
+   if(ids.length){const doneBytes=await raw(p);await nav(p,'build');await p.locator('[data-build-raid-growth]').waitFor();assert.equal(await raw(p),doneBytes);assert.match(await p.locator('[data-build-raid-growth]').innerText(),/实际调用 1 次/);assert.ok(await p.locator('[data-build-raid-growth]').evaluate(e=>{const a=e.getBoundingClientRect(),b=e.closest('#mosaic').getBoundingClientRect();return a.top>=b.top&&a.bottom<=b.bottom&&a.width<=b.width;}));await shot(p,viewportTag+'-'+tag+'-growth');}
    results.push({viewportTag,viewport,tag,fixture:ids.length>0,cast:cast.actionReceipt,final:{life:s.life,energy:s.energy,cash:s.v1.cash,reward:s.raid.result.reward,history:s.raid.history,spirits:s.spirits.map(g=>({id:g.id,dev:g.development,revival:g.revivalProgress})),active:activeIds(s)},errors});await c.close();
   }
  }
