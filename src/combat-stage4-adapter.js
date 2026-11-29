@@ -11,6 +11,7 @@ import {productionRisk} from './g1a-production-view.js';
  */
 import {available} from './engine.js';
 import {events} from './content.js';
+import {ruleFor} from './rules.js';
 import {activeIds} from './v1.js';
 import {hostState,growthFor} from './spirits.js';
 import {actionCost} from './gameplay-guide.js';
@@ -42,7 +43,7 @@ export function buildRealCombatData(s,context=null) {
   if(a.startsWith('combat:ability:'))return [a.slice('combat:ability:'.length)];
   if(a.startsWith('combat:focus:'))return [a.slice('combat:focus:'.length)];
   if(a.startsWith('combat:cover:'))return [a.slice('combat:cover:'.length)];
-  if(a==='combat:combo')return resonance?.ids||[];
+  if(a==='combat:combo')return (resonance||s.systems.combinations[0])?.ids||[];
   if(a==='v1:domain:cast'||a.startsWith('v1:reset:'))return s.spirits.filter(g=>g.sourceId==='eye').map(g=>g.id);
   return [];
  };
@@ -61,7 +62,7 @@ export function buildRealCombatData(s,context=null) {
  ]);
  const skills=[...candidates].filter(a=>a!=='combat:restrict'||legal.has(a)||s.bags>0).map(a=>{
   const gId=participating(a)[0],g=ghostMap.get(gId),ownAction=/^combat:(ability|focus|cover):/.test(a),used=participating(a);
-  const disabled=!legal.has(a),cooldown=!!g&&c.cooldowns[g.id]>0;
+  const disabled=!legal.has(a),cooldown=a==='combat:combo'?c.cooldowns.combo>0:!!g&&c.cooldowns[g.id]>0;
   const eyeSpec=a.startsWith('eye6:')&&a!=='eye6:pass'?EYE_V6[Number(a.split(':')[2])]:null;
   const energy=eyeSpec?eyeSpec.energy:a==='eye6:pass'?0:a==='combat:combo'||a==='combat:cover:'+gId?2:
     a==='combat:item'||a==='combat:avoid'||a==='combat:observe'||a==='combat:restrict'||a==='combat:risk'||a==='combat:force'||a.startsWith('combat:aid:')||a==='v1:seal:cast'?0:1;
@@ -78,7 +79,9 @@ export function buildRealCombatData(s,context=null) {
    if(ownAction&&s.systems.combinations.some(x=>x.disabledId===gId))reasons.push('独立调用已被组合取代');
    if(a.startsWith('combat:focus:')&&g.development<25)reasons.push('需开发25');
    if(a.startsWith('combat:cover:')&&g.development<50)reasons.push('需开发50');
-   if(cooldown)reasons.push('该厉鬼尚在冷却');if(ownAction&&s.energy<energy)reasons.push('能量不足');if(a==='combat:restrict')reasons.push('需要已认证的方案和隔离袋');if(a==='combat:item')reasons.push('没有隔离符膜');
+   if(a==='combat:combo'&&!resonance)reasons.push('组合参与实例未全部启用');
+   if(a==='combat:combo'&&s.energy<2)reasons.push('能量不足（需2）');
+   if(cooldown)reasons.push(a==='combat:combo'?'组合尚在冷却':'该厉鬼尚在冷却');if(ownAction&&s.energy<energy)reasons.push('能量不足');if(a==='combat:restrict')reasons.push('需要已认证的方案和隔离袋');if(a==='combat:item')reasons.push('没有隔离符膜');
   }
   // Every carried ghost experiences its own ongoing revival settlement each real action.
   const revivalByGhost={};
@@ -98,8 +101,8 @@ export function buildRealCombatData(s,context=null) {
    const child=p.g1d.child;revivalByGhost[child.entityId]=(child.state==='CONTROLLED'&&verb!=='recall'||k==='child'&&['command','swallow'].includes(verb)?1:0)+(k==='child'&&dCost?dCost[1]:0);
   }
   const cDescription=a.startsWith('g1dp:')?g1dCost(a):a.startsWith('g1cp:')?g1cCost(a):eyeSpec?`V6.1测试候选 · ${reaction?'灵异反应':'主动行动'}；${eyeSpec.layer===1?'鬼域持续3轮':eyeSpec.layer===7?'恢复自身临时状态，保留行动/反应/重启额度与全部代价':eyeSpec.layer===8?'范围内选择自身有限恢复或敌方可逆强化清除；不回滚永久结果':eyeSpec.name}；${c.eyeV6?.pending?.simulation||c.eyeV6?.scenario?'当前敌方规则为明确模拟夹具':'只对真实合法条件开放'}。`:a==='eye6:pass'?'不施放技能，继续当前已宣告敌方行动；不重复推进世界时间。':actionCost(s,a);
-  return {id:a,name,ghostId,icon:iconFor(a),energy,burden:dCost?.[2]??g1cCostSpec?.[2]??g1bCost?.[2]??g1aCost?.[2]??eyeSpec?.burden??0,
-   revivalByGhost,description:cDescription,status:disabled?(cooldown?'cooldown':'locked'):'available',
+  return {id:a,name,ghostId,icon:iconFor(a),energy,cooldownRemaining:a==='combat:combo'?(c.cooldowns.combo||0):g?(c.cooldowns[g.id]||0):0,burden:dCost?.[2]??g1cCostSpec?.[2]??g1bCost?.[2]??g1aCost?.[2]??eyeSpec?.burden??0,
+   revivalByGhost,description:cDescription+(ownAction&&g?' 对抗媒介：'+({audio:'声音',visual:'视觉',body:'身体',all:'全部'}[ruleFor(g.sourceId,events[g.sourceId]).medium]||ruleFor(g.sourceId,events[g.sourceId]).medium)+'；仅在匹配的真实触发窗口验证效果。':a==='combat:combo'?' 已有组合规则：两实例调用，对所有媒介部署防护；实际阻断仍由源头窗口判定。':''),status:disabled?(cooldown?'cooldown':'locked'):'available',
    reason:reasons.join('；')||'当前引擎合法行动清单不包含该动作；可能未启用、开发不足、组合取代或资源不足。',
    code:a,participating:used};
  });

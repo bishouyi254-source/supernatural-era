@@ -19,7 +19,7 @@ import {regionalScene} from './regional-guide.js';
 export function actionCost(s,a) {
   if(a.startsWith('g1cp:'))return g1cCost(a);
   if(a.startsWith('g1dp:'))return g1dCost(a);
-  if(a==='raid:rush')return '多取物资1；从暴露位置开始，敌方行动窗口可能造成身体损伤45。所有持鬼照常结算。';
+  if(a==='raid:rush')return '额外物资待实际暴露源头窗口核验；合法阻断也可核验。从暴露位置开始，敌方行动窗口可能造成身体损伤45。所有持鬼照常结算。';
   if(a==='raid:contain')return '消耗黄金容器1；仅封锁当前运输路径，不授予源头所有权。';
   if(a==='combat:risk')return '进入暴露位置并推进敌方窗口；可能受损45或进入死亡待定。防护与逐鬼复苏按实际规则结算。';
   if(a.startsWith('g1bp:'))return g1bCost(a);

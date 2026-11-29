@@ -54,7 +54,7 @@ export function advanceRaid(before,s,a,used,context){
  // Engine action identity, not a UI-generated certificate. No new skill or
  // candidate stage is granted here; existing actual casts own development.
  if(before.raid?.status==='active'||context?.actionId){
-  const id=context?.actionId||`${s.settlement.ownerId}:${r.serial}:${s.tick}`;
+  const id=context?.actionId||`${s.settlement.ownerId}:${r.serial}:rev:${before.revision+1}`;
   if(!r.receipts.includes(id)){
    r.receipts.push(id);
    for(const key of (before.combat?[used].flat().filter(Boolean):[]))r.mastery[key]=(r.mastery[key]||0)+1;
@@ -67,6 +67,13 @@ export function advanceRaid(before,s,a,used,context){
   s.v1.cash-=r.result.reward;r.history=r.history.filter(h=>h.serial!==r.serial);r.status='active';
  }
  if(r.status==='active'){if(s.systems.death!=='alive')finish(s,'dead');else if(lost)finish(s,'crisis');}
+ // The terminal action may itself settle revival/mental cost after applyRaid.
+ // Archive the actual final state, not the provisional pre-maintenance sample.
+ if(before.raid?.status==='active'&&r.status==='done'){
+  r.result.after=sample(s);
+  const h=r.history.find(x=>x.serial===r.serial);
+  if(h)h.growth={start:structuredClone(r.start),after:structuredClone(r.result.after),calls:structuredClone(r.mastery)};
+ }
 }
 export function raidDuplicate(s,context){return !!context?.actionId&&!!s.raid?.receipts.includes(context.actionId);}
 export function validRaid(s){
@@ -85,5 +92,7 @@ export function validRaid(s){
   if(r.status==='active'&&r.history.some(h=>h.serial===r.serial))return false;
  }
  const snap=x=>x&&int(x.life,100)&&int(x.energy,3)&&int(x.cash)&&int(x.bags,2)&&Number.isFinite(x.burden)&&x.burden>=0&&Array.isArray(x.spirits)&&x.spirits.every(g=>typeof g.id==='string'&&typeof g.name==='string'&&Number.isFinite(g.revival)&&g.revival>=0&&g.revival<=100&&int(g.development,100));
- return !!r&&r.format===1&&int(r.serial,3)&&r.serial>0&&['active','done'].includes(r.status)&&int(r.node,4)&&int(r.cargo,3)&&int(r.contained,2)&&[null,'rush','silent'].includes(r.choice)&&Array.isArray(r.receipts)&&r.receipts.length<=512&&new Set(r.receipts).size===r.receipts.length&&r.receipts.every(x=>typeof x==='string'&&x.length<250)&&r.mastery&&typeof r.mastery==='object'&&!Array.isArray(r.mastery)&&Object.entries(r.mastery).every(([id,n])=>typeof id==='string'&&int(n,512))&&snap(r.start)&&Array.isArray(r.history)&&r.history.length<=3&&r.history.every(h=>h&&int(h.serial,3)&&typeof h.ending==='string'&&int(h.reward,120)&&int(h.contained,2)&&typeof h.world==='string'&&(h.audit===undefined||([null,'rush','silent'].includes(h.choice)&&validRaidAudit(s,h.serial,h.choice,h.contained,h.audit)&&(!h.audit.risk||h.choice==='rush'))))&&(r.status==='active'?r.result===null:!!r.result&&typeof r.result.ending==='string'&&int(r.result.reward,120)&&snap(r.result.after)&&typeof r.result.world==='string');
+ const validCalls=m=>m&&typeof m==='object'&&!Array.isArray(m)&&Object.entries(m).every(([id,n])=>typeof id==='string'&&int(n,512));
+ const growth=h=>h.growth===undefined||!!h.growth&&snap(h.growth.start)&&snap(h.growth.after)&&validCalls(h.growth.calls)&&(h.serial!==r.serial||r.status!=='done'||JSON.stringify(h.growth.start)===JSON.stringify(r.start)&&JSON.stringify(h.growth.after)===JSON.stringify(r.result?.after)&&JSON.stringify(h.growth.calls)===JSON.stringify(r.mastery));
+ return !!r&&r.format===1&&int(r.serial,3)&&r.serial>0&&['active','done'].includes(r.status)&&int(r.node,4)&&int(r.cargo,3)&&int(r.contained,2)&&[null,'rush','silent'].includes(r.choice)&&Array.isArray(r.receipts)&&r.receipts.length<=512&&new Set(r.receipts).size===r.receipts.length&&r.receipts.every(x=>typeof x==='string'&&x.length<250)&&r.mastery&&typeof r.mastery==='object'&&!Array.isArray(r.mastery)&&Object.entries(r.mastery).every(([id,n])=>typeof id==='string'&&int(n,512))&&snap(r.start)&&Array.isArray(r.history)&&r.history.length<=3&&r.history.every(h=>h&&int(h.serial,3)&&typeof h.ending==='string'&&int(h.reward,120)&&int(h.contained,2)&&typeof h.world==='string'&&growth(h)&&(h.audit===undefined||([null,'rush','silent'].includes(h.choice)&&validRaidAudit(s,h.serial,h.choice,h.contained,h.audit)&&(!h.audit.risk||h.choice==='rush'))))&&(r.status==='active'?r.result===null:!!r.result&&typeof r.result.ending==='string'&&int(r.result.reward,120)&&snap(r.result.after)&&typeof r.result.world==='string');
 }
