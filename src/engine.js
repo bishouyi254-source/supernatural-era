@@ -1,4 +1,5 @@
 import {raidActions,applyRaid,advanceRaid,raidDuplicate,validRaid} from './raid.js';
+import {initializeRaidAudit} from './raid-evidence.js';
 import {g1dAllowed,g1dAvailable,g1dFilter,prepareG1D,applyG1D,advanceG1D,g1dMaintenance,validG1D,g1dDuplicate} from './g1d.js';
 import {g1cStruggle,g1cBodyBlocked,g1cAllowed,g1cAvailable,g1cFilter,prepareG1C,applyG1C,advanceG1C,g1cMaintenance,validG1C} from './g1c-production.js';
 import {g1bAllowed,g1bAvailable,g1bFilter,prepareG1B,applyG1B,advanceG1B,observeG1B,g1bMaintenance,validG1B} from './g1b-production.js';
@@ -126,7 +127,7 @@ export function act(input, action,context=null) {
   if(input.g1b?.completed.includes(context?.requestId))return input;
   if(input.g1a?.production?.completed.includes(context?.requestId))return input;
   if (input.g1a?.candidate?.completed.includes(context?.requestId)||!available(input,context).includes(action)) return input;
-  const before=upgrade(input), s = clone(before); const log = text => s.journal.push(text);
+  const before=upgrade(input), s = clone(before); initializeRaidAudit(s); const log = text => s.journal.push(text);
   prepareProduction(s,context);
   prepareG1B(s,context);
   prepareG1C(s,context);
@@ -138,7 +139,7 @@ export function act(input, action,context=null) {
   let eyeResult=null,candidateResult=null;
   if(action.startsWith('eye6:react:')||action==='eye6:pass'){
    eyeResult=applyEye(s,action);if(eyeResult.used)settleSpirits(s,eyeResult.used,null,{[eyeResult.used]:eyeResult.usage},false);
-   finishEyeCost(s);continueEyeReaction(s);advanceCandidate(before,s,action,context);advanceProduction(before,s,action,context);advanceG1B(before,s,action,context);advanceG1C(before,s,action,context);advanceG1D(before,s,action,context);s.revision=before.revision+1;s.actionReceipt=actionReceipt(before,s,action);s.journal=s.journal.slice(-100);return observeSettlement(before,s,action,eyeResult.used,context);
+   finishEyeCost(s);continueEyeReaction(s);advanceCandidate(before,s,action,context);advanceProduction(before,s,action,context);advanceG1B(before,s,action,context);advanceG1C(before,s,action,context);advanceG1D(before,s,action,context);advanceRaid(before,s,action,eyeResult.used,context);s.revision=before.revision+1;s.actionReceipt=actionReceipt(before,s,action);s.journal=s.journal.slice(-100);return observeSettlement(before,s,action,eyeResult.used,context);
   }
   s.tick++; let usedId = null, stimulusId = null;
   const wasMirrorCrisis=mirrorCrisis(s);

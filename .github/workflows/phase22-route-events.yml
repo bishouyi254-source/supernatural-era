@@ -1,0 +1,49 @@
+name: Phase 2.2 route risk candidate
+on:
+  push:
+    branches: [feature/phase-2-2-route-events]
+jobs:
+  state-regression:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax and unit regressions
+        run: |
+          for f in src/phase15-ui.js src/rpg-workshop.js src/combat-stage4-ui.js src/activity-catalog.js src/activity-catalog-view.js src/raid-view.js src/world-map/live-adapter.js src/adventure-controller.js src/adventure-lifecycle.js src/raid-evidence.js src/raid.js src/combat.js src/engine.js src/game-shell.js src/game-store.js src/app.js src/backpack/live.js src/backpack/live-model.js src/resonance-model.js src/resonance-launcher.js src/relation-preview.js src/published-sidebar.js src/world-map/live.js src/world-map/launcher.js src/codex/live.js src/codex/live-adapter.js resonance/rework.js; do node --check "$f"; done
+          PHASE16_EVIDENCE=phase16-artifacts node --test tests/game-store.test.mjs tests/game-shell.test.mjs tests/character-potential.test.mjs tests/adventure-controller.test.mjs tests/activity-catalog.test.mjs tests/phase15-assets.test.mjs tests/phase16-integration.test.mjs tests/phase22-route-events.test.mjs
+      - name: Install isolated Playwright harness
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Isolated browser regressions
+        run: |
+          python3 tests/isolated-http.py --port 8765 > /tmp/phase12-http.log 2>&1 &
+          for n in 1 2 3 4 5; do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          node tests/game-shell.browser.mjs
+          node tests/game-store.browser.mjs
+          node tests/character-potential.browser.mjs
+          node tests/adventure-controller.browser.mjs
+          node tests/activity-catalog.browser.mjs
+          node tests/phase15-ui.browser.mjs
+          node tests/phase16-integration.browser.mjs
+          node tests/phase22-route-events.browser.mjs
+      - name: Upload browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase22-isolated-browser
+          path: |
+            phase11-artifacts/
+            phase12-artifacts/
+            candidate-artifacts/
+            phase13-artifacts/
+            phase14-artifacts/
+            phase15-artifacts/
+            phase16-artifacts/
+            phase22-artifacts/
+          if-no-files-found: ignore

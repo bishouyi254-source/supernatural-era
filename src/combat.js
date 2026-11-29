@@ -8,6 +8,7 @@ import {recordBloodContest} from './g1a-archives.js';
 import {resolveKnockerDamage} from './knocker-intents.js';
 import {eyeGhost,newEyeCombat,beginEyeRound,completeEyeEffects,enemyIntent,eyeAvailable} from './ghost-eye-v6.js';
 import { events } from './content.js';
+import {recordRaidRisk} from './raid-evidence.js';
 import { ruleFor,ruleContest,developmentTier,develop } from './rules.js';
 import {activeIds,v1Ward,knowledgeState} from './v1.js';
 export function newCombat(id,s){return {eventId:id,ruleId:'rule:'+id,sourceId:'source:'+id,clock:0,playerGauge:100,sourceGauge:0,turn:0,position:'safe',wardWeight:0,wardMedium:null,cooldowns:{},logs:[],...(s?.ghostEyeV6&&eyeGhost(s)?{eyeV6:newEyeCombat(s)}:{}),snapshot:{life:s?.life||100,ward:0,combat:{position:'safe',playerGauge:100,sourceGauge:0,cooldowns:{}}}};}
@@ -75,19 +76,20 @@ export function resumeCombat(s){
  log('持续','本行动的独立复苏由宿主结算；行动条与复苏百分比分离。');c.logs=c.logs.slice(-60);
 
 }
-function resolveEnemy(s,r,log,intent){const c=s.combat;
+function resolveEnemy(s,r,log,intent,exposed=s.combat.position==='exposed'){const c=s.combat;
     if(g1bEnemy(s,r,log,intent))return;
     // Resolve all typed source metadata before any defence changes effective damage.
     intent=g1dIntent(s,r,intent);
     intent=g1cIntent(s,r,intent);
-    if(g1dEnemy(s,r,intent,log)){finishG1DContact(s,r,intent,false);return;}
-    if(g1cEnemy(s,r,intent,log)){finishG1DContact(s,r,intent,false);return;}
-    if(s.g1a?.production){intent=productionIntent(s,r,intent);if(c.position==='exposed'&&!intent?.cancelled&&productionEnemy(s,intent)){finishG1DContact(s,r,intent,false);log('对抗','专属规则拦截本次已证明适用的行动；未关押源头。');return;}}
+    if(g1dEnemy(s,r,intent,log)){recordRaidRisk(s,'blocked',exposed,intent);finishG1DContact(s,r,intent,false);return;}
+    if(g1cEnemy(s,r,intent,log)){recordRaidRisk(s,'blocked',exposed,intent);finishG1DContact(s,r,intent,false);return;}
+    if(s.g1a?.production){intent=productionIntent(s,r,intent);if(c.position==='exposed'&&!intent?.cancelled&&productionEnemy(s,intent)){recordRaidRisk(s,'blocked',exposed,intent);finishG1DContact(s,r,intent,false);log('对抗','专属规则拦截本次已证明适用的行动；未关押源头。');return;}}
     intent=candidateIntent(s,r,intent);
     if(c.position==='exposed'&&!intent?.cancelled&&candidateEnemy(s,intent)){finishG1DContact(s,r,intent,false);log('对抗','【模拟候选】当前已验证作用拦截本次适用行动；其他固有灵异继续。');return;}
     log('灵异','源头按媒介条件结算，不因玩家点击数随机更换规则。');
    if(!intent?.cancelled&&c.position==='exposed'){
     const matching=c.wardMedium===r.medium||c.wardMedium==='all';const outcome=ruleContest(matching?c.wardWeight:0,intent?.weight??r.weight);
+    recordRaidRisk(s,outcome,exposed,intent);
     const rawDamage=outcome==='blocked'?0:outcome==='partial'?(intent?.g1dOriginalDamage!==undefined?Math.min(intent.damage,Math.ceil(intent.g1dOriginalDamage/2)):Math.ceil((intent?.damage??r.damage)/2)):(intent?.damage??r.damage);
     const damage=Math.max(0,rawDamage-(s.v1?.build==='mind'&&knowledgeState(s,c.eventId).level==='CONFIRMED'?8:0));
     finishG1DContact(s,r,intent,outcome!=='blocked');
@@ -96,13 +98,13 @@ function resolveEnemy(s,r,log,intent){const c=s.combat;
     s.life=Math.max(0,s.life-damage);log('对抗','规则对抗：'+({blocked:'成功阻断',partial:'同权重部分阻断',failed:'未能阻断'}[outcome])+'，身体损伤'+damage+'。');
     c.wardWeight=0;c.wardMedium=null;
     if(s.life===0){s.systems.death='pending';log('致死','进入死亡待定。仅剩已拥有的反应资源可拦截；提交后不可普通复活。');}
-   }else {finishG1DContact(s,r,intent,false);log('灵异','未满足触发条件，不产生侵蚀。');}
+   }else {if(intent?.cancelled)recordRaidRisk(s,'blocked',exposed,intent);finishG1DContact(s,r,intent,false);log('灵异','未满足触发条件，不产生侵蚀。');}
 
 }
 export function continueEyeReaction(s){
  const c=s.combat,v=c.eyeV6,p=v.pending;if(!p)return;
  v.pending=null;if(p.nativeSchool){resolveKnockerDamage(s,p);return;}const r=ruleFor(c.eventId,events[c.eventId]),log=(phase,text)=>{c.logs.push({clock:c.clock,phase,source:r.instanceId,rule:r.id,text});s.journal.push(text);};
- resolveEnemy(s,r,log,p);resumeCombat(s);
+ resolveEnemy(s,r,log,p,true);resumeCombat(s);
 }
 export function validCombat(s){const c=s.combat;if(c===undefined||c===null)return true;const n=(v,max)=>Number.isInteger(v)&&v>=0&&v<=max;
  if(c.bloodWard&&(!n(c.bloodWard.tick,s.tick)||typeof c.bloodWard.battleId!=='string'||!c.bloodWard.battleId.startsWith(s.settlement?.ownerId+':')||c.wardMedium!=='body'||!s.spirits.some(g=>g.id==='player-blood')||Object.keys(c.bloodWard).sort().join()!=='battleId,tick'))return false;
