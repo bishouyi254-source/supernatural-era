@@ -60,5 +60,11 @@ test('format2 persistence, stale transaction and write failure cannot duplicate 
 });
 test('audit validator rejects malformed identities, duplicate seal, invalid cargo and missing owner',()=>{
  const s=path(fresh('invalid'),['raid:start','raid:silent',...tail]);
- for(const mutate of [x=>x.raid.audit.seals.push(x.raid.audit.seals[0]),x=>x.raid.audit.seals[0].id='wrong',x=>x.raid.cargo++,x=>delete x.settlement,x=>x.raid.history[0]=null]){const x=structuredClone(s);mutate(x);assert.equal(validate(x),false);}
+ for(const mutate of [x=>x.raid.audit.seals.push(x.raid.audit.seals[0]),x=>x.raid.audit.seals[0].id='wrong',x=>x.raid.cargo++,x=>delete x.settlement,x=>x.raid.history[0]=null,x=>x.raid.history.push(structuredClone(x.raid.history[0])),x=>x.raid.history[0].reward=120]){const x=structuredClone(s);mutate(x);assert.equal(validate(x),false);}
+});
+
+test('later source checks cannot vest the once-per-commission risk receipt again',()=>{
+ let s=path(fresh('once'),[...start,'combat:item','combat:risk']);const proof=structuredClone(s.raid.audit.risk);
+ s=path(s,['combat:item','combat:risk']);assert.equal(s.raid.cargo,1);assert.deepEqual(s.raid.audit.risk,proof);assert.equal(s.life,55);
+ s=step(s,'raid:leave');assert.equal(s.raid.result.reward,40);
 });

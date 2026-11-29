@@ -21,7 +21,7 @@ export function recordRaidSeal(s){
 }
 export function validRaidAudit(s,serial,choice,contained,audit){
  const int=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
- if(typeof s.settlement?.ownerId!=='string'||!audit||audit.version!==1||!int(audit.legacySeals,0,2)||!Array.isArray(audit.seals)||typeof audit.kit!=='boolean'||audit.seals.length+audit.legacySeals!==contained)return false;
+ if(typeof s.settlement?.ownerId!=='string'||!audit||audit.version!==1||!int(audit.legacySeals,0,2)||!Array.isArray(audit.seals)||typeof audit.kit!=='boolean'||audit.kit&&contained!==2||audit.seals.length+audit.legacySeals!==contained)return false;
  const v=audit.risk;
  if(v!==null&&(!v||choice!=='rush'||v.id!==id(s,serial,'risk:echo')||v.event!=='echo'||v.node!==1||!int(v.clock,1,1e9)||!int(v.turn,1,1e9)||!['blocked','partial','failed'].includes(v.outcome)))return false;
  return new Set(audit.seals.map(x=>x?.node)).size===audit.seals.length&&audit.seals.every(x=>x&&[1,3].includes(x.node)&&x.event===(x.node===1?'echo':'shadow')&&x.id===id(s,serial,'seal:'+x.node)&&int(x.turn,2,1e9)&&int(x.clock,1,1e9)&&!(audit.legacySeals===1&&x.node===1));

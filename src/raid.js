@@ -73,6 +73,17 @@ export function validRaid(s){
  const r=s?.raid;if(r===undefined)return true;
  const int=(v,max=1e9)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
  if(r?.audit!==undefined&&(!validRaidAudit(s,r.serial,r.choice,r.contained,r.audit)||r.audit.risk&&(r.choice!=='rush'||r.node<1)||r.cargo!==r.contained+(r.audit.risk?1:0)-(r.audit.kit?1:0)||r.audit.kit&&(r.node!==4||r.status!=='done')||r.audit.seals.some(x=>r.node<=x.node)||r.status==='done'&&(!Array.isArray(r.history)||!r.history.some(h=>h?.serial===r.serial&&h.choice===r.choice&&h.contained===r.contained&&JSON.stringify(h.audit)===JSON.stringify(r.audit)))))return false;
+ // Each commission is archived once. New proofs cannot appear under a second
+ // history row or before the matching stage; historical proof-less rows stay readable.
+ if(Array.isArray(r?.history)&&r.history.some(h=>h?.audit!==undefined)){
+  if(r.history.some((h,i)=>!h||h.serial>r.serial||i>0&&r.history[i-1]?.serial>=h.serial))return false;
+  for(const h of r.history.filter(h=>h.audit!==undefined)){
+   if(!validRaidAudit(s,h.serial,h.choice,h.contained,h.audit))return false;
+   const earned=['死亡','失控中断'].includes(h.ending)?0:40*(h.contained+(h.audit.risk?1:0)-(h.audit.kit?1:0));
+   if(h.reward!==earned)return false;
+  }
+  if(r.status==='active'&&r.history.some(h=>h.serial===r.serial))return false;
+ }
  const snap=x=>x&&int(x.life,100)&&int(x.energy,3)&&int(x.cash)&&int(x.bags,2)&&Number.isFinite(x.burden)&&x.burden>=0&&Array.isArray(x.spirits)&&x.spirits.every(g=>typeof g.id==='string'&&typeof g.name==='string'&&Number.isFinite(g.revival)&&g.revival>=0&&g.revival<=100&&int(g.development,100));
  return !!r&&r.format===1&&int(r.serial,3)&&r.serial>0&&['active','done'].includes(r.status)&&int(r.node,4)&&int(r.cargo,3)&&int(r.contained,2)&&[null,'rush','silent'].includes(r.choice)&&Array.isArray(r.receipts)&&r.receipts.length<=512&&new Set(r.receipts).size===r.receipts.length&&r.receipts.every(x=>typeof x==='string'&&x.length<250)&&r.mastery&&typeof r.mastery==='object'&&!Array.isArray(r.mastery)&&Object.entries(r.mastery).every(([id,n])=>typeof id==='string'&&int(n,512))&&snap(r.start)&&Array.isArray(r.history)&&r.history.length<=3&&r.history.every(h=>h&&int(h.serial,3)&&typeof h.ending==='string'&&int(h.reward,120)&&int(h.contained,2)&&typeof h.world==='string'&&(h.audit===undefined||([null,'rush','silent'].includes(h.choice)&&validRaidAudit(s,h.serial,h.choice,h.contained,h.audit)&&(!h.audit.risk||h.choice==='rush'))))&&(r.status==='active'?r.result===null:!!r.result&&typeof r.result.ending==='string'&&int(r.result.reward,120)&&snap(r.result.after)&&typeof r.result.world==='string');
 }
