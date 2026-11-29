@@ -5,8 +5,8 @@ import {hostState} from './spirits.js';
 import {newRaidAudit,recordRaidSeal,validRaidAudit} from './raid-evidence.js';
 import {RAID_GOLD_ACTION,raidEconomy,buyRaidGold,awardRaidEconomy,validRaidEconomy} from './raid-economy.js';
 export const raidNodes=['接近接线室','接线室对抗','物资岔路','背影对抗','撤收结算'];
-export const raidLabels={'raid:buy:gold':'付费补给 · 黄金容器1（120现金）','raid:start':'进入住宅区短挑战','raid:silent':'保持沉默，稳步进入','raid:rush':'抢运物资，承受暴露风险','raid:contain':'维持隔离并消耗容器封锁','raid:leave':'撤离，保留已取得成果','raid:salvage':'取走一份符膜，继续挑战','raid:recover':'放弃物资，短歇恢复能量1／身体8','raid:finish':'带回物资，领取现金','raid:kit':'用一份物资换符膜入背包，再结算'};
-const sample=s=>({life:s.life,energy:s.energy,cash:s.v1.cash,bags:s.bags,burden:hostState(s).effectiveBurden,spirits:s.spirits.map(g=>({id:g.id,name:g.name,revival:g.revivalProgress,development:g.development}))});
+export const raidLabels={'raid:buy:gold':'购买容器1 · 120现金','raid:start':'进入住宅区短挑战','raid:silent':'保持沉默，稳步进入','raid:rush':'抢运物资，承受暴露风险','raid:contain':'维持隔离并消耗容器封锁','raid:leave':'撤离，保留已取得成果','raid:salvage':'取走一份符膜，继续挑战','raid:recover':'放弃物资，短歇恢复能量1／身体8','raid:finish':'带回物资，领取现金','raid:kit':'用一份物资换符膜入背包，再结算'};
+const sample=s=>({life:s.life,energy:s.energy,cash:s.v1.cash,bags:s.bags,barrier:s.systems.items.barrier,gold:s.v1.items.gold,film:s.v1.items.film,burden:hostState(s).effectiveBurden,spirits:s.spirits.map(g=>({id:g.id,name:g.name,revival:g.revivalProgress,development:g.development}))});
 export function raidReady(s){return raidEntryAllowed(s);}
 export function raidActions(s,legal){
  const r=s.raid;
@@ -95,7 +95,7 @@ export function validRaid(s){
   }
   if(r.status==='active'&&r.history.some(h=>h.serial===r.serial))return false;
  }
- const snap=x=>x&&int(x.life,100)&&int(x.energy,3)&&int(x.cash)&&int(x.bags,2)&&Number.isFinite(x.burden)&&x.burden>=0&&Array.isArray(x.spirits)&&x.spirits.every(g=>typeof g.id==='string'&&typeof g.name==='string'&&Number.isFinite(g.revival)&&g.revival>=0&&g.revival<=100&&int(g.development,100));
+ const snap=x=>x&&int(x.life,100)&&int(x.energy,3)&&int(x.cash)&&int(x.bags,2)&&(x.barrier===undefined||int(x.barrier,2))&&(x.gold===undefined||int(x.gold,3))&&(x.film===undefined||int(x.film,3))&&Number.isFinite(x.burden)&&x.burden>=0&&Array.isArray(x.spirits)&&x.spirits.every(g=>typeof g.id==='string'&&typeof g.name==='string'&&Number.isFinite(g.revival)&&g.revival>=0&&g.revival<=100&&int(g.development,100));
  const validCalls=m=>m&&typeof m==='object'&&!Array.isArray(m)&&Object.entries(m).every(([id,n])=>typeof id==='string'&&int(n,512));
  const growth=h=>h.growth===undefined||!!h.growth&&snap(h.growth.start)&&snap(h.growth.after)&&validCalls(h.growth.calls)&&(h.serial!==r.serial||r.status!=='done'||JSON.stringify(h.growth.start)===JSON.stringify(r.start)&&JSON.stringify(h.growth.after)===JSON.stringify(r.result?.after)&&JSON.stringify(h.growth.calls)===JSON.stringify(r.mastery));
  return !!r&&r.format===1&&int(r.serial,3)&&r.serial>0&&['active','done'].includes(r.status)&&int(r.node,4)&&int(r.cargo,3)&&int(r.contained,2)&&[null,'rush','silent'].includes(r.choice)&&Array.isArray(r.receipts)&&r.receipts.length<=512&&new Set(r.receipts).size===r.receipts.length&&r.receipts.every(x=>typeof x==='string'&&x.length<250)&&r.mastery&&typeof r.mastery==='object'&&!Array.isArray(r.mastery)&&Object.entries(r.mastery).every(([id,n])=>typeof id==='string'&&int(n,512))&&snap(r.start)&&Array.isArray(r.history)&&r.history.length<=3&&r.history.every(h=>h&&int(h.serial,3)&&typeof h.ending==='string'&&int(h.reward,120)&&int(h.contained,2)&&typeof h.world==='string'&&growth(h)&&validRaidEconomy(h)&&(h.audit===undefined||([null,'rush','silent'].includes(h.choice)&&validRaidAudit(s,h.serial,h.choice,h.contained,h.audit)&&(!h.audit.risk||h.choice==='rush'))))&&(r.status==='active'?r.result===null:!!r.result&&typeof r.result.ending==='string'&&int(r.result.reward,120)&&snap(r.result.after)&&typeof r.result.world==='string');

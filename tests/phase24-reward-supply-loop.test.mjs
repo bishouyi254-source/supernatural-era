@@ -85,5 +85,5 @@ test('finished city history preserves original city purchase ban even with real 
  assert.equal(h(s).economy.subsidy,200);assert.equal(e(s).remaining,2);assert.match(e(s).reason,/大昌市/);assert.ok(!available(s).includes(BUY));assert.ok(!available(s).includes('v1:buy:gold'));assert.equal(act(s,BUY),s);
 });
 test('existing consumable replacement cost remains 150; legal rush consumes one film and does not claim net sustainability',()=>{
- let s=path(fresh('film'),rush);assert.equal(s.systems.items.barrier,1);s=path(s,refill);assert.equal(s.v1.cash,580);s=path(s,['v1:buy:film','v1:item:film']);assert.equal(s.v1.cash,430);assert.equal(s.systems.items.barrier,2);assert.equal(s.v1.stock.film,1);
+ let s=path(fresh('film'),rush);assert.equal(s.systems.items.barrier,1);assert.equal(s.raid.start.barrier,2);assert.equal(s.raid.result.after.barrier,1);s=path(s,refill);assert.equal(s.v1.cash,580);s=path(s,['v1:buy:film','v1:item:film']);assert.equal(s.v1.cash,430);assert.equal(s.systems.items.barrier,2);assert.equal(s.v1.stock.film,1);
 });
