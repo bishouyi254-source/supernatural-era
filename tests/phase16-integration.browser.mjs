@@ -25,7 +25,7 @@ try{
  const combatBefore=await raw(p);await p.reload({waitUntil:'domcontentloaded'});await screen(p,'combat');assert.equal(await raw(p),combatBefore);
  for(const a of round)await raid(p,a);
  const waiting=await raw(p);await p.reload({waitUntil:'domcontentloaded'});await p.locator('[data-raid-action="raid:finish"]').waitFor();assert.equal(await raw(p),waiting);
- await raid(p,'raid:finish');const end=await state(p);assert.equal(end.v1.cash,580);assert.equal(end.raid.result.reward,80);assert.equal(end.bags,0);await p.screenshot({path:OUT+'/first-raid-reward.png'});
+ await raid(p,'raid:finish');const end=await state(p);assert.equal(end.v1.cash,580+200);assert.equal(end.raid.result.reward,80);assert.equal(end.bags,0);await p.screenshot({path:OUT+'/first-raid-reward.png'});
  const done=await raw(p);await p.reload({waitUntil:'domcontentloaded'});await p.locator('.topbar').waitFor();assert.equal(await raw(p),done);
  await nav(p,'lobby');await click(p,'.p15-lobby-links [data-tab="背包与装备"]');
  // Actual game UI exposes the existing merchant and deployment controls.
@@ -34,10 +34,10 @@ try{
    if(!await b.isVisible()){const menu=p.locator('[data-tab="交易"]').filter({visible:true}).first();if(await menu.count())await menu.click();}
    await click(p,'[data-action="'+a+'"]');
  }
- const prepared=await state(p);assert.equal(prepared.bags,2);assert.equal(prepared.v1.cash,340);await p.screenshot({path:OUT+'/legal-resupply.png'});
+ const prepared=await state(p);assert.equal(prepared.bags,2);assert.equal(prepared.v1.cash,340+200);await p.screenshot({path:OUT+'/legal-resupply.png'});
  await nav(p,'route');await raid(p,'raid:start');await raid(p,'raid:silent');for(const a of round)await raid(p,a);await raid(p,'raid:finish');
- const second=await state(p);assert.equal(second.raid.serial,2);assert.equal(second.raid.history.length,2);assert.equal(second.v1.cash,420);assert.equal(second.raid.result.reward,80);assert.deepEqual(errors,[]);
- results.continuous={rewards:[80,80],cash:[500,580,340,420],paidSupplies:2,oldRecords:second.raid.history.length,combatReload:true,beforeSettlementReload:true,afterSettlementReload:true,mobileHero:src};await p.screenshot({path:OUT+'/second-raid-reward.png'});await c.close();
+ const second=await state(p);assert.equal(second.raid.serial,2);assert.equal(second.raid.history.length,2);assert.equal(second.v1.cash,420+400);assert.equal(second.raid.result.reward,80);assert.deepEqual(errors,[]);
+ results.continuous={rewards:[80,80],subsidies:[200,200],cash:[500,end.v1.cash,prepared.v1.cash,second.v1.cash],paidSupplies:2,oldRecords:second.raid.history.length,combatReload:true,beforeSettlementReload:true,afterSettlementReload:true,mobileHero:src};await p.screenshot({path:OUT+'/second-raid-reward.png'});await c.close();
  // Separate valid multi-instance fixture. No acquisition or rule changes.
  const m=fresh('multi');for(const [id,revival] of [['watch',34],['echo',22]]){const e=events[id];m.spirits.push({id:'player-'+id,sourceId:id,name:e.spirit,burden:e.load,revivalProgress:revival,naturalRevivalRate:e.naturalRevivalRate,usageRevivalRate:e.usageRevivalRate,suppressionRemaining:0,suppressionReceived:0,activityLevel:'正常',development:0,stability:'稳定'});}assert.ok(validate(m));
  const ctx=await browser.newContext({viewport:{width:390,height:844}}),q=await ctx.newPage();await seed(q,m);await nav(q,'route');await raid(q,'raid:start');await raid(q,'raid:silent');await screen(q,'combat');

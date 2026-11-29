@@ -51,7 +51,7 @@ try{
   await click(p,'#game-codex-launcher');await p.locator('#game-codex-overlay[data-open=true]').waitFor();assert.equal(await p.locator('#game-codex-overlay').getAttribute('data-store-version'),version.version);await p.locator('#game-codex-overlay .cx-live-back').click();await same(p,s0);
   await nav(p,'resume');const p2=await cx.newPage();await p2.goto(BASE,{waitUntil:'domcontentloaded'});await p2.locator('[data-raid-action="raid:leave"]').waitFor();await keep(p2,'[data-raid-action="raid:leave"]');
   await keep(p,'[data-raid-action="raid:leave"]');assert.equal(await p.evaluate(()=>!!navigator.locks),true);
-  await Promise.all([replay(p),replay(p2)]);const end=await state(p);assert.equal(end.raid.result.reward,40);assert.equal(end.v1.cash,540);const endRaw=await raw(p);await replay(p);await same(p,endRaw);
+  await Promise.all([replay(p),replay(p2)]);const end=await state(p);assert.equal(end.raid.result.reward,40);assert.equal(end.v1.cash,540+100);const endRaw=await raw(p);await replay(p);await same(p,endRaw);
   await p2.waitForFunction(rev=>document.querySelector('#app')?.dataset.gameRevision===String(rev),end.revision);await replay(p2);await same(p2,endRaw);
   await p2.goto(BASE+'world-map.html',{waitUntil:'domcontentloaded'});await p2.locator('[data-game-role]').filter({hasText:name}).waitFor();await same(p2,endRaw);await p2.close();await p.reload({waitUntil:'domcontentloaded'});await p.locator('.topbar').waitFor();await same(p,endRaw);assert.deepEqual(errors,[]);
   result.push({tag,initialMap:initial,resourceAfterAction:contained.bags,sameVersion:true,storageFailure:true,duplicateRejected:true,crossTabStaleRejected:true,simultaneousWriterLock:true,standaloneMap:true,rewardOnce:true,reload:true});await cx.close();

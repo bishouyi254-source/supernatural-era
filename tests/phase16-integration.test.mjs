@@ -51,12 +51,12 @@ test('42-record compatibility matrix: actual eligibility, map projection, archiv
 test('two complete real challenges with paid resupply, exact cash, history and repeat limit',()=>{
  const storage=mem(fresh('repeat')),a=createGameStore(storage);a.read();
  function dispatch(action){const t=a.read().token,old=a.read().state;assert.ok(available(old).includes(action),action);const r=a.dispatch(action,t);assert.ok(r.committed,action+' '+r.reason);assert.equal(a.dispatch(action,t).reason,'STALE');return r.state;}
- for(const action of complete)dispatch(action);assert.equal(a.state.raid.result.reward,80);assert.equal(a.state.v1.cash,580);assert.equal(a.state.bags,0);
+ for(const action of complete)dispatch(action);assert.equal(a.state.raid.result.reward,80);assert.equal(a.state.v1.cash,580+200);assert.equal(a.state.bags,0);
  for(const action of ['v1:buy:gold','v1:item:gold','v1:buy:gold','v1:item:gold','rest'])dispatch(action);
- assert.equal(a.state.bags,2);assert.equal(a.state.v1.cash,340);
- for(const action of complete)dispatch(action);assert.equal(a.state.v1.cash,420);assert.equal(a.state.raid.history.length,2);assert.equal(a.state.raid.result.reward,80);assert.equal(a.state.bags,0);
+ assert.equal(a.state.bags,2);assert.equal(a.state.v1.cash,340+200);
+ for(const action of complete)dispatch(action);assert.equal(a.state.v1.cash,420+400);assert.equal(a.state.raid.history.length,2);assert.equal(a.state.raid.result.reward,80);assert.equal(a.state.bags,0);
  const reloaded=createGameStore(storage).read().state;assert.ok(validate(reloaded));assert.deepEqual(reloaded.raid.history,a.state.raid.history);
- dispatch('raid:start');dispatch('raid:leave');assert.equal(a.state.raid.serial,3);assert.ok(!available(a.state).includes('raid:start'));assert.equal(a.state.v1.cash,420);assert.equal(a.state.raid.history.length,3);
+ dispatch('raid:start');dispatch('raid:leave');assert.equal(a.state.raid.serial,3);assert.ok(!available(a.state).includes('raid:start'));assert.equal(a.state.v1.cash,420+400);assert.equal(a.state.raid.history.length,3);
 });
 test('damaged format2 and invalid data remain untouched; old owned instance upgrades without losing identity',async()=>{
  for(const raw of ['{broken',JSON.stringify({...fresh('bad'),energy:999})]){

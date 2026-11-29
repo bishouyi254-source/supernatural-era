@@ -27,7 +27,7 @@ try{
   await raid(p,'raid:silent');await phase(p,'active');await raid(p,'combat:avoid');await raid(p,'combat:avoid');await raid(p,'raid:contain');await raid(p,'raid:recover');
   await raid(p,'combat:avoid');await raid(p,'combat:avoid');await raid(p,'raid:contain');await phase(p,'awaiting-settlement');
   b=await raw(p);await p.reload({waitUntil:'domcontentloaded'});await phase(p,'awaiting-settlement');await same(p,b);await p.screenshot({path:OUT+'/'+tag+'-awaiting-settlement.png'});
-  await raid(p,'raid:finish');await phase(p,'ended');const done=await state(p);assert.equal(done.raid.result.reward,80);assert.equal(done.v1.cash-c.v1.cash,80);assert.ok(done.school.started&&done.dachang.started);
+  await raid(p,'raid:finish');await phase(p,'ended');const done=await state(p);assert.equal(done.raid.result.reward,80);assert.equal(done.v1.cash-c.v1.cash,80+200);assert.ok(done.school.started&&done.dachang.started);
   // A separate validator-approved snapshot reached by actual engine actions:
   // finished raid must not mask the next door case. No real player data.
   const door=step(done,'door:enter');await seed(p,door);await activity(p,'door');await phase(p,'active');assert.ok(await p.locator('.raid').count()===0);

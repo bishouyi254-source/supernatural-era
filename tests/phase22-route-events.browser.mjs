@@ -26,7 +26,7 @@ try{
   b=await raw(p);await p.reload({waitUntil:'domcontentloaded'});await p.locator('[data-raid-risk]').waitFor();assert.equal(await raw(p),b);
   await raid(p,'combat:avoid');await raid(p,'raid:contain');assert.equal((await state(p)).raid.audit.seals.length,1);await shot(p,tag+'-branch');
   for(const a of ['raid:recover','combat:avoid','combat:avoid','raid:contain','raid:finish'])await raid(p,a);
-  s=await state(p);assert.equal(s.raid.result.reward,120);assert.equal(s.v1.cash,620);assert.equal(s.raid.audit.seals.length,2);assert.equal(s.raid.history.length,2);await shot(p,tag+'-result');
+  s=await state(p);assert.equal(s.raid.result.reward,120);assert.equal(s.v1.cash,620+200);assert.equal(s.raid.audit.seals.length,2);assert.equal(s.raid.history.length,2);await shot(p,tag+'-result');
   assert.deepEqual(errors,[]);results.push({tag,viewport,earlyReward:0,fullReward:120,cash:s.v1.cash,body:s.life,proof:s.raid.audit,errors});await c.close();
  }
  await writeFile(OUT+'/results.json',JSON.stringify(results,null,2));console.log(JSON.stringify(results));

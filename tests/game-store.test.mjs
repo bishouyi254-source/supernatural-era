@@ -62,7 +62,7 @@ test('bridge serializes the same authoritative version; map sees legal current r
 test('one true raid reward and one original battle settlement, stale duplicates rejected',()=>{
  const storage=memory(fresh()),s=createGameStore(storage);s.read();let count=0;
  for(const a of ['raid:start','raid:silent','combat:avoid','combat:avoid','raid:contain','raid:leave']){const t=s.read().token;assert.ok(s.dispatch(a,t).committed);count++;assert.equal(s.dispatch(a,t).reason,'STALE');}
- assert.equal(storage.writes,count);assert.equal(s.read().state.raid.result.reward,40);assert.equal(s.read().state.v1.cash,540);
+ assert.equal(storage.writes,count);assert.equal(s.read().state.raid.result.reward,40);assert.equal(s.read().state.v1.cash,540+100);
  const old=fresh('settle');old.scene='echo';old.phase='异常';old.combat=newCombat('echo',old);assert.ok(validate(old));
  const b=createGameStore(memory(old)),snap=b.read();assert.ok(b.dispatch('combat:retreat',snap.token).committed);assert.equal(b.read().state.settlement.records.length,1);assert.equal(b.dispatch('combat:retreat',snap.token).reason,'STALE');assert.equal(b.read().state.settlement.records.length,1);
 });

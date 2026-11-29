@@ -36,7 +36,7 @@ try{
   await nav(p,'build');await page(p,'build');metrics.buildOrdinary=await capture(p,tag,'ordinary-build','.workshop-page');b=await raw(p);await nav(p,'resume');await page(p,'combat');await same(p,b);
   if(tag==='desktop'||tag==='mobile'){
    for(const a of ['combat:avoid','combat:avoid','raid:contain','raid:recover','combat:avoid','combat:avoid','raid:contain','raid:finish'])await raid(p,a);
-   const done=await state(p);assert.equal(done.raid.result.reward,80);assert.equal(done.v1.cash,580);assert.equal(done.raid.status,'done');
+   const done=await state(p);assert.equal(done.raid.result.reward,80);assert.equal(done.v1.cash,580+200);assert.equal(done.raid.status,'done');
   }
   // Distinct validator-approved fixture; never a real player's save.
   const m=multi(tag);await seed(p,m);await nav(p,'build');await page(p,'build');await click(p,'[data-select-spirit="player-echo"]');assert.ok((await p.locator('#spirit-detail').innerText()).includes('22'));metrics.build=await capture(p,tag,'build','.workshop-page');

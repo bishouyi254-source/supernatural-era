@@ -47,7 +47,7 @@ test('full 2-zone raid, reload, inspect and resume, settlement stale duplicates 
  const reload=createGameStore(mem);await reload.initialize();assert.equal(activityProjection(reload.state).phase,'awaiting-settlement');
  const t=store.read().token,c2=createAdventureController({store:reload,navigate:()=>{}});const both=await Promise.all([controller.dispatch('raid:finish',t),c2.dispatch('raid:finish',t)]);
  assert.equal(both.filter(r=>r.committed).length,1);assert.equal(both.find(r=>!r.committed).reason,'STALE');const done=store.read().state;
- assert.equal(done.raid.status,'done');assert.equal(done.raid.result.reward,80);assert.equal(done.v1.cash-initial.v1.cash,80);assert.equal(done.raid.history.length,1);assert.ok(done.raid.result.world.includes('源头仍存在'));assert.equal(nav.at(-1),'shell:resume');assert.ok(validate(done));
+ assert.equal(done.raid.status,'done');assert.equal(done.raid.result.reward,80);assert.equal(done.v1.cash-initial.v1.cash,80+200);assert.equal(done.raid.history.length,1);assert.ok(done.raid.result.world.includes('源头仍存在'));assert.equal(nav.at(-1),'shell:resume');assert.ok(validate(done));
 });
 test('actual unresolved prior raid retains world consequence and increases next encounter window',()=>{
  let s=path(fresh('unresolved'),['raid:start','raid:leave']);const old=structuredClone(s.raid.history);

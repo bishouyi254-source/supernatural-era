@@ -254,7 +254,7 @@ function socialRiskPrompt(a){const id=a==='social:domain'?gameStore.state.spirit
 function hgConfirmation(){return hgPreview&&available(gameStore.state).includes(hgPreview)?'<article class="danger" role="region" aria-label="高风险操作确认"><h2>确认本次高风险操作</h2><p>'+esc(hgPreview.startsWith('dual:stress:')?'高强度验证消耗能量2、身体4、对应鬼额外复苏4，另按实际调用增长；可能破坏平衡，是否执行？':villageRiskPrompt(gameStore.state,hgPreview))+'</p><p>查看与取消不推进时间、不扣资源。</p><button data-hg-confirm>确认执行本次操作</button><button data-hg-cancel>取消，保持当前状态</button></article>':'';}
 function workspaceView() {
   if(!liveSettlement()&&isLobby(gameStore.state,tab))return lobbyScreen(gameStore.state,gameStore.snapshot());
-  if(!liveSettlement()&&shouldShowRaid(gameStore.state,tab))return (raidPreview?'<section class="raid-preview" role="alert"><h3>确认本次风险行动</h3><p>'+esc(raidLabels[raidPreview]||label(raidPreview))+'</p><p>'+esc(actionCost(gameStore.state,raidPreview))+'</p><p>保持当前目标与引擎资格；取消不推进时间。</p><button data-raid-confirm>执行本次行动</button><button data-raid-cancel>取消</button></section>':'')+phase15RaidView(gameStore.state,available(gameStore.state),a=>a==='combat:avoid'?'维持避险，推进一个战斗窗口':a==='combat:risk'?'暴露接近，承担源头侵蚀风险':label(a),raidPreview);
+  if(!liveSettlement()&&shouldShowRaid(gameStore.state,tab))return (raidPreview?'<section class="raid-preview" role="alert"><h3>'+esc(raidPreview==='raid:buy:gold'?'确认本次付费补给':raidPreview==='v1:item:gold'?'确认本次容器部署':'确认本次风险行动')+'</h3><p>'+esc(raidLabels[raidPreview]||label(raidPreview))+'</p><p>'+esc(actionCost(gameStore.state,raidPreview))+'</p><p>保持当前目标与引擎资格；取消不推进时间。</p><button data-raid-confirm>执行本次行动</button><button data-raid-cancel>取消</button></section>':'')+phase15RaidView(gameStore.state,available(gameStore.state),a=>a==='combat:avoid'?'维持避险，推进一个战斗窗口':a==='combat:risk'?'暴露接近，承担源头侵蚀风险':label(a),raidPreview);
   if(gameStore.state?.systems?.death==='committed'&&tab!=='结算历史'&&!viewingHistoryId)return deathPotentialView(gameStore.state)+'<details class="potential-death-legacy"><summary>查看原有死亡状态说明</summary>'+deathView(gameStore.state,cdButtons)+'</details>';
  if(tab==='结算历史'&&!viewingHistoryId)return settlementHistoryView();
  if(liveSettlement())return '<div id="live-settlement-root" class="page" aria-label="真实战斗结算"></div>';
@@ -482,7 +482,7 @@ function render() {
   document.querySelectorAll('[data-help]').forEach(b=>b.onclick=()=>{helpOpen=!helpOpen;render();});
   document.querySelectorAll('[data-raid-action]').forEach(b=>b.onclick=()=>{
     const a=b.dataset.raidAction;
-    if(a==='raid:rush'||a==='combat:risk'||/^(g1|eye6:|combat:(ability|focus|cover|combo)|v1:)/.test(a)){raidPreview=a;render();return;}
+    if(a==='raid:buy:gold'||a==='raid:rush'||a==='combat:risk'||/^(g1|eye6:|combat:(ability|focus|cover|combo)|v1:)/.test(a)){raidPreview=a;render();return;}
     gameStore.state=act(gameStore.state,a);tab='灵异挑战';persist();render();
   });
   document.querySelectorAll('[data-raid-confirm]').forEach(b=>b.onclick=()=>{const a=raidPreview;raidPreview=null;if(a&&available(gameStore.state).includes(a)){gameStore.state=act(gameStore.state,a);tab='灵异挑战';persist();}render();});

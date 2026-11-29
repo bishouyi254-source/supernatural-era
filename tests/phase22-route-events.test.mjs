@@ -16,11 +16,11 @@ test('rush entry and even safe source checks never vest cargo; three commissions
  assert.ok(!available(s).includes('raid:start'));
  const immediate=path(fresh('immediate'),[...start,'raid:leave']);assert.equal(immediate.raid.result.reward,0);
 });
-test('quiet full raid unchanged; real rush exposure vests exactly once and no extra subsidy',()=>{
+test('quiet base reward unchanged; real rush exposure vests exactly once and only two actual seal subsidies',()=>{
  const q=path(fresh('quiet'),['raid:start','raid:silent',...tail]);
  assert.equal(q.raid.result.reward,80);assert.equal(q.raid.audit.risk,null);
  let s=path(fresh('rush'),[...start,'combat:risk']);assert.equal(s.raid.cargo,0);s=step(s,'combat:risk');assert.equal(s.raid.cargo,1);assert.equal(s.raid.audit.risk.outcome,'failed');assert.equal(s.life,55);
- s=path(s,finish);assert.equal(s.raid.result.reward,120);assert.equal(s.v1.cash,620);assert.equal(s.bags,0);assert.deepEqual(s.raid.audit.seals.map(x=>[x.node,x.event]),[[1,'echo'],[3,'shadow']]);assert.equal(new Set(s.raid.audit.seals.map(x=>x.id)).size,2);
+ s=path(s,finish);assert.equal(s.raid.result.reward,120);assert.equal(s.v1.cash,620+200);assert.equal(s.bags,0);assert.deepEqual(s.raid.audit.seals.map(x=>[x.node,x.event]),[[1,'echo'],[3,'shadow']]);assert.equal(new Set(s.raid.audit.seals.map(x=>x.id)).size,2);
  const proof=structuredClone(s.raid.history[0].audit);s=step(s,'raid:start');assert.deepEqual(s.raid.history[0].audit,proof);assert.equal(s.raid.audit.seals.length,0);
 });
 test('actual blocked exposure by consumable earns cargo without injury; early ward before window earns none',()=>{
@@ -44,7 +44,7 @@ test('legacy format2 active prepaid cargo safely defaults on actual action, sett
  let legacy=path(fresh('legacy'),start);delete legacy.raid.audit;legacy.raid.cargo=1;assert.ok(validate(legacy));const read=JSON.stringify(legacy);available(legacy);assert.equal(JSON.stringify(legacy),read);
  let end=step(legacy,'raid:leave');assert.equal(end.raid.result.reward,0);
  let previous=path(fresh('past'),['raid:start','raid:silent','combat:avoid','combat:avoid','raid:contain']);delete previous.raid.audit;assert.ok(validate(previous));previous=path(previous,['raid:recover','combat:avoid','combat:avoid','raid:contain','raid:finish']);assert.equal(previous.raid.audit.legacySeals,1);assert.deepEqual(previous.raid.audit.seals.map(x=>x.node),[3]);assert.equal(previous.raid.result.reward,80);
- let archived=path(fresh('archived'),['raid:start','raid:silent',...tail]);delete archived.raid.audit;delete archived.raid.history[0].audit;delete archived.raid.history[0].choice;assert.ok(validate(archived));const history=JSON.stringify(archived.raid.history);archived=step(archived,'raid:start');assert.equal(JSON.stringify(archived.raid.history),history);
+ let archived=path(fresh('archived'),['raid:start','raid:silent',...tail]);delete archived.raid.audit;delete archived.raid.history[0].audit;delete archived.raid.history[0].choice;const priorSubsidy=archived.raid.history[0].economy.subsidy;delete archived.raid.history[0].economy;archived.v1.cash-=priorSubsidy;archived.raid.result.after.cash-=priorSubsidy;archived.raid.history[0].growth.after.cash-=priorSubsidy;assert.ok(validate(archived));const history=JSON.stringify(archived.raid.history);archived=step(archived,'raid:start');assert.equal(JSON.stringify(archived.raid.history),history);
 });
 test('real death and crisis close with zero reward; risk evidence never grants ownership or retroactive payment',()=>{
  let s=path(fresh('death'),[...start,'combat:risk','combat:risk','combat:risk','combat:risk']);assert.equal(s.systems.death,'pending');assert.equal(s.raid.result.reward,0);assert.equal(s.raid.audit.risk.outcome,'failed');assert.equal(s.v1.cash,500);assert.ok(!available(s).includes('raid:leave'));s=step(s,'death:commit');assert.equal(s.systems.death,'committed');

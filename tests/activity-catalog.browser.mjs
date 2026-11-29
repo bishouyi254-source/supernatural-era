@@ -33,7 +33,7 @@ try{
   await raid(p,'raid:start');await lobby(p);assert.equal(await catalogRow(p,'raid').getAttribute('data-catalog-status'),'active');assert.equal(await catalogRow(p,'door').locator('button').count(),0);
   await map(p,'door','C-017',false);const during=await raw(p);await map(p,'raid','运输封锁',true,true);await p.locator('[data-raid-action="raid:silent"]').waitFor();await same(p,during);
   await raid(p,'raid:silent');await raid(p,'combat:avoid');await raid(p,'combat:avoid');await raid(p,'raid:contain');await raid(p,'raid:recover');await raid(p,'combat:avoid');await raid(p,'combat:avoid');await raid(p,'raid:contain');await raid(p,'raid:finish');
-  const done=await state(p);assert.equal(done.raid.result.reward,80);assert.equal(done.v1.cash-JSON.parse(initial).v1.cash,80);
+  const done=await state(p);assert.equal(done.raid.result.reward,80);assert.equal(done.v1.cash-JSON.parse(initial).v1.cash,80+200);
   await lobby(p);assert.equal(await catalogRow(p,'raid').getAttribute('data-catalog-status'),'available');
   await click(p,'[data-shell-target="activity:door"]');await p.locator('[data-action="door:enter"]').first().waitFor();await click(p,'[data-action="door:enter"]');
   assert.equal((await state(p)).doorCase.active,true);await lobby(p);assert.equal(await catalogRow(p,'door').getAttribute('data-catalog-status'),'active');assert.equal(await catalogRow(p,'raid').locator('button').count(),0);
