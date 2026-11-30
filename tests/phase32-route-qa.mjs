@@ -1,5 +1,5 @@
 import {newGame,validate} from '../src/engine.js';
-import {makeSpirit} from '../src/progression.js';
+import {makeSpirit,relationship} from '../src/progression.js';
 import {createGameStore,withGameWriteLock} from '../src/game-store.js';
 import {createAdventureController} from '../src/adventure-controller.js';
 import {createActivityCatalog} from '../src/activity-catalog.js';
@@ -8,8 +8,8 @@ import {phase32RouteView,phase15RaidView,stampPhase15} from '../src/phase15-ui.j
 import {workshopView} from '../src/rpg-workshop.js';
 import {raidLabels} from '../src/raid.js';
 if(location.hostname!=='127.0.0.1'&&location.hostname!=='localhost')throw Error('Loopback-only development harness');
-const params=new URLSearchParams(location.search),seed=Number(params.get('seed')||101)>>>0,tag=params.get('case')||'ordinary',owner='phase32-'+seed+'-'+tag,ns='phase32.isolated.v1:'+owner+':';
-const context={phase32Integration:'PHASE32-ISOLATED',ownerId:owner,optional:params.get('optional')!=='0'};
+const params=new URLSearchParams(location.search),seed=Number(params.get('seed')||101)>>>0,tag=params.get('case')||'ordinary',routeVersion=Number(params.get('version')||1),owner=(routeVersion===2?'phase33-':'phase32-')+seed+'-'+tag,ns=(routeVersion===2?'phase33':'phase32')+'.isolated.v1:'+owner+':';
+const context={phase32Integration:'PHASE32-ISOLATED',ownerId:owner,optional:params.get('optional')!=='0',routeVersion};
 let failNext=false,tab='灵异挑战',selected=null,last='',preview=null,pending=null;
 const storage={getItem:k=>localStorage.getItem(ns+k),setItem(k,v){if(failNext){failNext=false;throw Error('isolated write failure');}localStorage.setItem(ns+k,v);}};
 const store=createGameStore(storage,{context});await store.initialize();
@@ -18,6 +18,8 @@ if(!store.state&&!store.snapshot().error){
  if(tag==='empty')state.bags=0;
  if(tag==='film')state.systems.items.barrier=1;
  if(tag==='critical'){state.spirits=[{...makeSpirit('watch'),revivalProgress:94}];}
+ if(tag==='single')state.spirits=[makeSpirit('watch')];
+ if(tag==='multi'||tag==='conflict'){state.spirits=(tag==='multi'?['watch','echo']:['blood','headless']).map(makeSpirit);state.relations.push(relationship(...state.spirits));}
  if(!validate(state,context))throw Error('invalid isolated new actor');
  await withGameWriteLock(()=>{store.refresh();if(!store.state&&!store.snapshot().error){const init=store.commit(state,{expectedToken:store.snapshot().token,source:'qa-init'});if(!init.committed)throw Error(init.reason);}});
 }
@@ -38,7 +40,7 @@ function render(){
  else if(tab==='现场'&&s.combat)body=phase15RaidView(s,l,name,preview,context);
  else body=phase32RouteView(s,l,name,selected);
  const row=catalog.read().find(x=>x.id==='raid');
- root.innerHTML='<div class="qa32-banner">Phase 3.2 · 开发隔离模式 · 无正式结算/领取 · '+e(last)+'</div>'+nav+'<div class="workspace">'+body+'</div><div class="qa32-read">活动目录 · '+e(row.statusLabel)+' · '+(row.nodes?.length||0)+' 节点</div>';
+ root.innerHTML='<div class="qa32-banner">Phase 3.'+(routeVersion===2?'3':'2')+' · 开发隔离模式 · 无正式结算/领取 · '+e(last)+'</div>'+nav+'<div class="workspace">'+body+'</div><div class="qa32-read">活动目录 · '+e(row.statusLabel)+' · '+(row.nodes?.length||0)+' 节点</div>';
  stampShell(root,tab,s);stampPhase15(root);
  root.querySelectorAll('[data-shell-target],[data-tab]').forEach(b=>b.onclick=()=>shell.navigate(b.dataset.shellTarget||b.dataset.tab));
  root.querySelectorAll('[data-proc-node]').forEach(b=>b.onclick=()=>{selected=b.dataset.procNode;pending={token:snap.token,id:selected};render();});

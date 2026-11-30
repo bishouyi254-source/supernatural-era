@@ -548,3 +548,27 @@ body:has(#app[data-phase15-page]) #game-codex-launcher,body:has(#app[data-phase1
 #app .p32-emblem{position:relative;width:32px;height:32px;display:grid;place-items:center}
 #app .p32-emblem .p32-ring{position:absolute;inset:0;width:32px;height:32px}
 #app .p32-emblem .p15-icon{position:relative;width:19px;height:19px;object-fit:contain}
+/* Phase 3.3 targeted mobile readability: the legacy cqw details became 3–6px. */
+@media(max-width:600px){
+ #app[data-phase15-page="build"] .selected-spirit .detail-heading{flex-wrap:wrap;gap:6px}
+ #app[data-phase15-page="build"] .selected-spirit .detail-heading h2{font-size:21px;white-space:normal;line-height:1.3}
+ #app[data-phase15-page="build"] .selected-spirit :is(.detail-heading small,.detail-heading h2 span,.detail-risk,.detail-copy>small,.detail-meters span,.develop-row small,.skill-detail span){font-size:13px!important;line-height:1.5;white-space:normal}
+ #app[data-phase15-page="build"] .selected-spirit :is(.detail-copy>p,.develop-row b,.skill-detail strong){font-size:14px!important;line-height:1.5}
+ #app[data-phase15-page="build"] .selected-spirit .detail-meters{gap:8px}
+ #app[data-phase15-page="build"] .selected-spirit .develop-row{flex-wrap:wrap}
+ #app[data-phase15-page="build"] .selected-spirit .tree-button{font-size:14px!important;min-height:48px;min-width:48px}
+ #app[data-phase15-page="build"] .workshop-sidepanels :is(.condition-head,.side-title){font-size:18px!important;line-height:1.4}
+ #app[data-phase15-page="build"] .workshop-sidepanels :is(.condition-head b,.condition-cell>small,.cost-panel>small){font-size:12px!important;line-height:1.5}
+ #app[data-phase15-page="build"] .workshop-sidepanels :is(.condition-cell>span,.condition-cell>strong,.effect-panel p,.cost-panel p){font-size:14px!important;line-height:1.5;white-space:normal}
+ #app[data-phase15-page="build"] .workshop-sidepanels .condition-cell{column-gap:6px;grid-template-columns:22px minmax(0,1fr) auto}
+ #app[data-phase15-page="build"] .workshop-sidepanels .condition-cell.wide{grid-template-columns:minmax(0,1fr) auto}
+ #app[data-phase15-page="build"] .workshop-sidepanels .condition-cell::before{width:20px;height:20px}
+ #app[data-phase15-page="build"] .workshop-sidepanels .condition-cell>progress{height:4px;margin:3px 0}
+ #app[data-phase15-page="build"] .workshop-sidepanels .side-title button{font-size:13px!important;min-height:48px;min-width:48px}
+}
+@media(max-width:600px){
+ #app[data-phase15-page="build"] .selected-spirit .detail-copy{overflow:visible!important}
+ #app[data-phase15-page="build"] .selected-spirit .skill-detail{position:static!important;inset:auto!important;width:100%!important;height:auto!important;max-height:none!important;min-width:0;grid-template-columns:minmax(0,1fr)!important;overflow-wrap:anywhere;margin:10px 0 0;gap:5px}
+ #app[data-phase15-page="build"] .workshop-sidepanels>section{height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important}
+ #app[data-phase15-page="build"] .workshop-sidepanels .condition-grid{height:auto!important;gap:8px!important}
+}
