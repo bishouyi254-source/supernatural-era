@@ -117,9 +117,9 @@ function mechanismAvailable(input,context=null){
 export function available(input,context=null){
  const legal=mechanismAvailable(input,context);
  if(!legal.length)return legal;
- if(!validRaid(input))return [];
+ if(!validRaid(input,context))return [];
  if(!g1dAllowed(input,context)||!g1cAllowed(input,context)||!g1bAllowed(input,context)||!productionAllowed(input,context)||g1cBodyBlocked(input,context))return legal;
- return input.investigation&&input.systems&&input.evolution&&input.bus?raidActions(input,legal):legal;
+ return input.investigation&&input.systems&&input.evolution&&input.bus?raidActions(input,legal,context):legal;
 }
 export function act(input, action,context=null) {
   if(raidDuplicate(input,context)||g1dDuplicate(input,action,context))return input;
@@ -147,7 +147,7 @@ export function act(input, action,context=null) {
   const mallCrisis=s.mall.active&&s.mall.phase==='CRISIS';
   const reunionCrisis=s.reunion.active&&['D','F'].includes(s.reunion.phase);
   const reunionWindow=s.reunion.active&&s.reunion.phase==='D'&&s.reunion.party.state==='TRAPPED';
-  if(action.startsWith('raid:'))applyRaid(s,action);
+  if(action.startsWith('raid:'))applyRaid(s,action,context);
   else if(action.startsWith('g1dp:')){candidateResult=applyG1D(s,action,context);usedId=candidateResult.used;if(s.combat)applyCombat(s,'combat:eye-action');}
   else if(action.startsWith('g1cp:')){candidateResult=applyG1C(s,action,context);usedId=candidateResult.used;if(s.combat)applyCombat(s,'combat:eye-action');}
   else if(action.startsWith('g1bp:')){candidateResult=applyG1B(s,action,context);usedId=candidateResult.used;if(s.combat)applyCombat(s,'combat:eye-action');}
@@ -290,7 +290,7 @@ export function act(input, action,context=null) {
 function systemAction(a){return ['second:','release:','abandon:','reaction:','death:','balance:','study:'].some(p=>a.startsWith(p));}
 
 export function validate(s,context=null) {
-  if(!validRaid(s)||!validG1D(s,context)||!validG1B(s,context)||!validG1C(s,context))return false;
+  if(!validRaid(s,context)||!validG1D(s,context)||!validG1B(s,context)||!validG1C(s,context))return false;
   if(!s||!validPotential(s)||!validG1A(s)||!validCandidate(s,context)||!validProduction(s,context)||!validEyeV6(s)||!validReceipt(s)||!validSettlement(s))return false;
   if(s.spirits.some(g=>g.sourceId==='g1a-rope-candidate')&&!candidateEnabled(context)&&!(s.g1a?.production?.testOnly&&integrationAllowed(s,context)))return false;
   if(!s||!Array.isArray(s.spirits)||!Array.isArray(s.relations))return false;

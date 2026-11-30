@@ -23,7 +23,7 @@ export function withGameWriteLock(fn){
 }
 // One durable key, one committed snapshot per browsing context. The app's
 // synchronous draft is private until durable commit succeeds.
-export function createGameStore(storage){
+export function createGameStore(storage,{context=null}={}){
  let token=undefined,current=null,error=null,sequence=0,draft=null,draftToken=null,busy=false;
  const subscribers=new Set();
  const snapshot=()=>Object.freeze({state:current,token:token??null,version:sequence,revision:current?.revision??null,error});
@@ -35,10 +35,10 @@ export function createGameStore(storage){
   token=raw;draft=null;draftToken=null;current=null;error=null;
   if(raw!==null){
    try{
-    const parsed=JSON.parse(raw);if(!validate(parsed))throw Error('invalid');
+    const parsed=JSON.parse(raw);if(!validate(parsed,context))throw Error('invalid');
     let loaded=upgrade(parsed);
     if(!parsed.settlement){let cache=null;try{cache=JSON.parse(storage.getItem(CACHE_KEY)||'null');}catch{}loaded=migratePresentationCache(loaded,cache);}
-    if(!validate(loaded))throw Error('invalid upgrade');
+    if(!validate(loaded,context))throw Error('invalid upgrade');
     current=frozen(loaded);
     if(migrate&&browserWriteAvailable()&&(!parsed.settlement||!parsed.traits&&!parsed.lineage)){
      try{
@@ -77,7 +77,7 @@ export function createGameStore(storage){
    const result=commitSnapshot(current,local,bytes=>{
     if(!isCurrent(expectedToken))throw Error('STALE');
     storage.setItem(SAVE_KEY,bytes);
-   },validate);
+   },value=>validate(value,context));
    if(!result.committed){
     if(!isCurrent(expectedToken)){refresh({source:'external'});return {committed:false,reason:'STALE',state:current};}
     return {...result,state:current};
@@ -96,15 +96,15 @@ export function createGameStore(storage){
   if(!isCurrent(expectedToken)){refresh({source:'external'});return {committed:false,reason:'STALE',state:current};}
   if(!current)return {committed:false,reason:'NO_SAVE',state:null};
   if(busy)return {committed:false,reason:'BUSY',state:current};
-  if(!available(current).includes(action))return {committed:false,reason:'NO_ACTION',state:current};
-  try{const next=act(current,action);return {...commit(next,{expectedToken,source}),action};}catch{return {committed:false,reason:'INVALID',state:current,action};}
+  if(!available(current,context).includes(action))return {committed:false,reason:'NO_ACTION',state:current};
+  try{const next=act(current,action,context);return {...commit(next,{expectedToken,source}),action};}catch{return {committed:false,reason:'INVALID',state:current,action};}
  }
  function project(){
   const s=current;if(!s)return null;
   const active=new Set(activeIds(s));
   return frozen({version:sequence,revision:s.revision,ownerId:s.settlement?.ownerId,character:{name:s.name,background:s.background,traits:structuredClone(s.traits)},
    body:s.life,energy:s.energy,host:hostState(s),spirits:s.spirits.map(g=>({id:g.id,sourceId:g.sourceId,name:g.name,revival:g.revivalProgress,burden:g.burden,development:g.development,active:active.has(g.id)})),
-   inventory:{bags:s.bags,items:structuredClone(s.systems.items),v1Items:structuredClone(s.v1.items)},activity:{scene:s.scene,phase:s.phase,raid:s.raid?structuredClone(s.raid):null,combat:s.combat?structuredClone(s.combat):null,crisis:s.crisis,death:s.systems.death},legal:available(s)});
+   inventory:{bags:s.bags,items:structuredClone(s.systems.items),v1Items:structuredClone(s.v1.items)},activity:{scene:s.scene,phase:s.phase,raid:s.raid?structuredClone(s.raid):null,combat:s.combat?structuredClone(s.combat):null,crisis:s.crisis,death:s.systems.death},legal:available(s,context)});
  }
  function initialize(){
   const first=refresh({source:'boot'});

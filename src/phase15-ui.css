@@ -518,3 +518,33 @@ body:has(#app[data-phase15-page]) #game-codex-launcher,body:has(#app[data-phase1
 /* These panels already use the approved Phase 1.5 nine-slice skin. The
    historical frame overlay covers their text; suppress only duplicates. */
 #app[data-phase15-page="build"] .workshop-sidepanels :is(.effect-panel,.cost-panel)::after{display:none!important}
+/* Phase 3.2 isolated route projection, reusing approved Phase 1.5 visual assets. */
+#app .p32-notice{padding:10px 16px;margin:0;color:#e3c8a1;background:#111e29}
+#app .p32-main{grid-template-columns:minmax(210px,22%) minmax(0,1fr);align-items:start}
+#app .p32-graph{position:relative;height:520px;width:100%;min-width:0;overflow:hidden}
+#app .p32-links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#app .p32-links line{stroke:#8496a5;stroke-width:.6;opacity:.65}
+#app .p32-links line.traversed{stroke:#bdc7d1;stroke-width:1;opacity:1}
+#app .p32-links line.frontier{stroke:#ef7079;stroke-width:1;opacity:1}
+#app .p32-mobile{display:none}
+#app .p32-node{position:absolute;left:var(--dx);top:var(--dy);transform:translate(-50%,-50%);width:min(130px,19%);min-height:64px;min-width:48px;display:grid;justify-items:center;align-content:center;gap:3px;background:#07131de8;border:1px solid #738694;color:#eef4f8;padding:4px;z-index:1;text-align:center;overflow-wrap:anywhere;cursor:pointer}
+#app .p32-node[aria-pressed=true],#app .p32-node.current{border:2px solid #ef7079;box-shadow:0 0 13px #c332425e}
+#app .p32-node.available{border-color:#c0cddc}
+#app .p32-node.disabled{opacity:.67}
+#app .p32-ring{width:30px;height:30px;object-fit:contain}
+#app .p32-node strong{font:600 15px/1.2 system-ui}
+#app .p32-node small{font:12px/1.2 system-ui;color:#c4ccd6}
+#app .p32-route .p15-route-bottom{position:relative;bottom:auto}
+@media(max-width:900px){
+ #app .p32-main{grid-template-columns:minmax(0,1fr)}
+ #app .p32-graph{height:650px}
+ #app .p32-desktop{display:none}
+ #app .p32-mobile{display:block}
+ #app .p32-node{left:var(--mx);top:var(--my);width:min(84px,19%);min-height:58px}
+ #app .p32-node strong{font-size:13px}
+ #app .p32-node small{font-size:11px}
+}
+#app .p32-links line.exit-edge{stroke:#9bb0bf;stroke-dasharray:1.5 1.5;stroke-width:.38;opacity:.34}
+#app .p32-emblem{position:relative;width:32px;height:32px;display:grid;place-items:center}
+#app .p32-emblem .p32-ring{position:absolute;inset:0;width:32px;height:32px}
+#app .p32-emblem .p15-icon{position:relative;width:19px;height:19px;object-fit:contain}

@@ -1,4 +1,5 @@
 // Optional format-2 extension. Never fabricates knowledge, sources or ownership.
+import {isProcedural,proceduralAvailable,applyProcedural,advanceProcedural,validProcedural} from './procedural-raid.js';
 import {raidEntryAllowed} from './adventure-lifecycle.js';
 import {newCombat} from './combat.js';
 import {hostState} from './spirits.js';
@@ -8,7 +9,8 @@ export const raidNodes=['接近接线室','接线室对抗','物资岔路','背�
 export const raidLabels={'raid:buy:gold':'购买容器1 · 120现金','raid:start':'进入住宅区短挑战','raid:silent':'保持沉默，稳步进入','raid:rush':'抢运物资，承受暴露风险','raid:contain':'维持隔离并消耗容器封锁','raid:leave':'撤离，保留已取得成果','raid:salvage':'取走一份符膜，继续挑战','raid:recover':'放弃物资，短歇恢复能量1／身体8','raid:finish':'带回物资，领取现金','raid:kit':'用一份物资换符膜入背包，再结算'};
 const sample=s=>({life:s.life,energy:s.energy,cash:s.v1.cash,bags:s.bags,barrier:s.systems.items.barrier,gold:s.v1.items.gold,film:s.v1.items.film,burden:hostState(s).effectiveBurden,spirits:s.spirits.map(g=>({id:g.id,name:g.name,revival:g.revivalProgress,development:g.development}))});
 export function raidReady(s){return raidEntryAllowed(s);}
-export function raidActions(s,legal){
+export function raidActions(s,legal,context=null){
+ const procedural=proceduralAvailable(s,legal,context);if(procedural!==null)return procedural;
  const r=s.raid;
  if(!r||r.status==='done')return raidReady(s)?[...legal,'raid:start',...(raidEconomy(s,legal).canBuy?[RAID_GOLD_ACTION]:[])]:legal;
  // Crisis/death/reaction handlers remain authoritative; never give an escape
@@ -22,7 +24,9 @@ export function raidActions(s,legal){
  return legal;
 }
 function encounter(s,id,exposed=false){s.scene=id;s.phase='异常';s.combat=newCombat(id,s);s.combat.position=exposed?'exposed':'safe';if(s.raid.history.some(h=>h.contained<2)){s.combat.sourceGauge=40;s.journal.push('此前存在未封锁区域：本次源头行动窗口已推进40，危险状态沿用。');}}
-export function applyRaid(s,a){
+function logistics(s,a){if(a==='raid:salvage')s.systems.items.barrier=Math.min(2,s.systems.items.barrier+1);else {s.energy=Math.min(3,s.energy+1);s.life=Math.min(100,s.life+8);}}
+export function applyRaid(s,a,context=null){
+ if(isProcedural(s)||a==='raid:route:start'){applyProcedural(s,a,context,{sample,encounter,logistics});return;}
  if(a===RAID_GOLD_ACTION){buyRaidGold(s);return;}
  if(a==='raid:start'){
   const old=s.raid;s.raid={format:1,serial:(old?.serial||0)+1,status:'active',node:0,cargo:0,contained:0,choice:null,receipts:old?.receipts||[],mastery:{},history:old?.history||[],start:sample(s),result:null,audit:newRaidAudit()};
@@ -35,8 +39,8 @@ export function applyRaid(s,a){
   s.journal.push('实际保持避险位置并完成两个战斗行动窗口，以黄金容器封锁本次运输路径的媒介。未认证源头、未取得厉鬼所有权。');
  }
  if(a==='raid:salvage'||a==='raid:recover'){
-  if(a==='raid:salvage')s.systems.items.barrier=Math.min(2,s.systems.items.barrier+1);
-  else {s.energy=Math.min(3,s.energy+1);s.life=Math.min(100,s.life+8);}
+  logistics(s,a);
+
   r.node=3;encounter(s,'shadow');
  }
  if(a==='raid:leave'||a==='raid:finish')finish(s,a==='raid:finish'?'complete':'withdraw');
@@ -52,6 +56,7 @@ function finish(s,why){
  s.journal.push('挑战结算：'+ending+'；现金＋'+reward+'。'+r.result.world+'。');
 }
 export function advanceRaid(before,s,a,used,context){
+ if(isProcedural(s)){advanceProcedural(before,s,a,used,context,sample);return;}
  const r=s.raid;if(!r||before.raid?.status!=='active'&&!a.startsWith('raid:'))return;
  // Engine action identity, not a UI-generated certificate. No new skill or
  // candidate stage is granted here; existing actual casts own development.
@@ -80,7 +85,9 @@ export function advanceRaid(before,s,a,used,context){
  }
 }
 export function raidDuplicate(s,context){return !!context?.actionId&&!!s.raid?.receipts.includes(context.actionId);}
-export function validRaid(s){
+export function validRaid(s,context=null){
+ if(isProcedural(s))return validProcedural(s,context);
+ if(s?.raid?.route!==undefined||s?.raid?.mode!==undefined)return false;
  const r=s?.raid;if(r===undefined)return true;
  const int=(v,max=1e9)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
  if(r?.audit!==undefined&&(!validRaidAudit(s,r.serial,r.choice,r.contained,r.audit)||r.audit.risk&&(r.choice!=='rush'||r.node<1)||r.cargo!==r.contained+(r.audit.risk?1:0)-(r.audit.kit?1:0)||r.audit.kit&&(r.node!==4||r.status!=='done')||r.audit.seals.some(x=>r.node<=x.node)||r.status==='done'&&(!Array.isArray(r.history)||!r.history.some(h=>h?.serial===r.serial&&h.choice===r.choice&&h.contained===r.contained&&JSON.stringify(h.audit)===JSON.stringify(r.audit)))))return false;

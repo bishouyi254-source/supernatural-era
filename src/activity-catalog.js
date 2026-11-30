@@ -1,3 +1,4 @@
+import {proceduralProjection,isProcedural} from './procedural-raid.js';
 import {available,validate,upgrade} from './engine.js';
 import {activityProjection,schoolArchived,citySetupArchived,shouldShowRaid} from './adventure-lifecycle.js';
 import {recordedResult} from './encounter-outcomes.js';
@@ -86,10 +87,10 @@ function facts(s,d,life){
  const history=!!(x?.records?.length||x?.completed||x?.aftermath?.submitted||x?.resolution||x?.settled||x?.closed||x?.sealed||x?.result||(!active&&x?.outcome)||recordedResult(s,d.id));
  return {active,history,resume:!!(active||life.id===d.lifecycle&&life.phase==='awaiting-settlement')};
 }
-export function describeActivities(input,{version=null,revision=null}={}){
- const s=input&&validate(input)?upgrade(input):null, legal=new Set(s?available(s):[]),life=activityProjection(s),danger=!!s&&(s.systems.death!=='alive'||s.crisis);
+export function describeActivities(input,{version=null,revision=null,context=null}={}){
+ const s=input&&validate(input,context)?upgrade(input):null, legal=new Set(s?available(s,context):[]),life=activityProjection(s),danger=!!s&&(s.systems.death!=='alive'||s.crisis);
  return Object.freeze(ACTIVITY_REGISTRY.map(d=>{
-  const f=facts(s,d,life),entryActions=Object.freeze(d.entryActions.filter(a=>legal.has(a)));
+  const f=facts(s,d,life),entryActions=Object.freeze(d.id==='raid'&&legal.has('raid:route:start')?['raid:route:start']:d.entryActions.filter(a=>legal.has(a)));
   const preparation=Object.freeze((d.preparation||[]).filter(a=>legal.has(a)));
   const canStart=entryActions.length>0&&!danger;
   const resumeAction=entryActions.some(a=>/:resume(?:-handoff)?$|:return$|^bus:track$/.test(a));
@@ -110,14 +111,14 @@ export function describeActivities(input,{version=null,revision=null}={}){
   }
   const reason=d.coverage===registered?(canStart?'原有入口已开放；长章节仅登记，请由原页面执行。':preparation.length?'原页面仅提供准备行动；尚未获得正式进入资格。':'长章节仅登记，保留原有保守限制。'+entryReason):
    mode==='resume'?'恢复已有活动页面；不重新执行进入行动。':mode==='history'?'仅查看已归档记录，不重开活动。':mode==='prepare'?'目前仅有原引擎允许的准备行动，不能直接进入。':entryReason;
-  const nodes=d.id==='raid'?Object.freeze(raidNodes.map((name,index)=>Object.freeze({id:'raid-node-'+index,name,index,current:f.active&&s.raid.node===index}))):Object.freeze([]);
+  const nodes=d.id==='raid'&&isProcedural(s)?Object.freeze(proceduralProjection(s,[...legal]).nodes):d.id==='raid'&&legal.has('raid:route:start')?Object.freeze([]):d.id==='raid'?Object.freeze(raidNodes.map((name,index)=>Object.freeze({id:'raid-node-'+index,name,index,current:f.active&&s.raid.node===index}))):Object.freeze([]);
   return Object.freeze({...d,entryActions:d.entryActions,legalEntryActions:entryActions,legalPreparationActions:preparation,legalSubentryActions:Object.freeze((d.subentries||[]).filter(a=>legal.has(a))),status,statusLabel:ACTIVITY_STATUS[status],canStart,canOpen:!!target,canResume:mode==='resume',history:f.history,active:f.active,viewTarget:target,mode,reason,entryReason,nodes,phase:d.id==='raid'&&f.active?life.phase:d.lifecycle&&life.id===d.lifecycle?life.phase:null,nodeIndex:d.id==='raid'?s?.raid?.node??null:null,version,revision:revision??s?.revision??null});
  }));
 }
 export function activityById(s,id,meta){return describeActivities(s,meta).find(row=>row.id===id)||null;}
 export function resolveActivityEntry(s,id){const row=activityById(s,id);return row?.canOpen?row.viewTarget:null;}
-export function createActivityCatalog({store,navigate}){
- const project=snap=>describeActivities(snap.state,{version:snap.version,revision:snap.revision});
+export function createActivityCatalog({store,navigate,context=null}){
+ const project=snap=>describeActivities(snap.state,{version:snap.version,revision:snap.revision,context});
  return Object.freeze({
   read:()=>project(store.read()),
   subscribe(fn){return store.subscribe((snap,event)=>fn(project(snap),event));},
