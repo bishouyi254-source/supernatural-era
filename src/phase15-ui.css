@@ -509,3 +509,12 @@ body:has(#app[data-phase15-page]) #game-codex-launcher,body:has(#app[data-phase1
  #app[data-phase15-page="build"] .workshop-workbench{grid-column:1/-1!important;grid-row:1!important;width:100%!important}
  #app[data-phase15-page="build"] .workshop-sidebar{grid-column:1/-1!important;grid-row:2!important;width:100%!important;max-width:100%!important}
 }
+
+/* Phase 2.5: never overlay the final route node with the action panel.
+   The current node actions remain in normal scroll flow on small screens. */
+@media(max-width:900px){
+ #app[data-phase15-page="route"] .p15-route-bottom{position:relative;bottom:auto}
+}
+/* These panels already use the approved Phase 1.5 nine-slice skin. The
+   historical frame overlay covers their text; suppress only duplicates. */
+#app[data-phase15-page="build"] .workshop-sidepanels :is(.effect-panel,.cost-panel)::after{display:none!important}
