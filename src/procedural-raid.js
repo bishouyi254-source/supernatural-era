@@ -76,6 +76,8 @@ export function validProcedural(s,c){
 export function proceduralProjection(s,legal=[]){
  const p=s.raid?.route;if(!p)return null;
  const reachable=new Set(legal.filter(a=>a.startsWith('raid:route:choose:')).map(a=>a.slice('raid:route:choose:'.length)));
+ const future=new Set();const walk=id=>{for(const n of nextNodes(p.graph,id))if(!future.has(n.id)){future.add(n.id);walk(n.id);}};walk(p.current);
+ const immediate=new Set(nextNodes(p.graph,p.current).map(n=>n.id));
  if(legal.includes('raid:leave'))reachable.add('exit');
- return {id:p.graph.id,seed:p.graph.seed,version:p.graph.version,current:p.current,ending:p.ending,nodes:p.graph.nodes.map(n=>({...n,name:ROUTE_TEMPLATES[n.template].name,state:n.id===p.current?'current':p.completed.includes(n.id)?'complete':reachable.has(n.id)?'available':s.raid.status==='done'||n.layer<=p.graph.nodes.find(x=>x.id===p.current).layer?'disabled':'future'})),edges:p.graph.edges,visited:p.visited,completed:p.completed};
+ return {id:p.graph.id,seed:p.graph.seed,version:p.graph.version,current:p.current,ending:p.ending,nodes:p.graph.nodes.map(n=>({...n,name:ROUTE_TEMPLATES[n.template].name,state:n.id===p.current?'current':p.completed.includes(n.id)?'complete':reachable.has(n.id)?'available':s.raid.status==='done'||!future.has(n.id)||p.completed.includes(p.current)&&immediate.has(n.id)?'disabled':'future'})),edges:p.graph.edges,visited:p.visited,completed:p.completed};
 }

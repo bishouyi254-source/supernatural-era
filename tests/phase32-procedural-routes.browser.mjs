@@ -42,7 +42,7 @@ try{
   // Save failure on the actual UI confirmation, then retry; byte stable.
   await p.evaluate(()=>window.phase32QA.failNext());await p.locator('[data-proc-confirm]:not([disabled])').click();await p.waitForFunction(()=>/FAILED|INVALID/.test(document.querySelector('.qa32-banner').innerText));
   assert.equal((await read(p)).raw,start.raw);
-  const entered=await choose(p,lane+'1');assert.equal(entered.snapshot.state.combat.eventId,lane==='a'?'echo':'shadow');
+  const entered=await choose(p,lane+'1');assert.equal(entered.snapshot.state.combat.eventId,lane==='a'?'echo':'shadow');assert.equal(entered.catalog.nodes.find(n=>n.id===(lane==='a'?'b':'a')+'3').state,'disabled');
   assert.equal(await p.evaluate(async old=>(await window.phase32QA.dispatch('raid:route:choose:a1',old)).reason,start.snapshot.token),'STALE');
   await nav(p,'[data-shell-target="shell:build"]');await nav(p,'[data-tab="背包与装备"]');await nav(p,'[data-tab="地图"]');await nav(p,'[data-shell-target="shell:resume"]');
   const beforeReload=await read(p);await p.reload();await p.waitForFunction(()=>!!window.phase32QA);assert.equal((await read(p)).raw,beforeReload.raw);

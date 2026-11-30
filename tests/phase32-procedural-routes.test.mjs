@@ -40,6 +40,7 @@ test('production ordinary entry remains closed; single embedded route with exact
 test('both routes execute actual combat in opposite order, no awards or procurement',()=>{
  for(const lane of ['a','b']){
  let [s,c]=fresh(101,lane);s=step(s,c,'raid:route:start');s=step(s,c,choose(lane+'1'));assert.equal(s.combat.eventId,lane==='a'?'echo':'shadow');
+ assert.equal(activityById(s,'raid',{context:c}).nodes.find(n=>n.id===(lane==='a'?'b':'a')+'3').state,'disabled');
  s=go(s,c,seal);assert.equal(s.bags,1);assert.equal(act(s,choose((lane==='a'?'b':'a')+'2'),c),s);
  s=step(s,c,choose(lane+'2'));assert.equal(act(s,choose(lane+'2'),c),s);
  s=step(s,c,choose(lane+'3'));assert.equal(s.combat.eventId,lane==='a'?'shadow':'echo');s=go(s,c,seal);s=step(s,c,choose('finish'));
