@@ -9,6 +9,7 @@ import {resolveKnockerDamage} from './knocker-intents.js';
 import {eyeGhost,newEyeCombat,beginEyeRound,completeEyeEffects,enemyIntent,eyeAvailable} from './ghost-eye-v6.js';
 import { events } from './content.js';
 import {recordRaidRisk} from './raid-evidence.js';
+import {recordFilmWard,closeFilmWard} from './run-effects.js';
 import { ruleFor,ruleContest,developmentTier,develop } from './rules.js';
 import {activeIds,v1Ward,knowledgeState} from './v1.js';
 export function newCombat(id,s){return {eventId:id,ruleId:'rule:'+id,sourceId:'source:'+id,clock:0,playerGauge:100,sourceGauge:0,turn:0,position:'safe',wardWeight:0,wardMedium:null,cooldowns:{},logs:[],...(s?.ghostEyeV6&&eyeGhost(s)?{eyeV6:newEyeCombat(s)}:{}),snapshot:{life:s?.life||100,ward:0,combat:{position:'safe',playerGauge:100,sourceGauge:0,cooldowns:{}}}};}
@@ -27,6 +28,7 @@ export function combatAvailable(s){const c=s.combat;if(!c)return [];if(c.nativeS
 export function applyCombat(s,action,roundStarted=false){const c=s.combat,r=ruleFor(c.eventId,events[c.eventId]),log=(phase,text)=>{c.logs.push({clock:c.clock,phase,source:r.instanceId,rule:r.id,text});s.journal.push(text);};let used=[];
  if(!roundStarted)beginEyeRound(s);
  const k=action.slice(7);
+ if(k.startsWith('ability:')||k.startsWith('focus:')||k.startsWith('cover:')||k==='combo'||k==='item'||k.startsWith('aid:')||k==='domain')closeFilmWard(s,'replaced');
  // Provenance lasts only while this one ward remains in effect. Any replacement
  // invalidates it; observations and unrelated actions cannot manufacture contact.
  if(k.startsWith('ability:')||k.startsWith('focus:')||k.startsWith('cover:')||k==='combo'||k==='item'||k.startsWith('aid:'))delete c.bloodWard;
@@ -50,7 +52,7 @@ export function applyCombat(s,action,roundStarted=false){const c=s.combat,r=rule
   log('玩家',g.name+(cover?'收束掩护：撤出触发区域，保留同媒介防护；能量－2。':'集中压制：同媒介权重＋1；能量－1。')+'按现有调用开发规则及精神上限结算，调用复苏独立结算；不关押或消灭源头。');
  }
  if(k==='combo'){s.energy-=2;used=s.systems.combinations.find(x=>x.ids.every(id=>activeIds(s).includes(id))).ids;used.forEach(id=>develop(s.spirits.find(g=>g.id===id),2));c.wardWeight=4;c.wardMedium='all';c.cooldowns.combo=3;log('拼图','嵌套媒介阻断：两只鬼分别承担调用代价，次鬼独立按钮已被组合取代。');}
- if(k==='item'){s.systems.items.barrier--;c.wardWeight=5;c.wardMedium='all';log('物品','隔离符膜消耗×1，仅保护一次触发，不返还。');}
+ if(k==='item'){s.systems.items.barrier--;c.wardWeight=5;c.wardMedium='all';recordFilmWard(s);log('物品','隔离符膜消耗×1，仅保护一次触发，不返还。');}
  if(k.startsWith('aid:')){const id=k.slice(4),a=s.systems.aids[id];a.remaining--;a.used++;c.wardWeight=3;c.wardMedium=ruleFor(id,events[id]).medium;log('援助',events[id].spirit+'援助调用，次数－1；未植入身体，不虚构负荷与复苏。');}
  if(k==='restrict'){s.bags--;s.restricted[c.eventId]=true;s.phase='限制';log('限制',events[c.eventId].restriction+'隔离袋×1已消耗，厉鬼被限制而非死亡。');s.combat=null;return {used};}
  if(k==='ability:player-blood')c.bloodWard={tick:s.tick,battleId:s.settlement.active?.encounterId||`${s.settlement.ownerId}:${s.settlement.nextEncounter}`};
@@ -96,6 +98,7 @@ function resolveEnemy(s,r,log,intent,exposed=s.combat.position==='exposed'){cons
     if(matching&&c.wardMedium==='body'&&!intent?.simulation&&(!intent?.kind||intent.kind==='ordinary'))recordBloodContest(s,r,outcome,c.bloodWard);
     delete c.bloodWard;
     s.life=Math.max(0,s.life-damage);log('对抗','规则对抗：'+({blocked:'成功阻断',partial:'同权重部分阻断',failed:'未能阻断'}[outcome])+'，身体损伤'+damage+'。');
+    closeFilmWard(s,'consumed',{clock:c.clock,turn:c.turn,outcome,damage});
     c.wardWeight=0;c.wardMedium=null;
     if(s.life===0){s.systems.death='pending';log('致死','进入死亡待定。仅剩已拥有的反应资源可拦截；提交后不可普通复活。');}
    }else {if(intent?.cancelled)recordRaidRisk(s,'blocked',exposed,intent);finishG1DContact(s,r,intent,false);log('灵异','未满足触发条件，不产生侵蚀。');}

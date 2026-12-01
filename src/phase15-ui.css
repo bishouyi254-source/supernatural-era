@@ -572,3 +572,9 @@ body:has(#app[data-phase15-page]) #game-codex-launcher,body:has(#app[data-phase1
  #app[data-phase15-page="build"] .workshop-sidepanels>section{height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important}
  #app[data-phase15-page="build"] .workshop-sidepanels .condition-grid{height:auto!important;gap:8px!important}
 }
+
+/* Phase 3.4: scoped to existing isolated route and battle details. */
+.p34-effects{border-top:1px solid rgba(161,184,200,.36);margin:.8rem 0;padding:.55rem .1rem;min-width:0;overflow-wrap:anywhere;color:#d9e5ef}
+.p34-effects h3{margin:0 0 .35rem;font-size:1.05rem;color:#e8d3a7}
+.p34-effects p{margin:.3rem 0;line-height:1.5;font-size:.9rem}
+@media(max-width:600px){.p34-effects h3{font-size:16px}.p34-effects p{font-size:13px}}
