@@ -579,4 +579,8 @@ body:has(#app[data-phase15-page]) #game-codex-launcher,body:has(#app[data-phase1
 .p34-effects p{margin:.3rem 0;line-height:1.5;font-size:.9rem}
 @media(max-width:600px){.p34-effects h3{font-size:16px}.p34-effects p{font-size:13px}}
 /* Isolated preparation choices use the existing route details and main controls. */
-.p342-options{display:grid;gap:8px}.p342-options .p15-button{min-height:48px;white-space:normal;display:block!important;text-align:left!important;overflow-wrap:anywhere;font-family:system-ui,"Microsoft YaHei",sans-serif!important}.p342-options .p15-button strong,.p342-options .p15-button small{display:block!important;max-width:none!important;width:100%!important;white-space:normal!important;text-align:left!important}.p342-options .p15-button strong{font-size:16px;line-height:1.35;margin-bottom:5px}.p342-options .p15-button small{font-size:13px;line-height:1.5;color:#d9e5ef}
+.p342-options{display:grid;gap:8px}.p342-options .p15-button{min-height:48px;white-space:normal;display:block!important;text-align:left!important;overflow-wrap:anywhere;font-family:system-ui,"Microsoft YaHei",sans-serif!important}.p342-options .p15-button strong,.p342-options .p15-button small{display:block!important;max-width:none!important;width:100%!important;white-space:normal!important;text-align:left!important}.p342-options .p15-button strong{font-size:16px;line-height:1.35;margin-bottom:5px}.p342-options .p15-button small{font-size:13px;line-height:1.5;color:#d9e5ef}/* Phase 3.5: contextual existing risks, read-only; no new status mechanics. */
+.p35-assessment{margin:.65rem 0;padding:.65rem .8rem;border-inline-start:2px solid #ab5e62;background:rgba(10,20,29,.75);overflow-wrap:anywhere;font-size:clamp(13px,1vw,15px);line-height:1.5}
+.p35-assessment strong{color:#e9d9d8;font-size:1.05em}
+.p35-assessment p{margin:.22rem 0}
+.p35-assessment small{font-size:inherit;color:#c6cdd3}
