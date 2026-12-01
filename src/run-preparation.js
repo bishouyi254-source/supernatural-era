@@ -1,3 +1,5 @@
+import {routeEvent} from './event-registry.js';
+
 // Approved Phase 3.4.2 preparation descriptors; B/C/E/G are not registered.
 export const PREPARATION_VERSION=1;
 export const PREPARATION_REGISTRY=Object.freeze({
@@ -13,7 +15,8 @@ export function preparationLocation(s){
  const r=s.raid,p=r?.route,l=prep(s);
  if(!l||l.choice!==null||r.status!=='active'||r.choice!==null||r.contained!==1||s.combat||s.crisis||s.systems.death!=='alive'||!p.completed.includes(p.current))return null;
  const from=p.graph.nodes.find(n=>n.id===p.current);
- if(from?.layer!==1||!r.audit.seals.some(x=>x.node===1&&x.event=== (from.id==='a1'?'echo':'shadow')))return null;
+ const event=routeEvent(from,p.graph);
+ if(from?.layer!==1||!event||event.exposed||!r.audit.seals.some(x=>x.node===1&&x.event===event.event))return null;
  const next=p.graph.edges.filter(x=>x.from===p.current).map(x=>p.graph.nodes.find(n=>n.id===x.to));
  const rest=next.find(n=>n.template==='rest'&&n.layer===2);if(!rest)return null;
  const target=p.graph.edges.filter(x=>x.from===rest.id).map(x=>p.graph.nodes.find(n=>n.id===x.to)).find(n=>n.layer===3);if(!target)return null;
@@ -63,11 +66,12 @@ export function settlePreparation(before,s,action,used){
 }
 export function validPreparation(s,context){
  const r=s.raid,p=r.route,l=prep(s);if(!Object.hasOwn(p.runEffects??{},'preparation'))return true;if(!l)return false;
- if(context?.runPreparation!==true||p.graph.version!==2||l.version!==1||!Object.hasOwn(l,'choice')||Object.keys(l).length!==2)return false;
+ if(context?.runPreparation!==true||p.graph.version<2||l.version!==1||!Object.hasOwn(l,'choice')||Object.keys(l).length!==2)return false;
  const q=l.choice;if(q===null)return true;
  if(!keys(q,'acquiredReceipt,acquiredRevision,activityId,closed,effectId,eligibility,key,nodeId,remaining,sealId,sourceEvent,sourceNode,targetNode,version')||!['D','F','decline'].includes(q.key)||q.version!==1||q.effectId!==(q.key==='decline'?null:PREPARATION_REGISTRY[q.key].id)||q.activityId!==p.graph.id||q.sourceEvent!=='rest'||r.choice!==null||!int(q.remaining,0,1)||q.pendingHit!==undefined)return false;
  const from=p.graph.nodes.find(n=>n.id===q.sourceNode),node=p.graph.nodes.find(n=>n.id===q.nodeId),target=p.graph.nodes.find(n=>n.id===q.targetNode);
- if(from?.layer!==1||node?.template!=='rest'||node?.layer!==2||target?.layer!==3||!p.graph.edges.some(e=>e.from===from.id&&e.to===node.id)||!p.graph.edges.some(e=>e.from===node.id&&e.to===target.id)||!p.completed.includes(node.id)||p.visited.indexOf(node.id)!==p.visited.indexOf(from.id)+1||r.audit.seals[0]?.id!==q.sealId)return false;
+ const source=routeEvent(from,p.graph);
+ if(from?.layer!==1||!source||source.exposed||node?.template!=='rest'||node?.layer!==2||target?.layer!==3||!p.graph.edges.some(e=>e.from===from.id&&e.to===node.id)||!p.graph.edges.some(e=>e.from===node.id&&e.to===target.id)||!p.completed.includes(node.id)||p.visited.indexOf(node.id)!==p.visited.indexOf(from.id)+1||r.audit.seals[0]?.id!==q.sealId)return false;
  const er=p.eventResults.find(x=>x.nodeId===node.id),start=p.eventResults[0].revision,receiptAt=(rev,id)=>int(rev,start,s.revision)&&r.receipts[rev-start]===id;
  if(!er||!keys(q.eligibility,'energy,paid')||er.selection!==q.key||er.revision!==q.acquiredRevision||er.receiptId!==q.acquiredReceipt||!receiptAt(q.acquiredRevision,q.acquiredReceipt)||!q.eligibility||!int(q.eligibility.energy,0,3)||er.before.energy!==q.eligibility.energy||!Array.isArray(q.eligibility.paid)||q.eligibility.paid.length>64||q.eligibility.paid.some(a=>typeof a!=='string'||!paidCost(a))||q.key==='D'&&(q.eligibility.energy!==3||!q.eligibility.paid.length)||q.key!=='D'&&q.eligibility.paid.length)return false;
  if(q.acquiredRevision===s.revision&&s.actionReceipt?.action!==PREP_ACTION+q.key)return false;

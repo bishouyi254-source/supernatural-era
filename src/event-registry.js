@@ -20,14 +20,16 @@ export const EVENT_REGISTRY=Object.freeze({
  finish:make('finish','finish','撤收',[4],'finish','raid:finish (isolated terminal)','双封完成后隔离结束，不发正式奖励。','真实已消耗资源保留'),
  withdraw:make('withdraw','withdraw','提前撤离',[4],'withdraw','raid:leave','按原资格撤离，危机与死亡待反应优先。','已消耗不返；无正式结算')
 });
+const shadowExposure=make('shadow-exposed','encounter','熄灯楼道 · 主动暴露',[1],'encounter','content.shadow; newCombat','从暴露位置进入，可以先避险或部署实际防护。','封锁需容器1。暴露凭据无额外奖励。',{event:'shadow',exposed:true,sinceRoute:3});
 export function registeredEvents({region=TRANSPORT_REGION,kind,layer,routeVersion=2,event,includeRisk=true}={}){
- if(region!==TRANSPORT_REGION||![1,2].includes(routeVersion))return [];
- return Object.values(EVENT_REGISTRY).filter(x=>(x.sinceRoute||1)<=routeVersion&&(!kind||x.kind===kind)&&(layer===undefined||x.layers.includes(layer))&&(!event||x.event===event)&&(includeRisk||!x.exposed)).sort((a,b)=>a.id.localeCompare(b.id,'en'));
+ if(region!==TRANSPORT_REGION||![1,2,3].includes(routeVersion))return [];
+ const candidates=routeVersion===3?[...Object.values(EVENT_REGISTRY),shadowExposure]:Object.values(EVENT_REGISTRY);
+ return candidates.filter(x=>(x.sinceRoute||1)<=routeVersion&&(!kind||x.kind===kind)&&(layer===undefined||x.layers.includes(layer))&&(!event||x.event===event)&&(includeRisk||!x.exposed)).sort((a,b)=>a.id.localeCompare(b.id,'en'));
 }
 export function routeEvent(node,graph){
- const x=Object.hasOwn(EVENT_REGISTRY,node?.template)?EVENT_REGISTRY[node.template]:null;
- if(!x||!graph||![1,2].includes(graph.version)||(!x.layers.includes(node.layer))||(x.sinceRoute||1)>graph.version)return null;
- if(graph.version===2&&(graph.registryVersion!==EVENT_REGISTRY_VERSION||graph.region!==x.region||node.eventVersion!==x.version))return null;
+ const x=node?.template===shadowExposure.id?shadowExposure:Object.hasOwn(EVENT_REGISTRY,node?.template)?EVENT_REGISTRY[node.template]:null;
+ if(!x||!graph||![1,2,3].includes(graph.version)||(!x.layers.includes(node.layer))||(x.sinceRoute||1)>graph.version)return null;
+ if(graph.version>=2&&(graph.registryVersion!==EVENT_REGISTRY_VERSION||graph.region!==x.region||node.eventVersion!==x.version))return null;
  if(graph.version===1&&node.eventVersion!==undefined)return null;
  return x;
 }

@@ -8,8 +8,8 @@ import {phase32RouteView,phase15RaidView,stampPhase15} from '../src/phase15-ui.j
 import {workshopView} from '../src/rpg-workshop.js';
 import {raidLabels} from '../src/raid.js';
 if(location.hostname!=='127.0.0.1'&&location.hostname!=='localhost')throw Error('Loopback-only development harness');
-const params=new URLSearchParams(location.search),seed=Number(params.get('seed')||101)>>>0,tag=params.get('case')||'ordinary',routeVersion=Number(params.get('version')||1),phase=routeVersion===2?(params.get('phase')==='35'?'35':params.get('phase')==='342'?'342':params.get('phase')==='34'?'34':'33'):'32',owner='phase'+phase+'-'+seed+'-'+tag,ns='phase'+phase+'.isolated.v1:'+owner+':';
-const context={phase32Integration:'PHASE32-ISOLATED',ownerId:owner,optional:params.get('optional')!=='0',routeVersion,...(['342','35'].includes(phase)?{runPreparation:true}:{})};
+const params=new URLSearchParams(location.search),seed=Number(params.get('seed')||101)>>>0,tag=params.get('case')||'ordinary',routeVersion=Number(params.get('version')||1),phase=routeVersion===3?'352':routeVersion===2?(params.get('phase')==='35'?'35':params.get('phase')==='342'?'342':params.get('phase')==='34'?'34':'33'):'32',owner='phase'+phase+'-'+seed+'-'+tag,ns='phase'+phase+'.isolated.v1:'+owner+':';
+const context={phase32Integration:'PHASE32-ISOLATED',ownerId:owner,optional:params.get('optional')!=='0',routeVersion,...(['342','35','352'].includes(phase)?{runPreparation:true}:{})};
 let failNext=false,tab='灵异挑战',selected=null,last='',preview=null,pending=null;
 const storage={getItem:k=>localStorage.getItem(ns+k),setItem(k,v){if(failNext){failNext=false;throw Error('isolated write failure');}localStorage.setItem(ns+k,v);}};
 const store=createGameStore(storage,{context});await store.initialize();

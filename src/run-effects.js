@@ -46,7 +46,7 @@ export function validRunEffects(s){
  const r=s.raid,p=r.route,l=p.runEffects;
  // Phase 3.2 V1 and pre-3.4 V2 records remain readable; never invent provenance.
  if(l===undefined)return true;
- if(p.graph.version!==2||!keys(l,l.preparation===undefined?'activityId,records,version':'activityId,preparation,records,version')||l.version!==1||l.activityId!==p.graph.id||!Array.isArray(l.records)||l.records.length>r.receipts.length)return false;
+ if(p.graph.version<2||!keys(l,l.preparation===undefined?'activityId,records,version':'activityId,preparation,records,version')||l.version!==1||l.activityId!==p.graph.id||!Array.isArray(l.records)||l.records.length>r.receipts.length)return false;
  const start=p.eventResults?.[0]?.revision,receiptAt=(n,id)=>integer(n,start,s.revision)&&r.receipts[n-start]===id;
  const reasons=['replaced','consumed','encounter-ended','withdraw','complete','crisis','death','ward-cleared'];
  let prev=null;
@@ -75,7 +75,7 @@ export function validRunEffects(s){
 // Nothing here supplies modifiers or legal actions. Show the authoritative ward,
 // distinguish legacy/unregistered provenance, and keep carried inventory separate.
 export function runEffectsProjection(s){
- const r=s?.raid,p=r?.route;if(r?.mode!=='procedural'||p?.graph?.version!==2)return null;
+ const r=s?.raid,p=r?.route;if(r?.mode!=='procedural'||!(p?.graph?.version>=2))return null;
  const l=p.runEffects,open=lastOpen(s),latest=l?.records.at(-1)??null,c=r.status==='active'?s.combat:null;
  const active=c?.wardWeight>0?{weight:c.wardWeight,medium:c.wardMedium,remaining:1,record:open??null}:null;
  const logistics=p.eventResults?.find(x=>['rest','salvage'].includes(x.eventId))??null;

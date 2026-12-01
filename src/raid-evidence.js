@@ -9,6 +9,7 @@ export function initializeRaidAudit(s){
  if(r.choice==='rush')r.cargo=r.contained;
 }
 export function recordRaidRisk(s,outcome,exposed,intent){
+ if(exposed&&!intent?.simulation)recordShadowExposure(s,outcome);
  const r=s.raid,c=s.combat;
  if(!exposed||intent?.simulation||r?.status!=='active'||r.node!==1||r.choice!=='rush'||!r.audit||r.audit.risk||c?.eventId!=='echo')return;
  r.audit.risk={id:id(s,r.serial,'risk:echo'),event:'echo',node:1,clock:c.clock,turn:c.turn,outcome};
@@ -25,4 +26,47 @@ export function validRaidAudit(s,serial,choice,contained,audit){
  const v=audit.risk;
  if(v!==null&&(!v||choice!=='rush'||v.id!==id(s,serial,'risk:echo')||v.event!=='echo'||v.node!==1||!int(v.clock,1,1e9)||!int(v.turn,1,1e9)||!['blocked','partial','failed'].includes(v.outcome)))return false;
  return new Set(audit.seals.map(x=>x?.node)).size===audit.seals.length&&audit.seals.every(x=>x&&[1,3].includes(x.node)&&x.event===(x.node===1?'echo':'shadow')&&x.id===id(s,serial,'seal:'+x.node)&&int(x.turn,2,1e9)&&int(x.clock,1,1e9)&&!(audit.legacySeals===1&&x.node===1));
+}
+
+// Separate from the original rush ledger, which awards cargo.
+const exposureId = route => route.graph.id + ':b1:shadow-exposed:exposure';
+function recordShadowExposure(s,outcome) {
+ const {raid,combat} = s;
+ const route = raid?.route;
+ if (raid?.status !== 'active' || route?.graph.version !== 3 ||
+     route.current !== 'b1' || combat?.eventId !== 'shadow' || route.exposure !== null ||
+     !route.graph.nodes.some(node=>node.id==='b1'&&node.template==='shadow-exposed')) return;
+ route.exposure = {
+  id:exposureId(route), nodeId:'b1', eventId:'shadow-exposed', eventVersion:1,
+  clock:combat.clock, turn:combat.turn, outcome, revision:null, receiptId:null
+ };
+}
+
+export function finalizeShadowExposure(before,after) {
+ const route = after.raid?.route;
+ const record = route?.exposure;
+ if (record && record.receiptId === null && before.raid?.route?.exposure === null) {
+  record.revision = before.revision + 1;
+  record.receiptId = after.raid.receipts.at(-1);
+ }
+}
+
+export function validShadowExposure(s) {
+ const {route,receipts} = s.raid;
+ if (route.graph.version !== 3) return !Object.hasOwn(route,'exposure');
+ const record = route.exposure;
+ if (record === null) return true;
+ if (!record || Object.keys(record).sort().join(',') !==
+     'clock,eventId,eventVersion,id,nodeId,outcome,receiptId,revision,turn') return false;
+ const entered = route.visited?.includes('b1');
+ const start = route.eventResults?.[0]?.revision;
+ const sealed = route.eventResults?.find(row=>row.nodeId==='b1');
+ return entered && record.id===exposureId(route) && record.nodeId==='b1' &&
+  record.eventId==='shadow-exposed' && record.eventVersion===1 &&
+  ['blocked','partial','failed'].includes(record.outcome) &&
+  Number.isSafeInteger(record.clock) && record.clock>=1 &&
+  Number.isSafeInteger(record.turn) && record.turn>=1 &&
+  Number.isSafeInteger(record.revision) && record.revision>start+1 &&
+  record.revision<=s.revision && (!sealed||record.revision<sealed.revision) &&
+  typeof record.receiptId==='string' && receipts?.[record.revision-start]===record.receiptId;
 }

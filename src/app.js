@@ -600,7 +600,8 @@ function render() {
     }
     const before=gameStore.state;gameStore.state=act(gameStore.state,'combat:retreat');
     const committed=gameStore.state!==before?persist():null;
-    navigate('现场');return {message:committed?.committed?'撤离已由真实引擎执行并保存。':'撤离未提交，请重新确认。'};
+    navigate(committed?.committed&&before.combat.nativeSchool&&gameStore.state.school.active?'音频撤避':'现场');
+    return {message:committed?.committed?(before.combat.nativeSchool?'已结束音频对抗，七中现场按原状态继续。':'撤离已由真实引擎执行并保存。'):'撤离未提交，请重新确认。'};
    })
   });
  }

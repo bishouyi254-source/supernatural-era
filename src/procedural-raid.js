@@ -3,14 +3,14 @@
 import {generateRoute,verifyGenerated,nextNodes,ROUTE_TEMPLATES} from './procedural-route.js';
 import {routeEvent,eventEntryReason,encounterActions} from './event-registry.js';
 import {raidEntryAllowed} from './adventure-lifecycle.js';
-import {newRaidAudit,recordRaidSeal} from './raid-evidence.js';
+import {newRaidAudit,recordRaidSeal,finalizeShadowExposure,validShadowExposure} from './raid-evidence.js';
 import {newRunEffects,reconcileRunEffects,validRunEffects,runEffectsProjection} from './run-effects.js';
 import {PREP_ACTION,preparationOptions,acquirePreparation,settlePreparation,validPreparation} from './run-preparation.js';
 export const isolatedRoute=(s,c)=>c?.phase32Integration==='PHASE32-ISOLATED'&&c.ownerId===s?.settlement?.ownerId;
 export const isProcedural=s=>s?.raid?.mode==='procedural';
 export function proceduralAvailable(s,legal,c,preview){
  if(!isolatedRoute(s,c))return isProcedural(s)?[]:null;
- if(!isProcedural(s))return !s.raid&&[1,2].includes(c.routeVersion??1)&&raidEntryAllowed(s)&&legal.length?['raid:route:start']:[];
+ if(!isProcedural(s))return !s.raid&&[1,2,3].includes(c.routeVersion??1)&&raidEntryAllowed(s)&&legal.length?['raid:route:start']:[];
  const r=s.raid,p=r.route;
  if(s.crisis||s.systems.death!=='alive'||s.combat?.eyeV6?.pending)return legal.filter(a=>!a.startsWith('raid:'));
  if(r.status!=='active')return [];
@@ -22,7 +22,7 @@ export function proceduralAvailable(s,legal,c,preview){
 export function applyProcedural(s,a,c,{sample,encounter,logistics,preview}){
  if(a==='raid:route:start'){
   const graph=generateRoute(s.seed,s.settlement.ownerId,{optional:c.optional!==false,version:c.routeVersion??1});
-  s.raid={mode:'procedural',format:1,serial:1,status:'active',node:0,cargo:0,contained:0,choice:null,receipts:[],mastery:{},history:[],start:sample(s),result:null,audit:newRaidAudit(),route:{graph,current:'start',visited:['start'],completed:['start'],ending:null,...(graph.version===2?{eventResults:[],runEffects:newRunEffects(graph,c.runPreparation===true)}:{})}};
+  s.raid={mode:'procedural',format:1,serial:1,status:'active',node:0,cargo:0,contained:0,choice:null,receipts:[],mastery:{},history:[],start:sample(s),result:null,audit:newRaidAudit(),route:{graph,current:'start',visited:['start'],completed:['start'],ending:null,...(graph.version>=2?{eventResults:[],runEffects:newRunEffects(graph,c.runPreparation===true)}:{}),...(graph.version===3?{exposure:null}:{})}};
   s.journal.push('隔离路线验证开始；不发放现金、采购凭证或厉鬼。');return;
  }
  const r=s.raid,p=r.route;
@@ -53,9 +53,10 @@ export function advanceProcedural(before,s,a,used,context,sample){
   r.status='done';r.route.ending=s.systems.death!=='alive'?'death':'crisis';
   r.result={ending:r.route.ending,reward:0,after:sample(s),world:'原危机或死亡后果保留；无正式结算资格'};
  }
+ finalizeShadowExposure(before,s);
  settlePreparation(before,s,a,used);
  if(r.status==='done'&&before.raid?.status==='active')r.result.after=sample(s);
- if(r.route.graph.version===2){const prior=new Set(before.raid?.route?.completed||[]);for(const id of r.route.completed.filter(id=>!prior.has(id))){const n=r.route.graph.nodes.find(v=>v.id===id),x=routeEvent(n,r.route.graph);r.route.eventResults.push({nodeId:id,eventId:x.id,eventVersion:x.version,receiptId:r.receipts.at(-1),revision:s.revision,outcome:x.handler==='encounter'?'sealed':x.handler==='logistics'?'logistics':'route',before:resourceSnapshot(before),after:resourceSnapshot(s),...(p.runEffects?.preparation?.choice?.nodeId===id?{selection:p.runEffects.preparation.choice.key}:{})});}}
+ if(r.route.graph.version>=2){const prior=new Set(before.raid?.route?.completed||[]);for(const id of r.route.completed.filter(id=>!prior.has(id))){const n=r.route.graph.nodes.find(v=>v.id===id),x=routeEvent(n,r.route.graph);r.route.eventResults.push({nodeId:id,eventId:x.id,eventVersion:x.version,receiptId:r.receipts.at(-1),revision:s.revision,outcome:x.handler==='encounter'?'sealed':x.handler==='logistics'?'logistics':'route',before:resourceSnapshot(before),after:resourceSnapshot(s),...(p.runEffects?.preparation?.choice?.nodeId===id?{selection:p.runEffects.preparation.choice.key}:{})});}}
  reconcileRunEffects(before,s,a);
 }
 const resourceSnapshot=s=>({life:s.life,energy:s.energy,bags:s.bags,barrier:s.systems.items.barrier,cash:s.v1.cash});
@@ -64,6 +65,7 @@ export function validProcedural(s,c){
  try{
   const r=s.raid,p=r.route,g=p.graph,owner=s.settlement.ownerId;
   if(!isolatedRoute(s,c)||!Array.isArray(r.history)||!verifyGenerated(g,owner)||g.seed!==s.seed||r.format!==1||r.serial!==1||r.history.length||r.audit.kit!==false||r.audit.legacySeals!==0||r.audit.version!==1||r.cargo!==r.contained+(r.audit.risk?1:0)||!Number.isInteger(r.contained)||r.contained<0||r.contained>2)return false;
+  if(g.version===3&&c.routeVersion!==3 || !validShadowExposure(s))return false;
   if(!['active','done'].includes(r.status)||!Array.isArray(p.visited)||!Array.isArray(p.completed)||p.visited[0]!=='start'||p.current!==p.visited.at(-1)||new Set(p.visited).size!==p.visited.length||new Set(p.completed).size!==p.completed.length||p.completed[0]!=='start'||p.completed.some((id,i)=>!p.visited.includes(id)||i&&p.visited.indexOf(id)<=p.visited.indexOf(p.completed[i-1])))return false;
   if(p.visited.some((id,i)=>!g.nodes.some(n=>n.id===id)||i&&!g.edges.some(e=>e.from===p.visited[i-1]&&e.to===id)))return false;
   const current=g.nodes.find(n=>n.id===p.current),visitedEnc=p.completed.map(id=>g.nodes.find(n=>n.id===id)).filter(n=>routeEvent(n,g).kind==='encounter');
@@ -90,5 +92,5 @@ export function proceduralProjection(s,legal=[]){
  const future=new Set();const walk=id=>{for(const n of nextNodes(p.graph,id))if(!future.has(n.id)){future.add(n.id);walk(n.id);}};walk(p.current);
  const immediate=new Set(nextNodes(p.graph,p.current).map(n=>n.id));
  if(legal.includes('raid:leave'))reachable.add('exit');
- return {id:p.graph.id,seed:p.graph.seed,version:p.graph.version,current:p.current,ending:p.ending,...(p.graph.version===2?{effects:runEffectsProjection(s)}:{}),nodes:p.graph.nodes.map(n=>({...n,name:routeEvent(n,p.graph).name,description:routeEvent(n,p.graph).description,resource:routeEvent(n,p.graph).resource,reason:immediate.has(n.id)&&!reachable.has(n.id)?eventEntryReason(s,routeEvent(n,p.graph)):null,result:p.eventResults?.find(x=>x.nodeId===n.id)??null,state:n.id===p.current?'current':p.completed.includes(n.id)?'complete':reachable.has(n.id)?'available':s.raid.status==='done'||!future.has(n.id)||p.completed.includes(p.current)&&immediate.has(n.id)?'disabled':'future'})),edges:p.graph.edges,visited:p.visited,completed:p.completed};
+ return {id:p.graph.id,seed:p.graph.seed,version:p.graph.version,current:p.current,ending:p.ending,...(p.graph.version>=2?{effects:runEffectsProjection(s)}:{}),nodes:p.graph.nodes.map(n=>({...n,name:routeEvent(n,p.graph).name,description:routeEvent(n,p.graph).description,resource:routeEvent(n,p.graph).resource,reason:immediate.has(n.id)&&!reachable.has(n.id)?eventEntryReason(s,routeEvent(n,p.graph)):null,result:p.eventResults?.find(x=>x.nodeId===n.id)??null,state:n.id===p.current?'current':p.completed.includes(n.id)?'complete':reachable.has(n.id)?'available':s.raid.status==='done'||!future.has(n.id)||p.completed.includes(p.current)&&immediate.has(n.id)?'disabled':'future'})),edges:p.graph.edges,visited:p.visited,completed:p.completed};
 }

@@ -1,7 +1,8 @@
 import {schoolZones,schoolPeople,schoolHypotheses,schoolSituation,hasSchool} from './school-model.js';
+import {encounterSliceView} from './chapter-encounter-slices.js';
 import {schoolAvailable} from './school.js';
 import {revivalStage,hostState} from './spirits.js';
-export const schoolPages=['七中现场','七中调查','七中地图','幸存小组','灵异机会','七中记录'];
+export const schoolPages=['七中现场','七中调查','七中地图','幸存小组','灵异机会','七中记录','音频撤避'];
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const labels={'engage-audio':'处理当前声音威胁',start:'进入七中 · 独立调查',outside:'留在校外 · 不参与现场',join:'从外围进入七中',observe:'观察当前现场',search:'检查现场与普通工具',wait:'保持克制观察',cover:'使用隔音棉隔离声音', 'stop-audio':'关闭未知音频播放',avoid:'避开声音方向',listen:'主动接触敲门音频（危险）','compare-map':'消防图与实际路线对照',light:'使用应急照明','mark-route':'打开备用通道并标记路线',calm:'确认小组并安抚',share:'共享已确认规律','share-guess':'共享未验证推测（可能误导）',paper:'记录特殊纸张转述的信息','answer-phone':'接通异常电话（危险）','check-exit':'现场复核出口连接',escape:'沿有效路线离开七中',report:'核对现实封锁点信息'};
 export function schoolLabel(a,s){const k=a.slice(7);if(labels[k])return labels[k];const [kind,id]=k.split(':');if(kind==='move')return '前往'+schoolZones[id];if(kind==='talk')return '询问'+schoolPeople[id].name;if(kind==='invite')return '邀请'+schoolPeople[id].name+'同行';if(kind==='theory')return '提出：'+schoolHypotheses[id];if(kind==='contact'||kind==='hostile')return (kind==='contact'?'短暂交换信息 · ':'敌对接近 · ')+(id==='yang'?'杨间':'周正');if(kind==='probe'||kind==='interfere')return (kind==='probe'?'探查空间 · ':'短时干涉显现 · ')+(s.spirits.find(g=>g.id===id)?.name||id)+'（能量×1 / 单鬼复苏）';if(['investigate','prepare','drive'].includes(kind))return {investigate:'调查独立媒介',prepare:'建立局部限制',drive:'主动尝试驾驭（危险）'}[kind]+' · '+(id==='eye'?'未知视野异常':id==='shadow'?'墙影留白':'回声留白');return '七中行动';}
@@ -11,6 +12,7 @@ const fact=e=>'<details class="evidence"><summary>'+esc(e.id+' · '+e.title)+'</
 const status={UNVERIFIED:'未验证',SUPPORTED:'有证据支持',CONFIRMED:'已确认',DISPROVEN:'已否定'};
 function group(s){const x=s.school;return '<article><h2>你的临时幸存小组</h2><p>'+x.group.members.length+'人 · '+({FOLLOWING:'正常跟随',HESITANT:'犹豫，需协调',DISPERSED:'分散'}[x.group.followState])+' · 慌乱 '+x.group.panic+' / 5</p><p>已共享：'+(x.group.knownRules.map(id=>schoolHypotheses[id]).join(' / ')||'尚无确认规律')+'</p><p>慌乱是执行计划的状态，不是理智。小组人数与正史队伍统计分开。</p>'+actions(s,schoolAvailable(s).filter(a=>['school:calm','school:share','school:share-guess'].includes(a)))+'</article>';}
 export function schoolView(s,page='七中现场'){
+ if(page==='音频撤避')return encounterSliceView(s,'school',schoolLabel);
  const x=s.school,u=schoolSituation(s),all=schoolAvailable(s);let html='<article><span class="stamp">CANON · 原著1—19章 · 0.10.1</span><h2>七中 · '+(hasSchool(x,'K-02')?'未知老人事件':'异常调查')+'</h2><p>目标是活着离开并理解异常。开放区域、可变学生与数值是游戏改编，玩家不是杨间。</p><div class="actions investigation-tabs">'+schoolPages.map(p=>'<button data-tab="'+p+'" aria-pressed="'+(p===page)+'">'+p+'</button>').join('')+'</div></article>';
  if(!x.started)return html+'<article><h2>校园仍然正常</h2><p>你可以进入B楼调查，也可以不参与。世界不会为你停止。第一只鬼不是强制奖励。</p>'+actions(s,all)+'</article>';
  html+='<article class="investigation-focus"><h2>'+esc(u.objective)+'</h2><p>'+esc(u.reason)+'</p><p>你在 '+schoolZones[x.zone]+' · '+(x.active?u.risk:x.playerEscaped?'已离开现场':x.participated?'个人路线已中断':'无直接经历')+'</p><small>翻页、笔记与整理信息不推进世界；实际调查、移动与等待会推进。</small></article>';
