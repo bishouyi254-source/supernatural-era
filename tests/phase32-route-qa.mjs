@@ -8,8 +8,8 @@ import {phase32RouteView,phase15RaidView,stampPhase15} from '../src/phase15-ui.j
 import {workshopView} from '../src/rpg-workshop.js';
 import {raidLabels} from '../src/raid.js';
 if(location.hostname!=='127.0.0.1'&&location.hostname!=='localhost')throw Error('Loopback-only development harness');
-const params=new URLSearchParams(location.search),seed=Number(params.get('seed')||101)>>>0,tag=params.get('case')||'ordinary',routeVersion=Number(params.get('version')||1),phase=routeVersion===2?(params.get('phase')==='34'?'34':'33'):'32',owner='phase'+phase+'-'+seed+'-'+tag,ns='phase'+phase+'.isolated.v1:'+owner+':';
-const context={phase32Integration:'PHASE32-ISOLATED',ownerId:owner,optional:params.get('optional')!=='0',routeVersion};
+const params=new URLSearchParams(location.search),seed=Number(params.get('seed')||101)>>>0,tag=params.get('case')||'ordinary',routeVersion=Number(params.get('version')||1),phase=routeVersion===2?(params.get('phase')==='342'?'342':params.get('phase')==='34'?'34':'33'):'32',owner='phase'+phase+'-'+seed+'-'+tag,ns='phase'+phase+'.isolated.v1:'+owner+':';
+const context={phase32Integration:'PHASE32-ISOLATED',ownerId:owner,optional:params.get('optional')!=='0',routeVersion,...(phase==='342'?{runPreparation:true}:{})};
 let failNext=false,tab='灵异挑战',selected=null,last='',preview=null,pending=null;
 const storage={getItem:k=>localStorage.getItem(ns+k),setItem(k,v){if(failNext){failNext=false;throw Error('isolated write failure');}localStorage.setItem(ns+k,v);}};
 const store=createGameStore(storage,{context});await store.initialize();
@@ -40,7 +40,7 @@ function render(){
  else if(tab==='现场'&&s.combat)body=phase15RaidView(s,l,name,preview,context);
  else body=phase32RouteView(s,l,name,selected);
  const row=catalog.read().find(x=>x.id==='raid');
- root.innerHTML='<div class="qa32-banner">Phase 3.'+phase.slice(-1)+' · 开发隔离模式 · 无正式结算/领取 · '+e(last)+'</div>'+nav+'<div class="workspace">'+body+'</div><div class="qa32-read">活动目录 · '+e(row.statusLabel)+' · '+(row.nodes?.length||0)+' 节点</div>';
+ root.innerHTML='<div class="qa32-banner">Phase 3.'+(phase==='342'?'4.2':phase.slice(-1))+' · 开发隔离模式 · 无正式结算/领取 · '+e(last)+'</div>'+nav+'<div class="workspace">'+body+'</div><div class="qa32-read">活动目录 · '+e(row.statusLabel)+' · '+(row.nodes?.length||0)+' 节点</div>';
  stampShell(root,tab,s);stampPhase15(root);
  root.querySelectorAll('[data-shell-target],[data-tab]').forEach(b=>b.onclick=()=>shell.navigate(b.dataset.shellTarget||b.dataset.tab));
  root.querySelectorAll('[data-proc-node]').forEach(b=>b.onclick=()=>{selected=b.dataset.procNode;pending={token:snap.token,id:selected};render();});

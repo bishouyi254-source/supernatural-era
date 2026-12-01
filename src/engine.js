@@ -114,12 +114,18 @@ function mechanismAvailable(input,context=null){
  if(s.g1a?.production?.rope.actorId){const id=s.g1a.production.rope.actorId;legal=legal.filter(a=>!['ability','practice'].includes(a)&&!['combat:ability:','practice:','study:','abandon:'].some(p=>a===p+id));}
  return [...g1dFilter(s,[...g1bFilter(s,g1cFilter(s,[...legal,...(legal.includes('rest')?g1aAvailable(s):[]),...(s.combat||legal.includes('rest')?candidateAvailable(s,context):[]),...(s.combat||legal.includes('rest')||legal.includes('combat:start')?productionAvailable(s,context):[])])),...g1bAvailable(s,context),...g1cAvailable(s,context)]),...g1dAvailable(s,context)];
 }
+function previewPreparationPaid(input,context,target){
+ if(!['echo','shadow'].includes(target?.template))return [];
+ const s=clone(input);s.scene=target.template;s.phase='异常';s.combat=newCombat(target.template,s);s.raid.node=3;s.raid.route.current=target.id;
+ // Call the same pre-raid authority filtering without generating or committing an action.
+ return mechanismAvailable(s,context).filter(a=>/^combat:(ability:|focus:|cover:|combo$)/.test(a));
+}
 export function available(input,context=null){
  const legal=mechanismAvailable(input,context);
  if(!legal.length)return legal;
  if(!validRaid(input,context))return [];
  if(!g1dAllowed(input,context)||!g1cAllowed(input,context)||!g1bAllowed(input,context)||!productionAllowed(input,context)||g1cBodyBlocked(input,context))return legal;
- return input.investigation&&input.systems&&input.evolution&&input.bus?raidActions(input,legal,context):legal;
+ return input.investigation&&input.systems&&input.evolution&&input.bus?raidActions(input,legal,context,target=>previewPreparationPaid(input,context,target)):legal;
 }
 export function act(input, action,context=null) {
   if(raidDuplicate(input,context)||g1dDuplicate(input,action,context))return input;
@@ -147,7 +153,7 @@ export function act(input, action,context=null) {
   const mallCrisis=s.mall.active&&s.mall.phase==='CRISIS';
   const reunionCrisis=s.reunion.active&&['D','F'].includes(s.reunion.phase);
   const reunionWindow=s.reunion.active&&s.reunion.phase==='D'&&s.reunion.party.state==='TRAPPED';
-  if(action.startsWith('raid:'))applyRaid(s,action,context);
+  if(action.startsWith('raid:'))applyRaid(s,action,context,target=>previewPreparationPaid(s,context,target));
   else if(action.startsWith('g1dp:')){candidateResult=applyG1D(s,action,context);usedId=candidateResult.used;if(s.combat)applyCombat(s,'combat:eye-action');}
   else if(action.startsWith('g1cp:')){candidateResult=applyG1C(s,action,context);usedId=candidateResult.used;if(s.combat)applyCombat(s,'combat:eye-action');}
   else if(action.startsWith('g1bp:')){candidateResult=applyG1B(s,action,context);usedId=candidateResult.used;if(s.combat)applyCombat(s,'combat:eye-action');}

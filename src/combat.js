@@ -10,6 +10,7 @@ import {eyeGhost,newEyeCombat,beginEyeRound,completeEyeEffects,enemyIntent,eyeAv
 import { events } from './content.js';
 import {recordRaidRisk} from './raid-evidence.js';
 import {recordFilmWard,closeFilmWard} from './run-effects.js';
+import {markPreparationDamage} from './run-preparation.js';
 import { ruleFor,ruleContest,developmentTier,develop } from './rules.js';
 import {activeIds,v1Ward,knowledgeState} from './v1.js';
 export function newCombat(id,s){return {eventId:id,ruleId:'rule:'+id,sourceId:'source:'+id,clock:0,playerGauge:100,sourceGauge:0,turn:0,position:'safe',wardWeight:0,wardMedium:null,cooldowns:{},logs:[],...(s?.ghostEyeV6&&eyeGhost(s)?{eyeV6:newEyeCombat(s)}:{}),snapshot:{life:s?.life||100,ward:0,combat:{position:'safe',playerGauge:100,sourceGauge:0,cooldowns:{}}}};}
@@ -97,7 +98,7 @@ function resolveEnemy(s,r,log,intent,exposed=s.combat.position==='exposed'){cons
     finishG1DContact(s,r,intent,outcome!=='blocked');
     if(matching&&c.wardMedium==='body'&&!intent?.simulation&&(!intent?.kind||intent.kind==='ordinary'))recordBloodContest(s,r,outcome,c.bloodWard);
     delete c.bloodWard;
-    s.life=Math.max(0,s.life-damage);log('对抗','规则对抗：'+({blocked:'成功阻断',partial:'同权重部分阻断',failed:'未能阻断'}[outcome])+'，身体损伤'+damage+'。');
+    markPreparationDamage(s,s.life,damage);s.life=Math.max(0,s.life-damage);log('对抗','规则对抗：'+({blocked:'成功阻断',partial:'同权重部分阻断',failed:'未能阻断'}[outcome])+'，身体损伤'+damage+'。');
     closeFilmWard(s,'consumed',{clock:c.clock,turn:c.turn,outcome,damage});
     c.wardWeight=0;c.wardMedium=null;
     if(s.life===0){s.systems.death='pending';log('致死','进入死亡待定。仅剩已拥有的反应资源可拦截；提交后不可普通复活。');}

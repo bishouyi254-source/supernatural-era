@@ -10,7 +10,7 @@ export const RUN_EFFECT_REGISTRY=Object.freeze({
   expiry:'封区、撤离、危机、死亡或被其他防护替换；不带出',carry:false,
   authority:'combat.js applyCombat / resolveEnemy'})
 });
-export const newRunEffects=graph=>({version:RUN_EFFECTS_VERSION,activityId:graph.id,records:[]});
+export const newRunEffects=(graph,enabled=false)=>({version:RUN_EFFECTS_VERSION,activityId:graph.id,records:[],...(enabled?{preparation:{version:1,choice:null}}:{})});
 const ledger=s=>s?.raid?.mode==='procedural'&&s.raid.route?.runEffects;
 const lastOpen=s=>ledger(s)?.records?.findLast(r=>r.closed===null);
 const rev=s=>s.revision+1;
@@ -46,7 +46,7 @@ export function validRunEffects(s){
  const r=s.raid,p=r.route,l=p.runEffects;
  // Phase 3.2 V1 and pre-3.4 V2 records remain readable; never invent provenance.
  if(l===undefined)return true;
- if(p.graph.version!==2||!keys(l,'activityId,records,version')||l.version!==1||l.activityId!==p.graph.id||!Array.isArray(l.records)||l.records.length>r.receipts.length)return false;
+ if(p.graph.version!==2||!keys(l,l.preparation===undefined?'activityId,records,version':'activityId,preparation,records,version')||l.version!==1||l.activityId!==p.graph.id||!Array.isArray(l.records)||l.records.length>r.receipts.length)return false;
  const start=p.eventResults?.[0]?.revision,receiptAt=(n,id)=>integer(n,start,s.revision)&&r.receipts[n-start]===id;
  const reasons=['replaced','consumed','encounter-ended','withdraw','complete','crisis','death','ward-cleared'];
  let prev=null;
@@ -79,5 +79,5 @@ export function runEffectsProjection(s){
  const l=p.runEffects,open=lastOpen(s),latest=l?.records.at(-1)??null,c=r.status==='active'?s.combat:null;
  const active=c?.wardWeight>0?{weight:c.wardWeight,medium:c.wardMedium,remaining:1,record:open??null}:null;
  const logistics=p.eventResults?.find(x=>['rest','salvage'].includes(x.eventId))??null;
- return {activityId:p.graph.id,tracked:!!l,active,latest,latestClosed:l?.records.findLast(x=>x.closed!==null)??null,logistics,inventory:s.systems.items.barrier,ended:r.status!=='active'};
+ return {activityId:p.graph.id,tracked:!!l,active,latest,latestClosed:l?.records.findLast(x=>x.closed!==null)??null,logistics,...(l?.preparation?{preparation:l.preparation.choice,preparationEnabled:true}:{}),inventory:s.systems.items.barrier,ended:r.status!=='active'};
 }
