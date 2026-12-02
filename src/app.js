@@ -1,3 +1,4 @@
+import {resourceStatusView} from './resource-r2-view.js';
 import {createActivityCatalog,resolveActivityEntry} from './activity-catalog.js';
 import {catalogView,activityDetail} from './activity-catalog-view.js';
 import {lobbyScreen,isLobby,phase15RaidView,stampPhase15} from './phase15-ui.js';
@@ -261,7 +262,7 @@ function workspaceView() {
  if(tab==='主大厅'&&gameStore.state.systems.death==='alive'&&!gameStore.state.crisis)return '<article aria-label="游戏主大厅"><h2>主大厅</h2><p>查看当前角色与构筑，或返回正在进行的活动。页面切换不会推进时间或结束活动。</p><button data-shell-target="shell:route">灵异事件路线</button><button data-shell-target="shell:build">厉鬼构筑</button><button data-shell-target="shell:resume">返回当前活动</button></article>'+catalogView(gameStore.state,gameStore.snapshot());
  if(tab.startsWith('活动详情:')&&gameStore.state.systems.death==='alive'&&!gameStore.state.crisis)return activityDetail(gameStore.state,tab.slice(5),label);
  if(inspectionTab(tab,gameStore.state)&&tab==='技能工坊')return workshopView(gameStore.state,available(gameStore.state),label,false,selectedSpiritId,workshopFilter);
- if(inspectionTab(tab,gameStore.state)&&tab==='背包与装备')return '<article><button data-tab="拼图背包">打开厉鬼拼图背包</button></article>'+workshopView(gameStore.state,available(gameStore.state),label,true);
+ if(inspectionTab(tab,gameStore.state)&&tab==='背包与装备')return resourceStatusView(gameStore.state)+'<article><button data-tab="拼图背包">打开厉鬼拼图背包</button></article>'+workshopView(gameStore.state,available(gameStore.state),label,true);
  if(inspectionTab(tab,gameStore.state)&&tab==='构筑')return workshopView(gameStore.state,available(gameStore.state),label,false,selectedSpiritId,workshopFilter)+(loopEnabled(gameStore.state)?buildControls(gameStore.state,available(gameStore.state),label):buildView(gameStore.state,cdButtons));
  if(gameStore.state.combat&&gameStore.state.systems.death!=='alive')return deathView(gameStore.state,cdButtons);
  if(gameStore.state?.combat&&['首页','现场'].includes(tab))return '<div class="real-combat-root" id="real-combat-root" aria-label="战斗中"></div>';
@@ -280,7 +281,7 @@ function workspaceView() {
  if(gameStore.state.scene==='hub'&&gameStore.state.outcomes.echo&&['首页','现场'].includes(tab))return '<article><h2>接线室结算 · '+esc(gameStore.state.outcomes.echo)+'</h2><p>现场证据 '+(gameStore.state.knowledge.echo?.clues.length||0)+'条；剩余容器 '+gameStore.state.bags+'；身体 '+gameStore.state.life+'。限制与处置已经记录，厉鬼没有死亡，未获得击杀经验。</p><button data-tab="技能工坊">查看技能与逐鬼代价</button>'+buttons(available(gameStore.state).filter(a=>['school:start','school:outside','rest'].includes(a)))+'</article>';
 
  if(tab==='技能工坊')return workshopView(gameStore.state,available(gameStore.state),label,false,selectedSpiritId,workshopFilter);
- if(tab==='背包与装备')return '<article><button data-tab="拼图背包">打开厉鬼拼图背包</button></article>'+workshopView(gameStore.state,available(gameStore.state),label,true);
+ if(tab==='背包与装备')return resourceStatusView(gameStore.state)+'<article><button data-tab="拼图背包">打开厉鬼拼图背包</button></article>'+workshopView(gameStore.state,available(gameStore.state),label,true);
  if(gameStore.state.systems.death==='alive'&&!gameStore.state.crisis&&gameStore.state.scene==='echo'&&!gameStore.state.combat&&gameStore.state.phase!=='限制'&&['首页','现场'].includes(tab))return preparationView(gameStore.state,label);
  if(gameStore.state.systems.death==='alive'&&!gameStore.state.crisis){
   if(!gameStore.state.school.started&&!gameStore.state.dachang.started&&!gameStore.state.investigation.active&&tab==='角色')return '<article><h2>技能与装备</h2><button data-tab="技能工坊">技能工坊</button><button data-tab="背包与装备">背包与装备</button></article>'+ '<article><h2>当前身份与能力</h2><p>先学习调查、道具与撤离。驾驭必须由你主动选择；不会因为完成教程自动获得技能。</p></article>'+compactHost(gameStore.state)+characterPotentialView(gameStore.state)+spiritCards();
