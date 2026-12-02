@@ -1,0 +1,93 @@
+name: Phase R.3 isolated supernatural items QA
+on:
+  push:
+    branches: [feature/phase-r-3-supernatural-items]
+jobs:
+  state-regression:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax and unit regressions
+        run: |
+          set -o pipefail
+          mkdir -p phase-r3-artifacts
+          git rev-parse HEAD > phase-r3-artifacts/candidate-sha.txt
+          for f in src/items-r3.js src/items-r3-effects.js src/resource-r2.js src/regional.js src/investigation.js tests/phase-r3-items-ui.mjs src/chapter-encounter-slices.js src/views-door.js src/views-school.js src/encounter-assessment.js src/encounter-assessment-view.js src/run-preparation.js src/run-effects.js src/run-effects-view.js src/event-registry.js src/procedural-route.js src/procedural-raid.js src/phase15-ui.js src/rpg-workshop.js src/combat-stage4-ui.js src/activity-catalog.js src/activity-catalog-view.js src/raid-view.js src/world-map/live-adapter.js src/adventure-controller.js src/adventure-lifecycle.js src/action-feedback.js src/combat-stage4-adapter.js src/gameplay-guide.js src/raid-economy.js src/raid-evidence.js src/raid.js src/combat.js src/engine.js src/game-shell.js src/game-store.js src/app.js src/backpack/live.js src/backpack/live-model.js src/resonance-model.js src/resonance-launcher.js src/relation-preview.js src/published-sidebar.js src/world-map/live.js src/world-map/launcher.js src/codex/live.js src/codex/live-adapter.js resonance/rework.js; do node --check "$f"; done
+          PHASE16_EVIDENCE=phase16-artifacts node --test tests/game-store.test.mjs tests/game-shell.test.mjs tests/character-potential.test.mjs tests/adventure-controller.test.mjs tests/activity-catalog.test.mjs tests/phase15-assets.test.mjs tests/phase16-integration.test.mjs tests/phase22-route-events.test.mjs tests/phase23-combat-build-progression.test.mjs tests/phase24-reward-supply-loop.test.mjs tests/phase25-vertical-slice.test.mjs tests/phase32-procedural-routes.test.mjs tests/phase33-event-pool.test.mjs tests/phase34-run-progression.test.mjs tests/phase342-run-effects.test.mjs tests/phase35-encounter-difficulty.test.mjs tests/phase352-encounter-slices.test.mjs tests/phase-r2-resources.test.mjs tests/phase-r3-items.test.mjs | tee phase-r3-artifacts/unit.log
+      - name: Deterministic route stress
+        run: |
+          PHASE32_RUN=a node tests/phase32-route-stress.mjs
+          PHASE32_RUN=b node tests/phase32-route-stress.mjs
+          PHASE33_RUN=a node tests/phase33-event-stress.mjs
+          PHASE33_RUN=b node tests/phase33-event-stress.mjs
+          node tests/phase-r2-v3-stress.mjs
+          node tests/phase-r2-original-engine-audit.mjs . phase-r2-artifacts/engine-audit
+          sha256sum -c tests/phase-r2-original-engine.sha256
+          cp -r phase-r2-artifacts/engine-audit phase-r3-artifacts/
+      - name: Install isolated Playwright harness
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Isolated browser regressions
+        run: |
+          python3 tests/isolated-http.py --port 8765 > /tmp/phase12-http.log 2>&1 &
+          for n in 1 2 3 4 5; do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          node tests/game-shell.browser.mjs
+          node tests/game-store.browser.mjs
+          node tests/character-potential.browser.mjs
+          node tests/adventure-controller.browser.mjs
+          node tests/activity-catalog.browser.mjs
+          node tests/phase15-ui.browser.mjs
+          node tests/phase16-integration.browser.mjs
+          node tests/phase22-route-events.browser.mjs
+          node tests/phase23-combat-build-progression.browser.mjs
+          node tests/phase24-reward-supply-loop.browser.mjs
+          node tests/phase25-vertical-slice.browser.mjs
+          node tests/phase32-procedural-routes.browser.mjs
+          node tests/phase33-event-pool.browser.mjs
+          node tests/phase34-run-progression.browser.mjs
+          node tests/phase342-run-effects.browser.mjs
+          node tests/phase35-encounter-difficulty.browser.mjs
+          node tests/phase352-encounter-slices.browser.mjs
+          mkdir -p phase-r2-base
+          git archive faca52bfeec69707405cef6614c2b3217372e4cd src | tar -x -C phase-r2-base
+          PHASE_R2_EVIDENCE=phase-r3-artifacts/r2-browser node tests/phase-r2-resources.browser.mjs
+          mkdir -p phase-r3-base
+          git archive 810b04a1d65e3c999e94f84017ca35f4748d229b src | tar -x -C phase-r3-base
+          node tests/phase-r3-items.browser.mjs
+      - name: Checksum Phase R.3 evidence
+        if: always()
+        run: |
+          find phase-r3-artifacts -type f ! -name sha256.txt -print0 | sort -z | xargs -0 sha256sum > phase-r3-artifacts/sha256.txt
+      - name: Upload browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase-r3-evidence
+          path: |
+            phase11-artifacts/
+            phase12-artifacts/
+            candidate-artifacts/
+            phase13-artifacts/
+            phase14-artifacts/
+            phase15-artifacts/
+            phase16-artifacts/
+            phase22-artifacts/
+            phase23-artifacts/
+            phase24-artifacts/
+            phase25-artifacts/
+            phase32-artifacts/
+            phase33-artifacts/
+            phase34-artifacts/
+            phase342-artifacts/
+            phase35-artifacts/
+            phase352-artifacts/
+            phase-r3-artifacts/
+          if-no-files-found: ignore

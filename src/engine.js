@@ -1,4 +1,6 @@
 import {actResource, resourceActions, validResourcesR} from './resource-r2.js';
+import {applyItemAction, finishItemAction, itemActions, validItemsR3} from './items-r3.js';
+import {beginRedWindow, finishRedWindow} from './items-r3-effects.js';
 import {raidActions,applyRaid,advanceRaid,raidDuplicate,validRaid} from './raid.js';
 import {initializeRaidAudit} from './raid-evidence.js';
 import {g1dAllowed,g1dAvailable,g1dFilter,prepareG1D,applyG1D,advanceG1D,g1dMaintenance,validG1D,g1dDuplicate} from './g1d.js';
@@ -122,7 +124,12 @@ function previewPreparationPaid(input,context,target){
  return mechanismAvailable(s,context).filter(a=>/^combat:(ability:|focus:|cover:|combo$)/.test(a));
 }
 export function available(input,context=null){
- if (input?.resourcesR) return resourceActions(input,context);
+ if (input?.resourcesR){
+  if(!validResourcesR(input,context)||!validItemsR3(input,context))return [];
+  const resources=resourceActions(input,context);
+  if(!context?.item)return resources;
+  return [...resources,...itemActions(input,context,mechanismAvailable(input,context))];
+ }
  const legal=mechanismAvailable(input,context);
  if(!legal.length)return legal;
  if(!validRaid(input,context))return [];
@@ -139,6 +146,7 @@ export function act(input, action,context=null) {
     next.actionReceipt = actionReceipt(input,next,action);
     return next;
   }
+  if(input.resourcesR?.r3&&!validate(input,context))return input;
   if(raidDuplicate(input,context)||g1dDuplicate(input,action,context))return input;
   if(input.g1c?.completed?.includes(context?.requestId))return input;
   if(input.g1b?.completed.includes(context?.requestId))return input;
@@ -164,7 +172,12 @@ export function act(input, action,context=null) {
   const mallCrisis=s.mall.active&&s.mall.phase==='CRISIS';
   const reunionCrisis=s.reunion.active&&['D','F'].includes(s.reunion.phase);
   const reunionWindow=s.reunion.active&&s.reunion.phase==='D'&&s.reunion.party.state==='TRAPPED';
-  if(action.startsWith('raid:'))applyRaid(s,action,context,target=>previewPreparationPaid(s,context,target));
+  beginRedWindow(s,action);
+  if(action.startsWith('r3:')){
+   if(action==='r3:gold:custody')applyInvestigation(s,'inv:seal');
+   applyItemAction(s,action,context);
+  }
+  else if(action.startsWith('raid:'))applyRaid(s,action,context,target=>previewPreparationPaid(s,context,target));
   else if(action.startsWith('g1dp:')){candidateResult=applyG1D(s,action,context);usedId=candidateResult.used;if(s.combat)applyCombat(s,'combat:eye-action');}
   else if(action.startsWith('g1cp:')){candidateResult=applyG1C(s,action,context);usedId=candidateResult.used;if(s.combat)applyCombat(s,'combat:eye-action');}
   else if(action.startsWith('g1bp:')){candidateResult=applyG1B(s,action,context);usedId=candidateResult.used;if(s.combat)applyCombat(s,'combat:eye-action');}
@@ -287,6 +300,8 @@ export function act(input, action,context=null) {
   advanceReunion(s,action,reunionWindow);
 
   postRegional(s);
+  finishRedWindow(s);
+  finishItemAction(before,s,action);
   advanceCandidate(before,s,action,context);
   advanceProduction(before,s,action,context);
   advanceG1B(before,s,action,context);
@@ -307,7 +322,7 @@ export function act(input, action,context=null) {
 function systemAction(a){return ['second:','release:','abandon:','reaction:','death:','balance:','study:'].some(p=>a.startsWith(p));}
 
 export function validate(s,context=null) {
-  if(!validResourcesR(s,context)||!validRaid(s,context)||!validG1D(s,context)||!validG1B(s,context)||!validG1C(s,context))return false;
+  if(!validResourcesR(s,context)||!validItemsR3(s,context)||!validRaid(s,context)||!validG1D(s,context)||!validG1B(s,context)||!validG1C(s,context))return false;
   if(!s||!validPotential(s)||!validG1A(s)||!validCandidate(s,context)||!validProduction(s,context)||!validEyeV6(s)||!validReceipt(s)||!validSettlement(s))return false;
   if(s.spirits.some(g=>g.sourceId==='g1a-rope-candidate')&&!candidateEnabled(context)&&!(s.g1a?.production?.testOnly&&integrationAllowed(s,context)))return false;
   if(!s||!Array.isArray(s.spirits)||!Array.isArray(s.relations))return false;

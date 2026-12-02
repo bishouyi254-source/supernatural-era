@@ -16,7 +16,8 @@ export function resourceStatusView(state, context, {showLegacy = true} = {}) {
  const owned = gold.lots.filter(lot => lot.holder === state.settlement.ownerId).reduce((total, lot) => total + lot.grams, 0);
  const equipment = gold.vessels[0], right = gold.rights[0];
  const notes = occultNotes.notes.filter(note => note.holder === state.settlement.ownerId);
- const assetStatus = {free:'已加工',occupied:'已占用',custody:'已移交',recovered:'已回收'};
+ const assetStatus = {free:'已加工',occupied:'已占用',placed:'已置入，待封合',sealed:'已封合',
+  custody:state.resourcesR?.r3?'案件托管':'已移交',transferred:'已移交',recovered:'已回收'};
  return `<article class="p15-panel r2-status" aria-label="资源账本"><h2>资源账本 · 隔离凭证</h2>${legacyLine}
   <dl><dt>人民币</dt><dd data-r2-fiat>${yuan(fiat.balanceFen)} · 已交付工具 ${fiat.tools.length}</dd>
   <dt>黄金</dt><dd data-r2-gold>持有金料 ${owned} 克 · 可支用 ${right?.remainingGrams ?? 0} 克 · 加工损耗 ${gold.lossGrams} 克${equipment ? ' · 实物 ' + equipment.grams + ' 克（' + assetStatus[equipment.state] + '）' : ''}</dd>

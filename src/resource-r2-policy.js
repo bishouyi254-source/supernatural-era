@@ -40,6 +40,8 @@ const scenarios = freeze({
 const reviewed = freeze({
  fiat: ['resource.fiat', 'G1', ['W64', 'W80'], 'R1-B'],
  gold: ['resource.gold', 'G1', ['W64'], 'R1-C'],
+ goldBox: ['item.gold-box', 'G1', ['W64'], 'R1-C'],
+ redCandle: ['item.candle-red', 'G1', ['W118'], 'R1-D'],
  allocation: ['resource.hq', 'G1', ['W64', 'W118', 'W975'], 'R1-B'],
  occultNotes: ['resource.scrip', 'G1', ['W1083', 'W1084', 'W1085'], 'R1-E']
 });
@@ -77,6 +79,26 @@ export function resourceContextMatches(context, ownerId) {
  return !!context && contexts.has(context) && context.ownerId === ownerId;
 }
 
+const itemFixtures = Object.freeze({
+ gold: Object.freeze({kind:'gold', fuel:0}),
+ red4: Object.freeze({kind:'red', fuel:4}),
+ red6: Object.freeze({kind:'red', fuel:6})
+});
+
+export function itemFixtureContext(scenario, role = 'player') {
+ if (!Object.hasOwn(itemFixtures, scenario) || !['player', 'officer'].includes(role)) throw Error('Unknown R.3 fixture');
+ const context = Object.freeze({
+  scenario, role, ownerId: 'phase-r3-' + scenario, profile: scenarios.standard,
+  item: itemFixtures[scenario]
+ });
+ contexts.add(context);
+ return context;
+}
+
+export function resourceContextRole(context, role) {
+ return context.item ? itemFixtureContext(context.scenario, role) : resourceFixtureContext(context.scenario, role);
+}
+
 export function resourceStorageSuffix(context) {
- return resourceContextMatches(context, context?.ownerId) ? '.phase-r2.' + context.scenario : '';
+ return resourceContextMatches(context, context?.ownerId) ? (context.item ? '.phase-r3.' : '.phase-r2.') + context.scenario : '';
 }

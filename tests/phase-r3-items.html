@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>灵异物品隔离验收</title>
+<link rel="stylesheet" href="../src/style.css">
+<style>
+body{margin:0;background:#0d131d;color:#e8edf5;font:16px system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:clamp(12px,3vw,36px);overflow-wrap:anywhere}
+section{border:1px solid #566475;background:#18212c;padding:clamp(12px,2vw,24px);margin:12px 0}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button{min-height:48px;min-width:48px;max-width:100%;padding:8px 13px;color:#fff;background:#303e50;border:1px solid #758399;border-radius:4px;font:inherit}
+button:focus-visible{outline:2px solid #ffcf73}
+h1,h2{margin:0 0 8px}
+p{margin:8px 0;line-height:1.55}
+small{color:#c0cbd8}
+[data-feedback]{color:#ffce82}
+#r3 .r2-status dl{display:grid;grid-template-columns:6.5rem minmax(0,1fr);gap:5px 12px}
+#r3 .r2-status dt,#r3 .r2-status dd{margin:0;text-align:left}
+#r3 .r2-status dt{white-space:nowrap}
+@media(max-width:380px){#r3 .r2-status dl{grid-template-columns:1fr;gap:4px}#r3 .r2-status dd{margin-bottom:8px}}
+</style>
+</head>
+<body>
+<main id="r3"><h1>灵异物品隔离验收</h1><p>仅在本机独立测试地址启用。</p></main>
+<script type="module" src="./phase-r3-items-ui.mjs"></script>
+</body>
+</html>

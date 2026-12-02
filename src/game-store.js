@@ -110,7 +110,7 @@ export function createGameStore(storage,{context=null}={}){
   try{const next=act(current,action,context);return {...commitState(next,{expectedToken,source},resourceMutation),action};}catch{return {committed:false,reason:'INVALID',state:current,action};}
  }
  function dispatch(action,expectedToken,options){
-  if(typeof action==='string'&&action.startsWith('r2:'))return {committed:false,reason:'RESOURCE_ACTION_REQUIRED',state:current};
+  if(typeof action==='string'&&(action.startsWith('r2:')||context?.item))return {committed:false,reason:'RESOURCE_ACTION_REQUIRED',state:current};
   return dispatchState(action,expectedToken,options);
  }
  async function readResource(){
@@ -146,7 +146,7 @@ export function createGameStore(storage,{context=null}={}){
   return resourceTransaction(expectedToken,()=>!current&&!candidate?.resourcesR ? candidate : null);
  }
  function dispatchResource(action,expectedToken){
-  if(typeof action!=='string'||!action.startsWith('r2:'))return Promise.resolve({committed:false,reason:'NO_ACTION',state:current});
+  if(typeof action!=='string'||!action.startsWith('r2:')&&!context?.item)return Promise.resolve({committed:false,reason:'NO_ACTION',state:current});
   return resourceTransaction(expectedToken,()=>current&&available(current,context).includes(action)?act(current,action,context):null);
  }
  function project(){

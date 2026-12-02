@@ -3,6 +3,7 @@ import {makeSpirit,relationship} from './progression.js';
 import {hostState} from './spirits.js';
 import {activeIds} from './v1.js';
 import {ruleBlocked} from './evolution-model.js';
+import {openGoldBox} from './items-r3-effects.js';
 export const eventBlueprint={id:'watch',rank:'C',origin:'ORIGINAL',source:'异常磁带',medium:'广播接线',zones:['hall','office'],rule:{id:'named-response',triggerConditions:['听见广播叫到本人的姓名','本人作出回应'],targetSelector:'NAMED_RESPONDER',effect:'DELAYED_MARK',restrictionConditions:['接线隔离停止后续加深','黄金容器关押源头']}};
 export const hypotheses={sound:'听到广播就会被标记',room:'进入值班室就会被标记',response:'被叫到姓名并回应，才会被标记'};
 const facts={
@@ -25,7 +26,7 @@ export function investigationAvailable(s){const x=s.investigation||newInvestigat
  if(['UNSEARCHED','CHANGED'].includes(x.search[x.zone]))out.push('inv:search');
  if(x.zone==='hall'&&!x.evidence.some(e=>e.id==='testimony'))out.push('inv:question');
  if(x.broadcast&&x.medium==='ACTIVE'&&x.npcs[0].state!=='ALIVE'&&!x.evidence.some(e=>e.id==='control'))out.push('inv:compare');
- if(x.broadcast&&x.medium==='ACTIVE')out.push('inv:respond');
+ if(x.broadcast&&(x.medium==='ACTIVE'||openGoldBox(s)))out.push('inv:respond');
  if(x.zone==='office'&&x.medium==='ACTIVE')out.push('inv:cut');
  if(x.zone==='office'&&x.medium==='INACTIVE'&&x.source==='LOCATED'&&s.bags>0)out.push('inv:contain');
  if(!x.evacuated)out.push('inv:evacuate');
@@ -59,11 +60,11 @@ export function applyInvestigation(s,a){const x=s.investigation;let used=null;
  return used;
 }
 // One world advancement per accepted engine action, including actions after departure.
-export function advanceInvestigation(s,action){const x=s.investigation;if(!x.started||x.source==='CONTAINED')return;x.elapsed++;
+export function advanceInvestigation(s,action){const x=s.investigation;if(!x.started||x.source==='CONTAINED')return;x.elapsed++;const propagates=x.medium==='ACTIVE'||openGoldBox(s);
  if(x.elapsed>=2&&!x.broadcast&&x.medium==='ACTIVE'){x.broadcast=true;x.heard=x.active;s.journal.push('广播中响起现场人员的姓名。听到声音本身没有立即造成伤害。');}
  const lu=x.npcs[0];if(x.elapsed===4&&lu.state==='ALIVE'&&!x.evacuated&&x.medium==='ACTIVE'){lu.state='MARKED';lu.mark={remaining:4};if(x.active&&x.zone==='hall'){evidence(s,'mark');x.search[x.zone]='CHANGED';}}
- for(const n of x.npcs)if(n.state==='MARKED'&&x.medium==='ACTIVE'&&!(n.id==='lu'&&x.protected)){n.mark.remaining=Math.max(0,n.mark.remaining-1);if(!n.mark.remaining){n.state='DEAD_COMMITTED';if(x.active)s.journal.push(n.name+'的标记后果已经提交；普通重启不会使其复活。');}}
- if(x.playerMark&&x.playerMark.remaining>0&&x.medium==='ACTIVE'&&action!=='inv:respond'){x.playerMark.remaining=Math.max(0,x.playerMark.remaining-1);if(!x.playerMark.remaining){s.life=0;s.systems.death='pending';x.active=false;s.journal.push('延迟规律导致致死，进入已有反应窗口；事件事实和伤亡不回滚。');}}
+ for(const n of x.npcs)if(n.state==='MARKED'&&propagates&&!(n.id==='lu'&&x.protected)){n.mark.remaining=Math.max(0,n.mark.remaining-1);if(!n.mark.remaining){n.state='DEAD_COMMITTED';if(x.active)s.journal.push(n.name+'的标记后果已经提交；普通重启不会使其复活。');}}
+ if(x.playerMark&&x.playerMark.remaining>0&&propagates&&action!=='inv:respond'){x.playerMark.remaining=Math.max(0,x.playerMark.remaining-1);if(!x.playerMark.remaining){s.life=0;s.systems.death='pending';x.active=false;s.journal.push('延迟规律导致致死，进入已有反应窗口；事件事实和伤亡不回滚。');}}
  if(x.active)for(const n of x.npcs)x.npcKnowledge[n.id]=n.state;
  x.escalation=x.medium==='INACTIVE'?'RESIDUAL':x.npcs.some(n=>n.state==='DEAD_COMMITTED')?'CRITICAL':x.elapsed>=4?'ACTIVE':'EMERGING';
 }

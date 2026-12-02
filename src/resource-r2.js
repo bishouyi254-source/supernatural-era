@@ -1,7 +1,8 @@
 import {legacyOccupancy} from './adventure-lifecycle.js';
-import {resourceAuthorization, resourceContextMatches, RESOURCE_POLICY_VERSION, resourceFixtureContext} from './resource-r2-policy.js';
+import {resourceAuthorization, resourceContextMatches, RESOURCE_POLICY_VERSION, resourceContextRole} from './resource-r2-policy.js';
 
 export const RESOURCE_CONTENT_VERSION = 2;
+export const ITEM_CONTENT_VERSION = 3;
 const SCHEMA = 1;
 const sku = 'fixture:rescue-supply';
 const goldActions = ['authorize','redeem','fabricate-0','fabricate-10','occupy','transfer','recover'];
@@ -111,7 +112,7 @@ function applyAllocation(book, kind, context) {
      participant?.identity === 'fixture:known-responder' && participant.region === issuer.region &&
      participant.period === issuer.period && participant.caseId === issuer.caseId &&
      participant.contribution === issuer.contribution) {
-  book.grant = {id: 'fixture:r2-allocation', caseId: issuer.caseId, sku, holder: context.ownerId,
+  book.grant = {id: 'fixture:r2-allocation', caseId: issuer.caseId, sku: context.item?.kind === 'red' ? 'fixture:r3-red-candle' : sku, holder: context.ownerId,
    sourceUnit: issuer.supplier, stockBatch: 'fixture:r2-supply-lot', quantity: 0, consumed: 0,
    scope: issuer.caseId, expiry: issuer.period, status: 'requested'};
  } else if (kind === 'approve' && grant?.status === 'requested') grant.status = 'approved';
@@ -174,10 +175,10 @@ function conserved(b) {
 
 function replay(data, context) {
  if (data?.schema !== SCHEMA || data.fixture !== context.scenario || data.ownerId !== context.ownerId ||
-     Object.keys(data).length !== 4 || !Array.isArray(data.receipts) ||
+     Object.keys(data).length !== (Object.hasOwn(data,'r3') ? 5 : 4) || !Array.isArray(data.receipts) ||
      data.receipts.length < 1 || data.receipts.length > allActions.size) return null;
  const books = ledgers(), log = [];
- const other = resourceFixtureContext(context.scenario, context.role === 'player' ? 'officer' : 'player');
+ const other = resourceContextRole(context, context.role === 'player' ? 'officer' : 'player');
  for (const row of data.receipts) {
   if (!row || !['officer','player'].includes(row.role)) return null;
   // Replay fixes the authority of each operation without relying on who last opened the save.
@@ -190,17 +191,24 @@ function replay(data, context) {
 
 export function validResourcesR(state, context) {
  if (!state) return false;
- if (!Object.hasOwn(state, 'resourcesR')) return state.contentVersion !== RESOURCE_CONTENT_VERSION;
- return state.contentVersion === RESOURCE_CONTENT_VERSION && state.version === 2 &&
-  resourceContextMatches(context, state.settlement?.ownerId) &&
+ if (!Object.hasOwn(state, 'resourcesR')) return ![RESOURCE_CONTENT_VERSION, ITEM_CONTENT_VERSION].includes(state.contentVersion);
+ const item = Object.hasOwn(state.resourcesR ?? {}, 'r3');
+ return state.contentVersion === (item ? ITEM_CONTENT_VERSION : RESOURCE_CONTENT_VERSION) && state.version === 2 &&
+  resourceContextMatches(context, state.settlement?.ownerId) && (!item || !!context.item) &&
   !!replay(state.resourcesR, context);
 }
 
+export function resourceBooks(s, context) {
+ return s.resourcesR && validResourcesR(s, context) ? replay(s.resourcesR, context) : null;
+}
+
 export function resourceActions(s, context) {
- if (!resourceContextMatches(context, s?.settlement?.ownerId) || !canUseResourceDesk(s) ||
+ if (!resourceContextMatches(context, s?.settlement?.ownerId) || !canUseResourceDesk(s) || s.resourcesR?.r3 ||
      !validResourcesR(s, context)) return [];
  if (!s.resourcesR) return context.role === 'player' && context.profile.issuer ? ['r2:open'] : [];
- const options = context.role === 'officer' ? officerActions : playerActions;
+ let options = context.role === 'officer' ? officerActions : playerActions;
+ if(context.item?.kind==='gold')options=options.filter(a=>/^r2:gold:(authorize|redeem|fabricate-(?:0|10))$/.test(a));
+ if(context.item?.kind==='red')options=options.filter(a=>/^r2:allocation:(request|approve|reserve|deliver)$/.test(a));
  const books = replay(s.resourcesR, context);
  return options.filter(action => post(structuredClone(books), s.resourcesR.receipts, action, context));
 }
@@ -218,7 +226,24 @@ export function actResource(s, action, context) {
 export function projectResourcesR(s, context) {
  const legacy = {cash: s.v1.cash, baggedGold: s.v1.items.gold, deployedGold: s.bags,
   films: s.v1.items.film, barrier: s.systems.items.barrier};
- const books = s.resourcesR && validResourcesR(s, context) ? replay(s.resourcesR, context) : null;
+ const books = resourceBooks(s, context);
+ const item=books&&s.resourcesR.r3;
+ if(item?.kind==='gold'){
+  const asset=books.gold.vessels[0];
+  asset.state=item.stage==='empty'?'free':item.stage;
+  if(item.target)asset.targetRef=item.target;
+  if(item.custodian)asset.holder=item.custodian;
+ }
+ if(item?.kind==='red'){
+  const grant=books.allocation.grant;
+  grant.fuelRemaining=item.fuel;
+  if(item.stage==='spent'){grant.status='consumed';grant.consumed=1;}
+  if(item.stage==='returned'){
+   grant.status='returned';
+   grant.holder=item.custodian;
+   books.allocation.stock++;
+  }
+ }
  return {legacy, opened: !!books, supply: 'closed', fixture: books ? context.scenario : null,
   books, receipts: books ? structuredClone(s.resourcesR.receipts) : []};
 }
