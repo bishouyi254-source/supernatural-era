@@ -1,4 +1,5 @@
 import registry from './resource-source-register.js';
+import {isCanonContext} from './canon-domain.js';
 
 const claims = new Map(registry.records.map(record => [record.id, record]));
 const chapters = new Map(registry.sources.map(source => [source.id, source]));
@@ -100,5 +101,6 @@ export function resourceContextRole(context, role) {
 }
 
 export function resourceStorageSuffix(context) {
+ if(isCanonContext(context))return '.phase-r4.canon-review';
  return resourceContextMatches(context, context?.ownerId) ? (context.item ? '.phase-r3.' : '.phase-r2.') + context.scenario : '';
 }

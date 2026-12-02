@@ -3,6 +3,7 @@ import {available,validate,upgrade} from './engine.js';
 import {activityProjection,schoolArchived,citySetupArchived,shouldShowRaid} from './adventure-lifecycle.js';
 import {recordedResult} from './encounter-outcomes.js';
 import {raidNodes} from './raid.js';
+import {sourceForActivity} from './canon-provenance.js';
 
 // Static presentation metadata only. Entry authorization always comes from
 // the current engine available() list. No progress, rewards or saves live here.
@@ -113,7 +114,7 @@ export function describeActivities(input,{version=null,revision=null,context=nul
    mode==='resume'?'恢复已有活动页面；不重新执行进入行动。':mode==='history'?'仅查看已归档记录，不重开活动。':mode==='prepare'?'目前仅有原引擎允许的准备行动，不能直接进入。':entryReason;
   const proc=d.id==='raid'&&isProcedural(s)?proceduralProjection(s,[...legal]):null;
   const nodes=proc?Object.freeze(proc.nodes):d.id==='raid'&&legal.has('raid:route:start')?Object.freeze([]):d.id==='raid'?Object.freeze(raidNodes.map((name,index)=>Object.freeze({id:'raid-node-'+index,name,index,current:f.active&&s.raid.node===index}))):Object.freeze([]);
-  return Object.freeze({...d,entryActions:d.entryActions,legalEntryActions:entryActions,legalPreparationActions:preparation,legalSubentryActions:Object.freeze((d.subentries||[]).filter(a=>legal.has(a))),status,statusLabel:ACTIVITY_STATUS[status],canStart,canOpen:!!target,canResume:mode==='resume',history:f.history,active:f.active,viewTarget:target,mode,reason,entryReason,nodes,...(proc?.effects?{effects:proc.effects}:{}),phase:d.id==='raid'&&f.active?life.phase:d.lifecycle&&life.id===d.lifecycle?life.phase:null,nodeIndex:d.id==='raid'?s?.raid?.node??null:null,version,revision:revision??s?.revision??null});
+  return Object.freeze({...d,provenance:sourceForActivity(d.id),entryActions:d.entryActions,legalEntryActions:entryActions,legalPreparationActions:preparation,legalSubentryActions:Object.freeze((d.subentries||[]).filter(a=>legal.has(a))),status,statusLabel:ACTIVITY_STATUS[status],canStart,canOpen:!!target,canResume:mode==='resume',history:f.history,active:f.active,viewTarget:target,mode,reason,entryReason,nodes,...(proc?.effects?{effects:proc.effects}:{}),phase:d.id==='raid'&&f.active?life.phase:d.lifecycle&&life.id===d.lifecycle?life.phase:null,nodeIndex:d.id==='raid'?s?.raid?.node??null:null,version,revision:revision??s?.revision??null});
  }));
 }
 export function activityById(s,id,meta){return describeActivities(s,meta).find(row=>row.id===id)||null;}

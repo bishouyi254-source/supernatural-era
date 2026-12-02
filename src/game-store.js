@@ -1,5 +1,6 @@
 import {resourceStorageSuffix} from './resource-r2-policy.js';
 import {projectResourcesR} from './resource-r2.js';
+import {isCanonContext} from './canon-domain.js';
 import {available,act,validate,upgrade} from './engine.js';
 import {hostState} from './spirits.js';
 import {activeIds} from './v1.js';
@@ -64,7 +65,7 @@ export function createGameStore(storage,{context=null}={}){
   draft=candidate;
  }
  function commitState(candidate,{expectedToken=token,source='app',replace=false}={},resourceMutation=false){
-  if(!resourceMutation && (current?.resourcesR || candidate?.resourcesR || suffix && typeof globalThis.window!=='undefined'))return {committed:false,reason:'RESOURCE_ACTION_REQUIRED',state:current};
+  if(!resourceMutation && (current?.resourcesR || candidate?.resourcesR || isCanonContext(context) || suffix && typeof globalThis.window!=='undefined'))return {committed:false,reason:'RESOURCE_ACTION_REQUIRED',state:current};
   if(suffix && candidate?.settlement?.ownerId!==context.ownerId)return {committed:false,reason:'INVALID',state:current};
   if(!browserWriteAvailable()){draft=null;draftToken=null;return {committed:false,reason:'LOCK_UNAVAILABLE',state:current};}
   if(busy)return {committed:false,reason:'BUSY',state:current};
@@ -146,7 +147,7 @@ export function createGameStore(storage,{context=null}={}){
   return resourceTransaction(expectedToken,()=>!current&&!candidate?.resourcesR ? candidate : null);
  }
  function dispatchResource(action,expectedToken){
-  if(typeof action!=='string'||!action.startsWith('r2:')&&!context?.item)return Promise.resolve({committed:false,reason:'NO_ACTION',state:current});
+  if(typeof action!=='string'||!action.startsWith('r2:')&&!context?.item&&!isCanonContext(context))return Promise.resolve({committed:false,reason:'NO_ACTION',state:current});
   return resourceTransaction(expectedToken,()=>current&&available(current,context).includes(action)?act(current,action,context):null);
  }
  function project(){
