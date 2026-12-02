@@ -2,7 +2,7 @@ import {createResourceStorage} from '../src/resource-r2-storage.js';
 import {createGameStore,browserWriteAvailable} from '../src/game-store.js';
 import {itemFixtureContext} from '../src/resource-r2-policy.js';
 import {resourceStatusView} from '../src/resource-r2-view.js';
-import {redProtection} from '../src/items-r3-effects.js';
+import {itemStatusView} from '../src/items-r3-view.js';
 import {regionalZones} from '../src/regional-model.js';
 import {setup} from './phase-r3-fixtures.mjs';
 
@@ -23,8 +23,6 @@ const labels={
  'reg:map':'确认民用地图','reg:candle:observe':'观察章内鬼烛记录','reg:execute':'执行当前护送方案',
  'reg:withdraw':'按现有路线撤离','death:commit':'确认死亡'
 };
-const stages={empty:'空盒',placed:'目标已置入 · 盒盖未封',sealed:'有效封合',custody:'案件托管',
- transferred:'已移交',held:'持有 · 未点燃',lit:'燃烧中',spent:'已燃尽',returned:'已归还'};
 const reasons={LOCK_UNAVAILABLE:'写锁不可用，当前为只读。',STALE:'记录已更新，请重新确认。',
  STORAGE_FAILED:'保存失败，原记录不变。',ATOMIC_STORAGE_REQUIRED:'原子存储不可用，当前为只读。'};
 const root=document.querySelector('#r3');
@@ -44,26 +42,16 @@ async function mount(){
  const actionLabel=a=>labels[a]||(a.startsWith('reg:move:')?'前往'+regionalZones[a.split(':').at(-1)]:
   a.startsWith('reg:plan:')?'选择护送方案':a.startsWith('inv:hypothesis:')?'提交现有调查假设':a.split(':')[0]==='reaction'?'执行现有死亡反应':null);
  function render(){
-  const {state,token,error}=store.snapshot(), item=state?.resourcesR?.r3;
+  const {state,token,error}=store.snapshot();
   const writable=readable&&browserWriteAvailable()&&!error;
-  const x=state?.regional;
-  const coverage=item?.kind==='red'?redProtection(state):null;
-  const people=coverage?.coverage.map(id=>id==='player'?'本人':x.groups.find(g=>g.id===id).name)||[];
-  const burn=item?.burns?.at(-1), contact=burn?.contact;
-  const itemView=!item?'当前尚未登记授权物品。':item.kind==='gold'?
-   `<p>${stages[item.stage]} · ${item.grams} 克</p><p>目标 ${item.target?'值班室异常磁带':'未置入'}</p>
-    <p>需先搜出真实目标及隔离广播接线。封合后仍保留已有留痕。</p>`:
-   `<p>${stages[item.stage]} · 余燃料 <strong>${item.fuel}/${item.initial}</strong> 格</p>
-    <p>覆盖 ${safe(people.join('、')||'当前无覆盖')}。实际防护需 3 格，未核验的并发规则不在范围内。</p>
-    <p>${contact?(contact.applied?'实际阻断接近风险。':'本次未阻断。'):'上一窗口无已核验接触。'} ${burn?'上一燃烧窗口 '+burn.before+' → '+burn.after+' 格。':''}</p>`;
+  const itemView=itemStatusView(state,context)||'<p data-item="none">当前尚未登记授权物品。</p>';
   const allowed=state&&writable?(store.project()?.legal||[]).filter(a=>actionLabel(a)):[];
   root.innerHTML=`<h1>灵异物品隔离验收</h1>
    <p>测试签发方和测试库存。正式领取、价格与玩家入口关闭。</p>
    <nav aria-label="验证身份"><button data-role="player" aria-pressed="${role==='player'}">测试申请人</button>
     <button data-role="officer" aria-pressed="${role==='officer'}">测试审批人</button></nav>
    <section><h2>${scenario==='gold'?'黄金盒':'红色鬼烛'}</h2>
-    <div data-item="${safe(item?.stage||'none')}" data-fuel="${item?.fuel??''}">${itemView}</div>
-    ${item?`<p>来源 ${item.kind==='gold'?'实物加工凭证':'库存审批与交付凭证'} · ${safe(item.authority.approval)}</p>`:''}
+    ${itemView}
     ${state?`<p data-character>身体 ${state.life} / 能量 ${state.energy} / ${state.systems.death==='alive'?'存活':state.systems.death==='pending'?'待死亡反应':'死亡已提交'}</p>`:''}
    </section>
    <p role="status" data-feedback>${safe(response||(!writable?'当前记录只读。':''))}</p>
@@ -72,7 +60,7 @@ async function mount(){
     ${allowed.map(a=>`<button data-action="${safe(a)}">${safe(actionLabel(a))}</button>`).join('')}
    </nav><section><h2>实际行动反馈</h2>
     ${(state?.actionReceipt?.facts||[]).map(x=>`<p>${safe(x)}</p>`).join('')}
-   </section>${state?resourceStatusView(state,context):''}`;
+   </section>${state?resourceStatusView(state,context,{showItem:false}):''}`;
   for(const el of root.querySelectorAll('button'))el.onclick=async()=>{
    if(busy)return;
    busy=true;el.disabled=true;root.querySelector('[role=status]').textContent='正在核验并保存。';

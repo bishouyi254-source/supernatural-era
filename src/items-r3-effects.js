@@ -38,7 +38,10 @@ export function protectRedContact(s, subjects) {
  const a=red(s), w=a?.window;
  if(!w||s.regional.world.rope==='ACTIVE'||w.zone!==s.regional.zone||
     subjects.some(id=>!w.covered.includes(id)))return false;
- if(w.contact)return false; // There is at most one verified contact in either native handler.
+ if(w.contact){
+  w.contact.subjects=[...new Set([...w.contact.subjects,...subjects])];
+  return w.contact.applied;
+ }
  const applied=a.fuel>=2;
  w.contact={source:'regional:knocking', subjects:[...new Set(subjects)], applied};
  if(!applied){
@@ -63,6 +66,7 @@ export function finishRedWindow(s) {
   s.journal.push('红色鬼烛燃尽，覆盖结束。');
  }else if(a.stage==='lit' && (!s.regional.active||!indoors(s.regional.zone)||s.crisis||s.systems.death!=='alive')){
   a.stage='held';
+  a.events.push({id:'r3:auto:'+s.revision,action:'r3:red:auto-off',tick:s.tick});
   s.journal.push('退出当前救援窗口，火焰熄灭，借用品余量保留。');
  }
 }

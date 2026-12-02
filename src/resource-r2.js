@@ -145,6 +145,10 @@ function payNotes(book, kind, context, receiptId) {
 }
 
 function post(books, receipts, action, context) {
+ if (context.item && action!=='r2:open'){
+  const permitted = context.item.kind==='gold' ? /^r2:gold:(authorize|redeem|fabricate-(?:0|10))$/ : /^r2:allocation:(request|approve|reserve|deliver)$/;
+  if(!permitted.test(action))return null;
+ }
  if (!allActions.has(action) || receipts.some(r => r.id === action)) return null;
  const [,domain,kind] = action.split(':');
  if (action !== 'r2:open' && !books.opened) return null;
@@ -206,9 +210,7 @@ export function resourceActions(s, context) {
  if (!resourceContextMatches(context, s?.settlement?.ownerId) || !canUseResourceDesk(s) || s.resourcesR?.r3 ||
      !validResourcesR(s, context)) return [];
  if (!s.resourcesR) return context.role === 'player' && context.profile.issuer ? ['r2:open'] : [];
- let options = context.role === 'officer' ? officerActions : playerActions;
- if(context.item?.kind==='gold')options=options.filter(a=>/^r2:gold:(authorize|redeem|fabricate-(?:0|10))$/.test(a));
- if(context.item?.kind==='red')options=options.filter(a=>/^r2:allocation:(request|approve|reserve|deliver)$/.test(a));
+ const options = context.role === 'officer' ? officerActions : playerActions;
  const books = replay(s.resourcesR, context);
  return options.filter(action => post(structuredClone(books), s.resourcesR.receipts, action, context));
 }

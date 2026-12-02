@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {act, available, validate} from '../src/engine.js';
+import {hostState} from '../src/spirits.js';
 import {createGameStore} from '../src/game-store.js';
 import {resourceBooks, projectResourcesR} from '../src/resource-r2.js';
 import {itemFixtureContext, resourceClaimAccepted, resourceStorageSuffix} from '../src/resource-r2-policy.js';
@@ -102,6 +103,8 @@ test('red coverage follows real zones, keeps old candle unused, and returns the 
  assert.deepEqual(item(s).burns[0].covered,['player','shop']);
  assert.deepEqual(item(s).burns.at(-1).covered,['player']);
  assert.equal(item(s).fuel,3);
+ const forgedRelight=structuredClone(s);item(forgedRelight).stage='lit';
+ assert.equal(validate(forgedRelight,set.ctx),false);
  assert.equal(s.regional.candle.initial,48);
  assert.equal(s.regional.official.issued,false);
  s=['reg:verify-rule','reg:route','reg:withdraw','r3:red:return'].reduce(go,s);
@@ -189,4 +192,41 @@ test('real spirit use during the open-box path preserves existing energy and rev
  assert.ok(s.spirits[0].revivalProgress>before.spirits[0].revivalProgress);
  assert.equal(s.spirits[1].revivalProgress,before.spirits[1].revivalProgress);
  assert.equal(item(s).stage,'placed');
+});
+
+test('high-burden actual ability crisis breaks the unsealed window and retains risk and ownership',()=>{
+ const set=setup('gold',['blood','headless'],{revival:88}),go=runner(set);
+ let s=goldAuthority(0).reduce(go,set.s);
+ s=['inv:enter','inv:move:office','inv:search','inv:cut','r3:gold:place'].reduce(go,s);
+ assert.ok(hostState(s).burdenRatio>0.75);
+ s=go(s,'inv:probe:player-blood');
+ assert.equal(s.crisis,true);
+ assert.equal(s.spirits[0].revivalProgress,100);
+ assert.equal(s.spirits.length,2);
+ assert.ok(hostState(s).burdenRatio>0.75);
+ assert.equal(item(s).stage,'empty');
+ assert.equal(item(s).events.at(-1).action,'release');
+ assert.ok(available(s,set.ctx).includes('suppress'));
+ assert.ok(!available(s,set.ctx).includes('r3:gold:seal'));
+});
+
+test('unused authorized loan can be returned before entering a hazardous area',()=>{
+ const set=setup('red4'),go=runner(set);
+ let s=redAuthority.reduce(go,set.s);
+ s=go(s,'r3:red:return');
+ assert.equal(item(s).fuel,4);
+ assert.equal(item(s).stage,'returned');
+ assert.equal(projectResourcesR(s,set.ctx).books.allocation.stock,1);
+ assert.ok(!available(s,set.ctx).includes('r3:red:light'));
+});
+
+test('closed R.3 item domains grant no white candle, doll, or ghost-paper bypass',()=>{
+ for(const scenario of ['gold','red6']){
+  const set=setup(scenario),go=runner(set);
+  const s=go(set.s,'r2:open');
+  for(const action of ['r3:white:light','r3:doll:react','r2:occultNotes:pay-a','r2:gold:occupy']){
+   assert.ok(!available(s,set.ctx).includes(action));
+   assert.equal(act(s,action,set.ctx),s);
+  }
+ }
 });

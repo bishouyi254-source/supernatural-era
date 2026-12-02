@@ -300,8 +300,8 @@ export function act(input, action,context=null) {
   advanceReunion(s,action,reunionWindow);
 
   postRegional(s);
-  finishRedWindow(s);
   finishItemAction(before,s,action);
+  finishRedWindow(s);
   advanceCandidate(before,s,action,context);
   advanceProduction(before,s,action,context);
   advanceG1B(before,s,action,context);

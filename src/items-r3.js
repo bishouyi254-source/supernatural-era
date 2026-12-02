@@ -4,7 +4,7 @@ import {ITEM_CONTENT_VERSION, resourceBooks} from './resource-r2.js';
 const target='watch:office:tape';
 const start='r3:start';
 const goldPlace='r3:gold:place', goldSeal='r3:gold:seal', goldCustody='r3:gold:custody', goldTransfer='r3:gold:transfer';
-const redLight='r3:red:light', redOff='r3:red:extinguish', redReturn='r3:red:return';
+const redLight='r3:red:light', redOff='r3:red:extinguish', redReturn='r3:red:return', redAutoOff='r3:red:auto-off';
 const domain=kind=>kind==='gold'?'goldBox':'redCandle';
 const holderSafe=s=>s.systems.death==='alive'&&!s.crisis;
 const outside=x=>['cordon','exit'].includes(x.zone);
@@ -41,7 +41,7 @@ export function itemActions(s, context, legal) {
   const x=s.investigation;
   if(a.stage==='transferred')return [];
   if(a.stage==='custody')return [goldTransfer];
-  if(a.stage==='sealed')return legal.includes('inv:seal')?[goldCustody]:[];
+  if(a.stage==='sealed')return legal.includes('inv:seal')?[goldCustody]:legal.filter(id=>id==='inv:enter');
   const native=legal.filter(id=>id.startsWith('inv:')&&!['inv:contain','inv:capture','inv:seal','inv:pair'].includes(id));
   if(!invEligible(x))return native;
   return [...native,a.stage==='empty'?goldPlace:goldSeal];
@@ -52,7 +52,7 @@ export function itemActions(s, context, legal) {
  if(a.stage==='lit')return [...native,redOff];
  if(a.stage==='spent')return native;
  if(x.active&&!outside(x)&&x.route==='OFFICIAL'&&x.official.authorized&&x.world.chapter>=172)return [...native,redLight];
- return x.started&&(!x.active||outside(x))?[...native,redReturn]:native;
+ return (!x.active||outside(x))?[...native,redReturn]:native;
 }
 
 export function applyItemAction(s, action, context) {
@@ -114,12 +114,12 @@ export function finishItemAction(before,s,action) {
 
 function checkHistory(s,a,context) {
  const actions=a.kind==='gold'?[start,goldPlace,goldSeal,goldCustody,goldTransfer,'leak','release']:
-  [start,redLight,redOff,redReturn];
+  [start,redLight,redOff,redReturn,redAutoOff];
  const {events}=a;
  if(!Array.isArray(events)||!events.length||events.length>2048||events[0].action!==start||
   new Set(events.map(e=>e.id)).size!==events.length||events.some((e,i)=>!actions.includes(e.action)||
    i>0&&(e.action===start||e.tick<events[i-1].tick)||!Number.isSafeInteger(e.tick)||e.tick>s.tick||
-   !/^r3:(?:(?:leak|fail):)?[0-9]+$/.test(e.id)||Number(e.id.split(':').at(-1))>=s.revision))return false;
+   !/^r3:(?:(?:leak|fail|auto):)?[0-9]+$/.test(e.id)||Number(e.id.split(':').at(-1))>=s.revision))return false;
  if(a.kind==='gold'){
   let stage='empty';
   for(const e of events.slice(1)){
@@ -131,6 +131,7 @@ function checkHistory(s,a,context) {
    else if(!(e.action==='leak'&&stage==='placed'))return false;
   }
   return a.stage===stage&&a.target===(stage==='empty'?undefined:target)&&
+   (stage!=='placed'||invEligible(s.investigation)&&holderSafe(s))&&
    (!['sealed','custody','transferred'].includes(stage)||s.investigation.source==='CONTAINED')&&
    (!['custody','transferred'].includes(stage)||s.investigation.resolution==='Contained')&&
    a.custodian===(stage==='transferred'?context.profile.issuer.supplier:undefined);
@@ -138,6 +139,7 @@ function checkHistory(s,a,context) {
  let remaining=a.initial, last=events[0].tick;
  if(!['held','lit','spent','returned'].includes(a.stage)||!Array.isArray(a.burns)||a.burns.length>a.initial)return false;
  const burnIds=new Set();
+ let eventIndex=1, lit=false, returned=false;
  for(const w of a.burns){
   if(!/^r3:burn:\d+$/.test(w.id)||Number(w.id.split(':').at(-1))>=s.revision||burnIds.has(w.id))return false;
   burnIds.add(w.id);
@@ -150,14 +152,26 @@ function checkHistory(s,a,context) {
   if(c===null?w.extra!==0:(!c||c.source!=='regional:knocking'||!Array.isArray(c.subjects)||
    !c.subjects.length||c.subjects.some(id=>!w.covered.includes(id))||c.applied!==(w.extra===2)||
    !['reg:discover','reg:execute','reg:withdraw','reg:move:cordon','reg:move:exit'].includes(w.action)))return false;
-  if((w.action===redLight)!==events.some(e=>e.action===redLight&&e.tick===w.tick))return false;
+  while(eventIndex<events.length){
+   const e=events[eventIndex];
+   if(e.tick>w.tick||e.tick===w.tick&&e.action===redAutoOff)break;
+   if(e.action===redLight&&!lit&&!returned&&remaining>0)lit=true;
+   else if([redOff,redAutoOff].includes(e.action)&&lit&&remaining>0)lit=false;
+   else return false;
+   eventIndex++;
+  }
+  if(!lit||(w.action===redLight)!==events.some(e=>e.action===redLight&&e.tick===w.tick))return false;
   remaining=w.after;last=w.tick;
  }
  if(events.filter(e=>e.action===redLight).length!==a.burns.filter(w=>w.action===redLight).length)return false;
- const returned=events.filter(e=>e.action===redReturn);
- if(returned.length>1||returned.length&&returned[0]!==events.at(-1))return false;
- return !Object.hasOwn(a,'window')&&a.fuel===remaining&&(a.stage==='spent')===(remaining===0)&&
-  (a.stage==='returned')===(returned.length===1)&&a.custodian===(a.stage==='returned'?context.profile.issuer.supplier:undefined)&&
+ for(const e of events.slice(eventIndex)){
+  if(remaining>0&&lit&&!returned&&[redOff,redAutoOff].includes(e.action))lit=false;
+  else if(e.action===redReturn&&!lit&&!returned&&remaining>0)returned=true;
+  else return false;
+ }
+ const stage=remaining===0?'spent':returned?'returned':lit?'lit':'held';
+ return !Object.hasOwn(a,'window')&&a.fuel===remaining&&a.stage===stage&&
+  a.custodian===(returned?context.profile.issuer.supplier:undefined)&&
   (a.stage!=='lit'||s.regional.active&&!outside(s.regional)&&holderSafe(s));
 }
 
