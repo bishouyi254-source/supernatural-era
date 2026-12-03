@@ -93,6 +93,10 @@ try{
   await p.locator('[data-open="结算历史"]').click();
   await p.locator('#settlement [data-role=title]').waitFor();
   await p.screenshot({path:resolve(out,'settlement-'+width+'.png'),fullPage:true});
+  const finishedBytes=await bytes();
+  await p.locator('#settlement [data-action=return]').click();
+  await p.getByRole('heading',{name:/现场地图/}).waitFor();
+  assert.equal(await bytes(),finishedBytes);
   assert.equal(await p.evaluate(()=>localStorage.getItem('supernatural-era.prototype.v2')),null);
   report.push({width,height,scenario,profile,actions:finished.revision-pre,outcome:finished.regional.outcome,revival:finished.spirits[0]?.revivalProgress??null,candle:finished.resourcesR?.r3?.stage??null,format:finished.version,performed});
   await ctx.close();

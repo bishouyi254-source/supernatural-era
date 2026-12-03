@@ -60,7 +60,7 @@ async function mount(){
    <section><h2>实际结果</h2>${(s.actionReceipt?.facts||[]).map(f=>'<p>'+esc(f)+'</p>').join('')}
    ${x.outcome?'<p data-outcome>撤出 '+x.outcome.saved+' 人 · 敲门源头仍活动</p>':''}</section>
    ${tab==='结算历史'&&result?'<div id="settlement"></div>':''}`}`;
-  if(root.querySelector('#settlement'))mountSettlement(root.querySelector('#settlement'),{initialData:result,assetBaseUrl:'../assets/settlement-ui'});
+  if(root.querySelector('#settlement'))mountSettlement(root.querySelector('#settlement'),{initialData:result,assetBaseUrl:'../assets/settlement-ui',onReturnToMap:()=>adventure.inspect('地图')});
   for(const b of root.querySelectorAll('button[data-role],button[data-open],button[data-seed],[aria-label="合法行动"] button[data-action]'))
    b.onclick=async()=>{
     if(busy)return;
