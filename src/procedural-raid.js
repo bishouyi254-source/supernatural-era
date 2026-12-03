@@ -1,7 +1,7 @@
 // Development-only route variant inside the existing raid/engine authority.
 // No production entry, cash payout, procurement, inventory grants beyond real existing logistics.
 import {generateRoute,verifyGenerated,nextNodes,ROUTE_TEMPLATES} from './procedural-route.js';
-import {routeEvent,eventEntryReason,encounterActions} from './event-registry.js';
+import {routeEvent,routeEventProvenance,eventEntryReason,encounterActions} from './event-registry.js';
 import {raidEntryAllowed} from './adventure-lifecycle.js';
 import {newRaidAudit,recordRaidSeal,finalizeShadowExposure,validShadowExposure} from './raid-evidence.js';
 import {newRunEffects,reconcileRunEffects,validRunEffects,runEffectsProjection} from './run-effects.js';
@@ -92,5 +92,5 @@ export function proceduralProjection(s,legal=[]){
  const future=new Set();const walk=id=>{for(const n of nextNodes(p.graph,id))if(!future.has(n.id)){future.add(n.id);walk(n.id);}};walk(p.current);
  const immediate=new Set(nextNodes(p.graph,p.current).map(n=>n.id));
  if(legal.includes('raid:leave'))reachable.add('exit');
- return {id:p.graph.id,seed:p.graph.seed,version:p.graph.version,current:p.current,ending:p.ending,...(p.graph.version>=2?{effects:runEffectsProjection(s)}:{}),nodes:p.graph.nodes.map(n=>({...n,name:routeEvent(n,p.graph).name,description:routeEvent(n,p.graph).description,resource:routeEvent(n,p.graph).resource,reason:immediate.has(n.id)&&!reachable.has(n.id)?eventEntryReason(s,routeEvent(n,p.graph)):null,result:p.eventResults?.find(x=>x.nodeId===n.id)??null,state:n.id===p.current?'current':p.completed.includes(n.id)?'complete':reachable.has(n.id)?'available':s.raid.status==='done'||!future.has(n.id)||p.completed.includes(p.current)&&immediate.has(n.id)?'disabled':'future'})),edges:p.graph.edges,visited:p.visited,completed:p.completed};
+ return {id:p.graph.id,seed:p.graph.seed,version:p.graph.version,current:p.current,ending:p.ending,...(p.graph.version>=2?{effects:runEffectsProjection(s)}:{}),nodes:p.graph.nodes.map(n=>({...n,provenance:routeEventProvenance(n.template),name:routeEvent(n,p.graph).name,description:routeEvent(n,p.graph).description,resource:routeEvent(n,p.graph).resource,reason:immediate.has(n.id)&&!reachable.has(n.id)?eventEntryReason(s,routeEvent(n,p.graph)):null,result:p.eventResults?.find(x=>x.nodeId===n.id)??null,state:n.id===p.current?'current':p.completed.includes(n.id)?'complete':reachable.has(n.id)?'available':s.raid.status==='done'||!future.has(n.id)||p.completed.includes(p.current)&&immediate.has(n.id)?'disabled':'future'})),edges:p.graph.edges,visited:p.visited,completed:p.completed};
 }

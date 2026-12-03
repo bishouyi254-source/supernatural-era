@@ -36,6 +36,8 @@ try{
   const {c,p,errors}=await context(tag,viewport,seed,fixture,optional);const initial=await read(p);assert.equal(initial.catalog.canStart,true);
   const start=await step(p,'[data-raid-action="raid:route:start"]'),graph=start.snapshot.state.raid.route.graph;
   assert.ok(graph.nodes.length>=9&&graph.nodes.length<=11);assert.equal(start.catalog.nodes.length,graph.nodes.length);
+  assert.ok(start.catalog.nodes.every(n=>n.provenance?.claims.identity));
+  await p.locator('[data-route-source]').filter({hasText:'原创'}).waitFor();
   const metrics=await shot(p,tag+'-route-start');
   await p.locator('.p32-node[data-proc-node="'+lane+'3"]').click();assert.ok(await p.locator('[data-proc-confirm]').isDisabled());assert.equal((await read(p)).raw,start.raw);
   await p.locator('.p32-node[data-proc-node="'+lane+'1"]').click();

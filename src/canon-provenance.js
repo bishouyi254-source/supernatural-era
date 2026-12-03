@@ -104,8 +104,11 @@ export const sourceRegistry=Object.freeze(Object.fromEntries(rows));
 export const sourceRecord=id=>Object.hasOwn(sourceRegistry,id)?sourceRegistry[id]:null;
 export const sourceForActivity=id=>Object.hasOwn(activityIds,id)?sourceRecord(activityIds[id]):null;
 export const sourceForRoute=id=>Object.hasOwn(routeIds,id)?sourceRecord(routeIds[id]):null;
+export function sourceIdentityLabel(record){
+ const tag=record?.claims.identity.tag;
+ return ({G2:'原创',G1:'游戏化',S1:'原著依据',S2:'来源推论'})[tag]??'来源待核实';
+}
 export function spiritSource(id){
  const record=sourceRecord('spirit.'+id);
- const tag=record?.claims.identity.tag;
- return {record, label:tag==='G2'?'原创':tag==='S1'?'原著依据':tag==='S2'?'来源推论':'来源待核实'};
+ return {record,label:sourceIdentityLabel(record)};
 }
