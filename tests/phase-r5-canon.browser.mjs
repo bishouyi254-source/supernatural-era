@@ -57,6 +57,7 @@ try{
   }else await doAction('reg:discover');
   const active=await bytes();
   await p.locator('[data-open=地图]').click();
+  await p.getByRole('heading',{name:/现场地图/}).waitFor();
   await p.locator('[data-action="reg:route"]').waitFor();
   assert.equal(await bytes(),active);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
