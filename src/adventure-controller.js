@@ -1,5 +1,6 @@
 import {available,act} from './engine.js';
 import {withGameWriteLock} from './game-store.js';
+import {isCanonRescue} from './resource-r2-policy.js';
 import {activityProjection} from './adventure-lifecycle.js';
 
 // One authority: all actions are still available/act + GameStore's existing
@@ -14,6 +15,6 @@ export function createAdventureController({store,navigate,context=null}){
   inspect(target,options){return navigate(target,options);},
   resume(){return navigate('shell:resume');},
   plan(state,action){return state&&available(state,context).includes(action)?act(state,action,context):state;},
-  dispatch(action,token){return withGameWriteLock(()=>store.dispatch(action,token,{source:'adventure'}));}
+  dispatch(action,token){if(isCanonRescue(context))return store.dispatchResource(action,token);return withGameWriteLock(()=>store.dispatch(action,token,{source:'adventure'}));}
  });
 }

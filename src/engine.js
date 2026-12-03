@@ -1,4 +1,6 @@
 import {actResource, resourceActions, validResourcesR} from './resource-r2.js';
+import {isCanonRescue} from './resource-r2-policy.js';
+import {CANON_RESCUE_VERSION,rescueAdmission} from './canon-rescue.js';
 import {canonActions,isCanonContext,validCanonDomain,FUTURE_CONTENT_VERSION} from './canon-domain.js';
 import {applyItemAction, finishItemAction, itemActions, validItemsR3} from './items-r3.js';
 import {beginRedWindow, finishRedWindow} from './items-r3-effects.js';
@@ -79,7 +81,7 @@ export function newGame(name = '未登记', background = '普通职员', seed = 
     ghostEyeV6:newEyeV6(),contentVersion:1,identityCase:newIdentityCase(),postwar:newPostwar(),finale:newFinale(),hungry:newHungry(),cityCrisis:newCityCrisis(),ghostMirror:newMirror(),regional:newRegional(),reunion:newReunion(),dual:newDual(),village:newVillage(),social:newSocial(),mall:newMall(),dachang:newDachang(),school:newSchool(),doorCase:newDoorCase(),investigation:newInvestigation(),evolution:newEvolution(),bus:newBus(),v1:newV1(),city:newCity(),advanced:newAdvanced(),chapter: newChapter(), journey:newJourney(), systems:newSystems(),combat:null, hostCapacity: tuning.hostCapacity, spirits: [], relations: [], compatibility: null, knowledge: {}, restricted: {}, outcomes: {}, fate: {}, journal: ['你作为普通人抵达住宅区。档案尚未建立。'] });
   const current=attachG1A(s);return {...current,settlement:initialSettlement(current,{id:saveId})};
 }
-const upgradeCore = s=>attachSchool(attachDoorCase(attachInvestigation(attachEvolution({...attachBus(attachV1(attachAdvanced(attachCity(attachJourney(attachSystems(attachChapter(s))))))),contentVersion:s.resourcesR||s.contentVersion===FUTURE_CONTENT_VERSION ? s.contentVersion : 1}))));
+const upgradeCore = s=>attachSchool(attachDoorCase(attachInvestigation(attachEvolution({...attachBus(attachV1(attachAdvanced(attachCity(attachJourney(attachSystems(attachChapter(s))))))),contentVersion:s.resourcesR||[FUTURE_CONTENT_VERSION,CANON_RESCUE_VERSION].includes(s.contentVersion) ? s.contentVersion : 1}))));
 export const upgrade=s=>{const n=attachIdentityCase(attachPostwar(attachFinale(attachHungry(attachCityCrisis(attachMirror(attachRegional(attachReunion(attachDual(attachVillage(attachSocial(attachMall(attachDachang(upgradeCore(s))))))))))))));const core=attachSettlement(attachCase24(n.dachang.started&&n.city.active?{...n,city:{...n.city,active:false}}:n));const migrated=attachG1A(attachEyeV6(core));if(migrated!==core&&validSettlement(core)){migrated.settlement=structuredClone(core.settlement);for(const session of [migrated.settlement.active,...Object.values(migrated.settlement.pending||{})])if(session)session.binding=settlementCoreToken(migrated);}const withPotential=attachPotential(migrated);if(withPotential!==migrated&&validSettlement(migrated)){withPotential.settlement=structuredClone(migrated.settlement);for(const session of [withPotential.settlement.active,...Object.values(withPotential.settlement.pending||{})])if(session)session.binding=settlementCoreToken(withPotential);}return withPotential;};
 export function knowledge(s, id) { return s.knowledge[id] || { clues: [], hypotheses: {} }; }
 function baseAvailable(s) {
@@ -140,6 +142,13 @@ function nativeActions(input,context){
 }
 export function available(input,context=null){
  if(!validCanonDomain(input,context))return [];
+ if(isCanonRescue(context)){
+  if(!validate(input,context))return [];
+  const mechanism=mechanismAvailable(input,context);
+  const legal=[...resourceActions(input,context),...itemActions(input,context,mechanism)];
+  if(!input.resourcesR?.r3)legal.push(...mechanism);
+  return legal.filter(action=>rescueAdmission(action,input,context,legal));
+ }
  if(isCanonContext(context)){
   if(!validate(input,context))return [];
   return canonActions(input,nativeActions(input,null));
@@ -148,7 +157,7 @@ export function available(input,context=null){
 }
 export function act(input, action,context=null) {
   if (typeof action === 'string' && action.startsWith('r2:')) {
-    if (!validate(input,context) || input.revision >= 1e9) return input;
+    if (!validate(input,context) || input.revision >= 1e9 || isCanonRescue(context)&&!available(input,context).includes(action)) return input;
     const next = actResource(input,action,context);
     if (next === input) return input;
     next.revision = input.revision + 1;
@@ -337,7 +346,7 @@ export function validate(s,context=null) {
   if(!s||!Array.isArray(s.spirits)||!Array.isArray(s.relations))return false;
   if(!validCase24(s)||!validCalendar(s)||!validWorldRegistry(s)||!validContracts(s)||!validXArchives(s)||!validIdentityCase(s)||!validPostwar(s)||!validFinale(s)||!validHungry(s)||!validCityCrisis(s)||!validMirror(s)||!validRegional(s)||!validReunion(s)||!validDual(s)||!validVillage(s)||!validSocial(s)||!validMall(s)||!validDachang(s)||!validSchool(s)||!validDoorCase(s)||!validInvestigation(s)||!validEvolution(s))return false;
   if (s && (Object.hasOwn(s, 'pressure') || Object.hasOwn(s, 'ghost') || Object.hasOwn(s, 'totalRevival'))) return false;
-  if (!s || !validSpirits(s, events) || !validBus(s)||!validCity(s)||!validAdvanced(s)||!validV1(s)||s.contentVersion!==undefined&&s.contentVersion!==1&&s.contentVersion!==FUTURE_CONTENT_VERSION&&!s.resourcesR || !validChapter(s.chapter) || !validJourney(s.journey)||!validSystems(s)||!validCombat(s) || s.version !== VERSION || !backgrounds.includes(s.background) || typeof s.name !== 'string' || s.name.length > 24 ||
+  if (!s || !validSpirits(s, events) || !validBus(s)||!validCity(s)||!validAdvanced(s)||!validV1(s)||s.contentVersion!==undefined&&s.contentVersion!==1&&s.contentVersion!==FUTURE_CONTENT_VERSION&&s.contentVersion!==CANON_RESCUE_VERSION&&!s.resourcesR || !validChapter(s.chapter) || !validJourney(s.journey)||!validSystems(s)||!validCombat(s) || s.version !== VERSION || !backgrounds.includes(s.background) || typeof s.name !== 'string' || s.name.length > 24 ||
       !Number.isInteger(s.seed) || s.seed < 0 || s.seed > 4294967295 ||
       !['hub', ...Object.keys(events)].includes(s.scene) || !['异常', '调查', '规律暴露', '限制', '处理'].includes(s.phase) || typeof s.crisis !== 'boolean') return false;
   for (const [key, max] of Object.entries({ life: 100, energy: 3, bags: 2, ward: 1, tick: 1e9, revision: 1e9 }))

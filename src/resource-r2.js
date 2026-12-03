@@ -1,5 +1,7 @@
 import {legacyOccupancy} from './adventure-lifecycle.js';
-import {resourceAuthorization, resourceContextMatches, RESOURCE_POLICY_VERSION, resourceContextRole} from './resource-r2-policy.js';
+import {resourceAuthorization, resourceContextMatches, RESOURCE_POLICY_VERSION, resourceContextRole, isCanonRescue} from './resource-r2-policy.js';
+
+import {CANON_RESCUE_VERSION} from './canon-rescue.js';
 
 export const RESOURCE_CONTENT_VERSION = 2;
 export const ITEM_CONTENT_VERSION = 3;
@@ -36,14 +38,16 @@ function ledgers() {
 
 function open(books, context) {
  const {budget, grams, stock, issuer} = context.profile;
- const authorizations = ['fiat','gold','allocation','occultNotes'].map(domain =>
+ const isolatedRescue=isCanonRescue(context);
+ const domains=isolatedRescue?['allocation']:['fiat','gold','allocation','occultNotes'];
+ const authorizations = domains.map(domain =>
   resourceAuthorization(domain, context, context.ownerId));
  if (books.opened || !issuer || authorizations.some(auth => !auth)) return null;
  books.opened = true;
  Object.assign(books.fiat, {issuedFen: budget, balanceFen: budget});
- Object.assign(books.gold, {issuedGrams: grams, lots: [{id: 'fixture:funded-lot', grams, holder: issuer.supplier}]});
+ Object.assign(books.gold, {issuedGrams: grams, lots: isolatedRescue?[]:[{id: 'fixture:funded-lot', grams, holder: issuer.supplier}]});
  Object.assign(books.allocation, {initialStock: stock, stock});
- books.occultNotes.notes = (context.profile.oneB ? ['a','b1'] : ['a','b1','b2']).map((key, index) => ({
+ books.occultNotes.notes = (isolatedRescue?[]:context.profile.oneB?['a','b1']:['a','b1','b2']).map((key, index) => ({
   id: 'fixture:r2-note-' + key, denominationKey: index ? 'T-B' : 'T-A',
   seriesKey: 'fixture:r2-paper', sourceId: issuer.supplier, holder: context.ownerId,
   acceptedBy: null, receiptId: 'r2:open'
@@ -197,7 +201,8 @@ export function validResourcesR(state, context) {
  if (!state) return false;
  if (!Object.hasOwn(state, 'resourcesR')) return ![RESOURCE_CONTENT_VERSION, ITEM_CONTENT_VERSION].includes(state.contentVersion);
  const item = Object.hasOwn(state.resourcesR ?? {}, 'r3');
- return state.contentVersion === (item ? ITEM_CONTENT_VERSION : RESOURCE_CONTENT_VERSION) && state.version === 2 &&
+ const version=isCanonRescue(context)?CANON_RESCUE_VERSION:item?ITEM_CONTENT_VERSION:RESOURCE_CONTENT_VERSION;
+ return state.contentVersion === version && state.version === 2 &&
   resourceContextMatches(context, state.settlement?.ownerId) && (!item || !!context.item) &&
   !!replay(state.resourcesR, context);
 }
@@ -208,6 +213,7 @@ export function resourceBooks(s, context) {
 
 export function resourceActions(s, context) {
  if (!resourceContextMatches(context, s?.settlement?.ownerId) || !canUseResourceDesk(s) || s.resourcesR?.r3 ||
+     isCanonRescue(context)&&(s.regional.started||s.regional.declined) ||
      !validResourcesR(s, context)) return [];
  if (!s.resourcesR) return context.role === 'player' && context.profile.issuer ? ['r2:open'] : [];
  const options = context.role === 'officer' ? officerActions : playerActions;
@@ -221,7 +227,7 @@ export function actResource(s, action, context) {
  const books = s.resourcesR ? replay(data, context) : ledgers();
  const receipt = post(books, data.receipts, action, context);
  if (!receipt || !conserved(books)) return s;
- return {...s, contentVersion: RESOURCE_CONTENT_VERSION,
+ return {...s, contentVersion: isCanonRescue(context)?CANON_RESCUE_VERSION:RESOURCE_CONTENT_VERSION,
   resourcesR: {...data, receipts: [...data.receipts, receipt]}};
 }
 

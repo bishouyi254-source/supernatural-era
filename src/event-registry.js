@@ -1,6 +1,11 @@
 // Versioned descriptors only. The raid/engine owns all effects; these data cannot grant rewards.
 export {sourceForRoute as routeEventProvenance} from './canon-provenance.js';
 export const EVENT_REGISTRY_VERSION=1;
+// The chapter has one historical lifecycle. It is not a transport node template.
+export const REGIONAL_RESCUE_EVENT=Object.freeze({
+ id:'regional',source:'activity.regional',version:1,scope:'isolated',entryAction:'reg:start',
+ persistence:'regional and existing settlement records',repeat:'once per validated regional history'
+});
 export const TRANSPORT_REGION='residential-transport';
 const make=(id,kind,name,layers,handler,source,description,resource,extra={})=>Object.freeze({
  id,version:1,kind,name,layers:Object.freeze(layers),handler,source,region:TRANSPORT_REGION,

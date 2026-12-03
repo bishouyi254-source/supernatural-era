@@ -1,4 +1,4 @@
-import {resourceAuthorization} from './resource-r2-policy.js';
+import {resourceAuthorization,isCanonRescue} from './resource-r2-policy.js';
 import {ITEM_CONTENT_VERSION, resourceBooks} from './resource-r2.js';
 
 const target='watch:office:tape';
@@ -59,7 +59,7 @@ export function applyItemAction(s, action, context) {
  if(action===start){
   const kind=context.item.kind;
   const authorization=loan(s,context);
-  s.contentVersion=ITEM_CONTENT_VERSION;
+  if(!isCanonRescue(context))s.contentVersion=ITEM_CONTENT_VERSION;
   s.resourcesR.r3={kind, scope:scopeFor(kind), ...authorization, stage:kind==='gold'?'empty':'held',
    events:[{id:'r3:'+s.revision, action, tick:s.tick}],
    ...(kind==='gold'?{}:{fuel:authorization.initial,burns:[]})};

@@ -1,4 +1,6 @@
 import {sourceRecord,sourceForRoute} from './canon-provenance.js';
+import {isCanonRescue} from './resource-r2-policy.js';
+import {CANON_RESCUE_VERSION} from './canon-rescue.js';
 
 export const FUTURE_CONTENT_VERSION=4;
 const owner='phase-r4-canon-review';
@@ -12,7 +14,11 @@ export const isCanonContext=context=>!!context&&contexts.has(context);
 
 export function validCanonDomain(state,context){
  if(!state)return false;
- if(!isCanonContext(context))return state.contentVersion!==FUTURE_CONTENT_VERSION;
+ if(isCanonRescue(context))return state.contentVersion===CANON_RESCUE_VERSION&&state.version===2&&
+  state.settlement?.ownerId===context.ownerId&&!state.regional?.official?.issued&&
+  state.systems?.items?.barrier===0&&state.v1?.items?.film===0&&
+  Array.isArray(state.spirits)&&state.spirits.every(g=>g.sourceId==='eye'&&g.id==='player-eye');
+ if(!isCanonContext(context))return ![FUTURE_CONTENT_VERSION,CANON_RESCUE_VERSION].includes(state.contentVersion);
  return state.contentVersion===FUTURE_CONTENT_VERSION&&state.version===2&&
   state.settlement?.ownerId===owner&&!Object.hasOwn(state,'resourcesR');
 }

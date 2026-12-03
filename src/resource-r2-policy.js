@@ -5,6 +5,8 @@ const claims = new Map(registry.records.map(record => [record.id, record]));
 const chapters = new Map(registry.sources.map(source => [source.id, source]));
 const categories = new Set(['S1', 'S2', 'G1', 'G2', 'U']);
 const contexts = new WeakSet();
+const rescues = new WeakSet();
+export const isCanonRescue = context => !!context && rescues.has(context);
 
 export const SOURCE_R2 = Object.freeze({records: claims.size, chapters: chapters.size});
 export const RESOURCE_POLICY_VERSION = 'R2-isolated-1';
@@ -96,11 +98,23 @@ export function itemFixtureContext(scenario, role = 'player') {
  return context;
 }
 
+export function canonRescueContext(scenario, role = 'player') {
+ if(!['red4','red6','noStock'].includes(scenario)||!['player','officer'].includes(role))throw Error('Unknown R.5 fixture');
+ const context=Object.freeze({scenario,role,ownerId:'phase-r5-'+scenario,
+  profile:freeze({...scenarios.standard,budget:0,grams:0,stock:scenario==='noStock'?0:1}),
+  item:itemFixtures[scenario==='noStock'?'red4':scenario]});
+ contexts.add(context);
+ rescues.add(context);
+ return context;
+}
+
 export function resourceContextRole(context, role) {
+ if(isCanonRescue(context))return canonRescueContext(context.scenario,role);
  return context.item ? itemFixtureContext(context.scenario, role) : resourceFixtureContext(context.scenario, role);
 }
 
 export function resourceStorageSuffix(context) {
+ if(isCanonRescue(context))return '.phase-r5.regional.'+context.scenario;
  if(isCanonContext(context))return '.phase-r4.canon-review';
  return resourceContextMatches(context, context?.ownerId) ? (context.item ? '.phase-r3.' : '.phase-r2.') + context.scenario : '';
 }

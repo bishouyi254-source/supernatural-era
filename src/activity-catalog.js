@@ -1,3 +1,4 @@
+import {isCanonRescue} from './resource-r2-policy.js';
 import {proceduralProjection,isProcedural} from './procedural-raid.js';
 import {available,validate,upgrade} from './engine.js';
 import {activityProjection,schoolArchived,citySetupArchived,shouldShowRaid} from './adventure-lifecycle.js';
@@ -104,13 +105,14 @@ export function describeActivities(input,{version=null,revision=null,context=nul
   let target=null,mode=null;
   // Registered-only long routes retain their original navigation, even if the
   // engine exposes an entry action. This directory is not a new shortcut.
-  if(s&&!danger&&[integrated,existing].includes(d.coverage)){
+  const isolatedRegional=d.id==='regional'&&isCanonRescue(context);
+  if(s&&!danger&&([integrated,existing].includes(d.coverage)||isolatedRegional)){
    if(f.active||resumeContext||resumeAction){target=activeTarget;mode='resume';}
    else if(canStart||preparation.length){target=d.target;mode=canStart?'entry':'prepare';}
    else if(f.history&&historyTarget&&!s.combat&&s.raid?.status!=='active'&&(!life.legacy||life.id===d.lifecycle)){target=historyTarget;mode='history';}
    if(d.id==='raid'&&target&&!shouldShowRaid(s,target)){target=null;mode=null;}
   }
-  const reason=d.coverage===registered?(canStart?'原有入口已开放；长章节仅登记，请由原页面执行。':preparation.length?'原页面仅提供准备行动；尚未获得正式进入资格。':'长章节仅登记，保留原有保守限制。'+entryReason):
+  const reason=d.coverage===registered&&!isolatedRegional?(canStart?'原有入口已开放；长章节仅登记，请由原页面执行。':preparation.length?'原页面仅提供准备行动；尚未获得正式进入资格。':'长章节仅登记，保留原有保守限制。'+entryReason):
    mode==='resume'?'恢复已有活动页面；不重新执行进入行动。':mode==='history'?'仅查看已归档记录，不重开活动。':mode==='prepare'?'目前仅有原引擎允许的准备行动，不能直接进入。':entryReason;
   const proc=d.id==='raid'&&isProcedural(s)?proceduralProjection(s,[...legal]):null;
   const nodes=proc?Object.freeze(proc.nodes):d.id==='raid'&&legal.has('raid:route:start')?Object.freeze([]):d.id==='raid'?Object.freeze(raidNodes.map((name,index)=>Object.freeze({id:'raid-node-'+index,name,index,current:f.active&&s.raid.node===index}))):Object.freeze([]);

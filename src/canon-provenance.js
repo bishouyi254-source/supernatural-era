@@ -6,7 +6,9 @@ const extraChapters=[
  {id:'R4-W649',title:'回归平静的时刻',url:'https://en.webnovel.com/book/11168014204763703/44411221407415826'},
  {id:'R4-W356',title:'死亡时间',url:'https://www.webnovel.com/book/11168014204763703/35345728730578123'},
  {id:'R4-W368',title:'新的冯全',url:'https://en.webnovel.com/book/11168014204763703/35602075193589585'},
- {id:'R4-W392',title:'说服',url:'https://en.webnovel.com/book/11168014204763703/36156233049859372'}
+ {id:'R4-W392',title:'说服',url:'https://en.webnovel.com/book/11168014204763703/36156233049859372'},
+ {id:'R5-W172',title:'鬼烛之火',url:'https://www.webnovel.com/book/11168014204763703/32168117302893630'},
+ {id:'R5-W176',title:'救人到底',url:'https://www.webnovel.com/book/11168014204763703/32238015475075528'}
 ];
 export const sourceChapters=Object.freeze([...imported.sources.map(s=>Object.freeze({...s})),...extraChapters.map(s=>Object.freeze({...s,edition:'起点国际中文版',visibility:'本轮读到的开放正文'}))]);
 const chapters=new Set(sourceChapters.map(s=>s.id));
@@ -69,7 +71,7 @@ add('activity.mirror','event','U');
 add('activity.hungry','event','S1',['W234']);
 add('activity.school','event','S1',['W8','W19']);
 add('activity.mall','event','S1',['W57','W64']);
-add('activity.regional','event','S1',['W682']);
+add('activity.regional','event','S1',['R5-W172','R5-W176']);
 add('reward.raid-supply-credit','reward','G1');
 add('reward.legacy-chapters','reward','G1');
 add('organization.hq-world','organization','S1',['W64','W975']);
