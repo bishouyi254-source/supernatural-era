@@ -1,11 +1,11 @@
 import {workshopSidebar} from './rpg-workshop.js';
-import {readResonance} from './resonance-model.js';
+import {gameStoreFor} from './game-store.js';
 const pages=['厉鬼装配','拼图背包','厉鬼图鉴','同步共鸣','档案记录'];
 let cachedToken=null,cachedMarkup='';
 const routes=['技能工坊','拼图背包','厉鬼图鉴','同步共鸣','历史'];
 export function mountPublishedSidebar(root,{active,navigate}){
- if(!root)return;const token=localStorage.getItem('supernatural-era.prototype.v2');if(!token)return;
- if(cachedToken!==token){const state=readResonance(localStorage).state;if(!state)return;const html=workshopSidebar(state);cachedMarkup=html.slice(html.indexOf('>')+1,html.lastIndexOf('</aside>'));cachedToken=token;}
+ if(!root)return;const snap=gameStoreFor(localStorage).read(),token=snap.token;if(!snap.state)return;
+ if(cachedToken!==token){const state=snap.state;const html=workshopSidebar(state);cachedMarkup=html.slice(html.indexOf('>')+1,html.lastIndexOf('</aside>'));cachedToken=token;}
  const scope=root.getRootNode(),doc=root.ownerDocument;
  if(!scope.querySelector('link[data-published-sidebar]')){const link=doc.createElement('link');link.rel='stylesheet';link.href=new URL('./published-sidebar.css',import.meta.url).href;link.dataset.publishedSidebar='';(scope===doc?doc.head:scope).append(link);}
  root.classList.add('published-sidebar');root.dataset.publishedSidebar='';

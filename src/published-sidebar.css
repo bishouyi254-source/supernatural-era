@@ -1,4 +1,4 @@
-@font-face{font-family:'Era Brush';src:url('../assets/fonts/MaShanZheng-Regular.ttf');font-display:swap}
+@font-face{font-family:'Era Brush';src:url('../assets/fonts/MaShanZheng-Regular.woff2') format('woff2'),url('../assets/fonts/MaShanZheng-Regular.ttf') format('truetype');font-display:swap}
 /* The released workshop sidebar's rules, scoped to the destination sidebar.
    Existing page columns, headers, cards and graphs retain their own rules. */
 .published-sidebar{--display-font:'Era Brush','STXingkai','KaiTi',serif;--workshop-panel-art:url('../assets/ink-panel-workshop.svg');display:flex!important;flex-direction:column!important;gap:16px!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain;padding:24px 18px!important;background:#06070bea!important;border:0!important;border-right:1px solid #82414b!important;box-shadow:12px 0 28px #0008!important;color:#f4efed!important;font:14px/1.55 'Microsoft YaHei','PingFang SC',sans-serif!important;box-sizing:border-box}

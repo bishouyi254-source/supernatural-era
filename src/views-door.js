@@ -1,7 +1,8 @@
 import {zones,people,conditions,statuses,doorUI,conditionPool,has,confirmed} from './investigation-model.js';
+import {encounterSliceView} from './chapter-encounter-slices.js';
 import {doorAvailable,doorPlans} from './investigation-door.js';
 import {hostState,revivalStage} from './spirits.js';
-export const doorPages=['公寓现场','公寓调查','公寓档案','公寓人物','公寓灵异','处理方案'];
+export const doorPages=['公寓现场','公寓调查','公寓档案','公寓人物','公寓灵异','处理方案','门界追踪'];
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const labels={enter:'进入和平公寓B栋',wait:'保持沉默观察',leave:'沿现实出口撤离',search:'搜索当前区域',remove:'移除设备区有效门并转移目标',evacuate:'协调物业疏散居民',lock:'封锁楼栋',partial:'提交疏散封锁记录',survey:'请求有限联合探查 · 符膜×1',window:'构造单门规则窗口',support:'请求观察员限制 · 符膜×1',seal:'黄金容器封存 · 隔离袋×1',drive:'主动驾驭应门玩家实例'};
 const experiments={empty:'无人房间遥控声音实验',hall:'走廊方向对照实验',open:'观察开放区隔离结果',self:'门内主动说话回应（危险实验）',knock:'门内敲门回应（危险实验）'};
@@ -11,6 +12,7 @@ const button=(s,a)=>'<button data-action="'+esc(a)+'" '+(['door:experiment:self'
 function actions(s,list){const main=list.slice(0,6),rest=list.slice(6);return '<div class="actions">'+main.map(a=>button(s,a)).join('')+'</div>'+(rest.length?'<details><summary>其他行动（'+rest.length+'）</summary><div class="actions">'+rest.map(a=>button(s,a)).join('')+'</div></details>':'');}
 const factCard=e=>'<details class="evidence"><summary>'+esc(e.id+' · '+e.title)+'</summary><p>'+esc(e.fact)+'</p><small>来源：'+esc(e.source)+' · 可靠度：'+({HIGH:'高',MEDIUM:'中'}[e.reliability])+' · '+esc(zones[e.location])+' · 行动记录 '+e.tick+'</small></details>';
 export function doorView(s,page='公寓现场'){
+ if(page==='门界追踪')return encounterSliceView(s,'door',doorLabel);
  const x=s.doorCase,u=doorUI(s),all=doorAvailable(s),h=hostState(s);
  let html='<article><span class="stamp">ORIGINAL · C-017 · 0.9.1</span><h2>无人应答</h2><p>和平公寓B栋 · 晚间失踪调查 · 这不是原著事件</p><div class="actions investigation-tabs">'+doorPages.map(p=>'<button data-tab="'+p+'" aria-pressed="'+(p===page)+'">'+p.replace('公寓','')+'</button>').join('')+'</div></article>';
  if(!x.started)return html+'<article><h2>有人一直在门外问有没有人在家</h2><p>多名居民失踪，目标是核对规律、帮助幸存者并选择处理方式。普通人也能调查；不必先拥有厉鬼。</p>'+actions(s,all)+'</article>';

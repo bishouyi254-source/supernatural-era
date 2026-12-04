@@ -1,12 +1,13 @@
 import {events} from '../content.js';
+import {spiritSource} from '../canon-provenance.js';
+import {gameStoreFor} from '../game-store.js';
 import {RATINGS,projectRecord} from './model.js';
 // No world registry enumeration, Canon actors, rewards, or engine actions.
 const proof=(label,ids)=>ids.length?label+': '+ids.join(', '):'';
 // Published IDs are persistent personal-note references; never derive them from content order.
 export const ARCHIVE_IDS=Object.freeze({door:'FILE-001',watch:'FILE-002',officer:'FILE-003',eye:'FILE-004',hungry:'FILE-005',blood:'FILE-006',headless:'FILE-007',shadow:'FILE-008',echo:'FILE-009'});
 export function readGameArchive(storage,validate,upgrade){
- try{const raw=storage.getItem(SAVE_KEY);if(!raw)return {state:null,message:'当前来源没有游戏存档。请返回游戏建立角色或导入已有副本。'};
-  const parsed=JSON.parse(raw);if(!validate(parsed))throw Error('INVALID');return {state:upgrade(parsed),message:''};
+ try{const read=gameStoreFor(storage).read();if(read.error&&!read.state)throw Error('INVALID');if(!read.state)return {state:null,message:'当前来源没有游戏存档。请返回游戏建立角色或导入已有副本。'};return {...read,message:''};
  }catch{return {state:null,message:'当前存档无法读取或验证，原始内容已保留。请返回游戏导出原始副本。'};}
 }
 export function gameRecords(s){
@@ -23,7 +24,7 @@ export function gameRecords(s){
   const rules=k.hypotheses.true==='confirmed'?[`${certified?'已对照认证':'有证据支持的推测'}：${e.hypothesis}（仅限当前实例与条件）`]:[];
   if(k.hypotheses.false==='disproved')rules.push('已推翻：'+e.falseHypothesis);
   const encounters=[...(outcome?['已有处理记录：'+outcome]:[]),...(inv?.records||[]).map(r=>'行动 '+r.tick+' · '+(r.result||r.resolution||'已记录结果'))];
-  const known=clues.map(c=>c.id),source=discovered?e.source:'';
+  const known=clues.map(c=>c.id),source=discovered?spiritSource(id).label+' · '+e.source:'';
   const location=discovered?(id==='watch'?'废弃值班室':id==='door'?'C-017 公寓调查现场':e.title):'';
   const art=identified&&({watch:'assets/workshop-cassette-art-v1.png',eye:'assets/workshop-reference-extracted/card-eye-art-tight.png',blood:'assets/workshop-reference-extracted/card-blood-art-tight.png',headless:'assets/workshop-reference-extracted/card-shadow-art-tight.png'}[id])||null;
   return {id:ARCHIVE_IDS[id],eventId:id,name:identified?(held[0]?.name||e.spirit):'未知档案',discovered,contacted:!!(inv?.started||s.scene===id||outcome||held.length),rating,source,location,art,

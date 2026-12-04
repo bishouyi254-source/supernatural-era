@@ -1,5 +1,7 @@
 import {openRelationPreview,relationRecordNote} from '../src/relation-preview.js';
 import {projectResonance,readResonance} from '../src/resonance-model.js';
+import {gameStoreFor,importStoreBridge} from '../src/game-store.js';
+const currentGameStore=()=>importStoreBridge(window.resonanceBridge?.store,gameStoreFor(localStorage));
 let liveData=projectResonance(null),liveError='';
 import {GHOSTS,LINKS,ART,FAMILIES,STATUS,TYPES,visibleRating,filteredGhosts,demoFixture} from './rework-data.js';
 import {layoutGraph,boundsFor,branchIds} from './graph-layout.js';
@@ -116,7 +118,7 @@ function renderDetails(){
  $('detail-area').innerHTML='<div class="detail-hero">'+heroArt(participants[0],participants[1])+'<h3>'+esc(title)+'</h3><span class="subtitle">当前游戏记录</span><div class="hero-participants">'+esc(ids.map(name).join(' ＋ ')||liveData.name)+'</div></div><div class="detail-tabs" role="tablist">'+tabs.map(([id,label])=>'<button data-tab="'+id+'" role="tab" aria-selected="'+(state.tab===id)+'" class="'+(state.tab===id?'active':'')+'">'+label+'</button>').join('')+'</div>'+detail+'<h4>已有引擎行动 · 先预览，再确认</h4><div class="live-actions">'+(actions.map(a=>'<button data-live-action="'+esc(a)+'">预览 '+esc(actionLabel(a))+'</button>').join('')||'<p>当前没有合法的关系行动。查看与缩放不推进时间。</p>')+'</div><div class="read-only">第四步：持有、评级、复苏、负荷及关系来自现有引擎。原图中的回响注视等新技能尚未定义。</div>';
  $('detail-area').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;renderDetails();});$('detail-area').querySelectorAll('[data-detail-edge]').forEach(b=>b.onclick=()=>setSelection('edge:'+b.dataset.detailEdge));$('detail-area').querySelectorAll('[data-live-action]').forEach(b=>b.onclick=()=>previewAction(b.dataset.liveAction));$('view-neighbors').disabled=player;$('detail-area').scrollTop=0;
 }
-function previewAction(action){openRelationPreview({storage:localStorage,action,title:actionLabel(action),onUnavailable:()=>{liveError='当前行动已不合法，请刷新后重试。';refreshLive();},onCommitted:next=>{window.resonanceBridge?.onCommitted(next);refreshLive();}});}
+function previewAction(action){openRelationPreview({storage:localStorage,store:currentGameStore(),action,title:actionLabel(action),onUnavailable:()=>{liveError='当前行动已不合法，请刷新后重试。';refreshLive();},onCommitted:next=>{window.resonanceBridge?.onCommitted(next);refreshLive();}});}
 function familyMini(f){
  const edges=links.filter(e=>e.family===f.id),ids=[...new Set(edges.flatMap(e=>[e.a,e.b]))];
  if(!ids.length)return '<svg viewBox="0 0 210 76"><text x="105" y="45" fill="#bbc4cd" text-anchor="middle">暂无已有关系</text></svg>';
@@ -177,7 +179,7 @@ $('browse-mode').onclick=()=>{if(state.overview){state.overview=false;state.px=n
 
 $('mobile-node').onchange=e=>{if(e.target.value)setSelection(e.target.value);};
 
-function refreshLive(){const read=readResonance(localStorage),previousCount=ghosts.length;liveError=read.error||'';liveData=projectResonance(read.state);ghosts=liveData.ghosts;links=liveData.links;ghostMap=new Map(ghosts.map(g=>[g.id,g]));nodePos=layoutGraph(ghosts);if(state.selection!=='player'&&!ghostMap.has(state.selection)&&!links.some(e=>'edge:'+e.id===state.selection))state.selection='player';$('live-player-name').textContent=liveData.name;renderAll();if(previousCount!==ghosts.length)fit();}
+function refreshLive(){const read=readResonance(localStorage,currentGameStore()),previousCount=ghosts.length;liveError=read.error||'';liveData=projectResonance(read.state);document.documentElement.dataset.storeVersion=String(read.version??'');document.documentElement.dataset.gameRevision=String(read.revision??'');ghosts=liveData.ghosts;links=liveData.links;ghostMap=new Map(ghosts.map(g=>[g.id,g]));nodePos=layoutGraph(ghosts);if(state.selection!=='player'&&!ghostMap.has(state.selection)&&!links.some(e=>'edge:'+e.id===state.selection))state.selection='player';$('live-player-name').textContent=liveData.name;renderAll();if(previousCount!==ghosts.length)fit();}
 window.resonanceLive={refresh:refreshLive,snapshot:()=>({ghosts:ghosts.length,links:links.length,selection:state.selection,zoom:state.zoom,query:state.query,family:state.family})};
 $('return-game').onclick=()=>window.resonanceBridge?window.resonanceBridge.close():location.assign('../index.html');
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog'))window.resonanceBridge?.close();});window.addEventListener('storage',e=>{if(e.key==='supernatural-era.prototype.v2')refreshLive();});

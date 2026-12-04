@@ -1,11 +1,11 @@
-import {available,act,validate,upgrade} from './engine.js';
+import {available,act,validate} from './engine.js';
+import {gameStoreFor,SAVE_KEY} from './game-store.js';
 import {events} from './content.js';
 import {activeIds} from './v1.js';
 import {hostState,growthFor,revivalStage} from './spirits.js';
 import {effectiveRelations} from './evolution-model.js';
 import {reviewVerdict} from './dual.js';
-import {commitSnapshot} from './snapshot-commit.js';
-export const SAVE_KEY='supernatural-era.prototype.v2';
+export {SAVE_KEY};
 export const TIERS=['神灵异','S','A','B','C','D'];
 export const familyTypes=[['host','宿主关联'],['mutual','双向制约'],['directional','单向制约'],['conflict','冲突与偏移'],['unknown','未验证关系'],['neutral','已观察关系']].map(([id,name])=>({id,name,color:id==='unknown'?'#9ea7b0':id==='conflict'?'#b677ff':'#ff3044',status:'当前记录',note:'仅显示已有持有实例与关系记录'}));
 export const pairKey=(a,b)=>[a,b].sort().join('|');
@@ -21,9 +21,9 @@ export function projectResonance(s){
  }
  return {name:s.name,ghosts,links,host:hostState(s),review:{verdict:reviewVerdict(s.spirits.length===2&&s.dual.review.pair.slice().sort().join('|')===s.spirits.map(g=>g.id).sort().join('|')?s.dual.review.verdict:'UNVERIFIED'),samples:structuredClone(s.dual.review.samples),history:s.evolution.history.slice(-10)},actions:legal.filter(a=>/^dual:(observe|evaluate|cycle|use:|stress:)/.test(a)||a.startsWith('evo:graph:observe:'))};
 }
-export function readResonance(storage){try{const token=storage.getItem(SAVE_KEY);if(!token)return {state:null,token:null,error:'当前来源没有游戏存档。请返回游戏建立角色或导入已有副本。'};const parsed=JSON.parse(token);if(!validate(parsed))throw Error();return {state:upgrade(parsed),token,error:null};}catch{return {state:null,token:null,error:'存档无法读取或校验，原始内容未修改。'};}}
+export function readResonance(storage,store=gameStoreFor(storage)){try{const read=store.read();return {...read,error:read.state?null:read.error?'存档无法读取或校验，原始内容未修改。':'当前来源没有游戏存档。请返回游戏建立角色或导入已有副本。'};}catch{return {state:null,token:null,error:'存档无法读取或校验，原始内容未修改。'};}}
 const previewAllowed=(s,a)=>(a==='balance:medium'||projectResonance(s).actions.includes(a))&&available(s).includes(a);
-export function previewResonance(storage,action){const read=readResonance(storage);if(!read.state)return {ok:false,reason:'NO_SAVE'};if(!previewAllowed(read.state,action))return {ok:false,reason:'NO_ACTION'};const next=act(read.state,action);if(next===read.state||!validate(next))return {ok:false,reason:'INVALID'};
+export function previewResonance(storage,action,store=gameStoreFor(storage)){const read=readResonance(storage,store);if(!read.state)return {ok:false,reason:'NO_SAVE'};if(!previewAllowed(read.state,action))return {ok:false,reason:'NO_ACTION'};const next=act(read.state,action);if(next===read.state||!validate(next))return {ok:false,reason:'INVALID'};
  const beforeHost=hostState(read.state),afterHost=hostState(next);
  return {ok:true,token:read.token,action,life:next.life-read.state.life,energy:next.energy-read.state.energy,time:next.dachang.timeUnits-read.state.dachang.timeUnits,ticks:next.tick-read.state.tick,barrierBefore:read.state.systems.items.barrier,barrierAfter:next.systems.items.barrier,persistentLoadBefore:read.state.ghostEyeV6.persistentLoad,persistentLoadAfter:next.ghostEyeV6.persistentLoad,burdenBefore:beforeHost.effectiveBurden,burdenAfter:afterHost.effectiveBurden,capacityBefore:beforeHost.hostCapacity,capacityAfter:afterHost.hostCapacity,ghosts:read.state.spirits.map(g=>{const n=next.spirits.find(v=>v.id===g.id);return{id:g.id,name:g.name,revivalBefore:g.revivalProgress,revivalAfter:n.revivalProgress,revivalDelta:n.revivalProgress-g.revivalProgress,burdenBefore:g.burden,burdenAfter:n.burden,burdenDelta:n.burden-g.burden};})};}
-export function submitResonance(storage,preview){if(!preview?.ok)return {committed:false,reason:'NO_PREVIEW'};const current=readResonance(storage);if(!current.state)return {committed:false,reason:'NO_SAVE'};if(current.token!==preview.token)return {committed:false,reason:'STALE'};if(!previewAllowed(current.state,preview.action))return {committed:false,reason:'NO_ACTION'};const next=act(current.state,preview.action);return {...commitSnapshot(current.state,next,value=>storage.setItem(SAVE_KEY,value),validate),action:preview.action};}
+export function submitResonance(storage,preview,store=gameStoreFor(storage)){if(!preview?.ok)return {committed:false,reason:'NO_PREVIEW'};const current=readResonance(storage,store);if(!current.state)return {committed:false,reason:'NO_SAVE'};if(current.token!==preview.token)return {committed:false,reason:'STALE'};if(!previewAllowed(current.state,preview.action))return {committed:false,reason:'NO_ACTION'};return {...store.dispatch(preview.action,preview.token,{source:'resonance'}),action:preview.action};}

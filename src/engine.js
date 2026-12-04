@@ -1,4 +1,11 @@
+import {actResource, resourceActions, validResourcesR} from './resource-r2.js';
+import {isCanonRescue} from './resource-r2-policy.js';
+import {CANON_RESCUE_VERSION,rescueAdmission} from './canon-rescue.js';
+import {canonActions,isCanonContext,validCanonDomain,FUTURE_CONTENT_VERSION} from './canon-domain.js';
+import {applyItemAction, finishItemAction, itemActions, validItemsR3} from './items-r3.js';
+import {beginRedWindow, finishRedWindow} from './items-r3-effects.js';
 import {raidActions,applyRaid,advanceRaid,raidDuplicate,validRaid} from './raid.js';
+import {initializeRaidAudit} from './raid-evidence.js';
 import {g1dAllowed,g1dAvailable,g1dFilter,prepareG1D,applyG1D,advanceG1D,g1dMaintenance,validG1D,g1dDuplicate} from './g1d.js';
 import {g1cStruggle,g1cBodyBlocked,g1cAllowed,g1cAvailable,g1cFilter,prepareG1C,applyG1C,advanceG1C,g1cMaintenance,validG1C} from './g1c-production.js';
 import {g1bAllowed,g1bAvailable,g1bFilter,prepareG1B,applyG1B,advanceG1B,observeG1B,g1bMaintenance,validG1B} from './g1b-production.js';
@@ -74,7 +81,7 @@ export function newGame(name = '未登记', background = '普通职员', seed = 
     ghostEyeV6:newEyeV6(),contentVersion:1,identityCase:newIdentityCase(),postwar:newPostwar(),finale:newFinale(),hungry:newHungry(),cityCrisis:newCityCrisis(),ghostMirror:newMirror(),regional:newRegional(),reunion:newReunion(),dual:newDual(),village:newVillage(),social:newSocial(),mall:newMall(),dachang:newDachang(),school:newSchool(),doorCase:newDoorCase(),investigation:newInvestigation(),evolution:newEvolution(),bus:newBus(),v1:newV1(),city:newCity(),advanced:newAdvanced(),chapter: newChapter(), journey:newJourney(), systems:newSystems(),combat:null, hostCapacity: tuning.hostCapacity, spirits: [], relations: [], compatibility: null, knowledge: {}, restricted: {}, outcomes: {}, fate: {}, journal: ['你作为普通人抵达住宅区。档案尚未建立。'] });
   const current=attachG1A(s);return {...current,settlement:initialSettlement(current,{id:saveId})};
 }
-const upgradeCore = s=>attachSchool(attachDoorCase(attachInvestigation(attachEvolution({...attachBus(attachV1(attachAdvanced(attachCity(attachJourney(attachSystems(attachChapter(s))))))),contentVersion:1}))));
+const upgradeCore = s=>attachSchool(attachDoorCase(attachInvestigation(attachEvolution({...attachBus(attachV1(attachAdvanced(attachCity(attachJourney(attachSystems(attachChapter(s))))))),contentVersion:s.resourcesR||[FUTURE_CONTENT_VERSION,CANON_RESCUE_VERSION].includes(s.contentVersion) ? s.contentVersion : 1}))));
 export const upgrade=s=>{const n=attachIdentityCase(attachPostwar(attachFinale(attachHungry(attachCityCrisis(attachMirror(attachRegional(attachReunion(attachDual(attachVillage(attachSocial(attachMall(attachDachang(upgradeCore(s))))))))))))));const core=attachSettlement(attachCase24(n.dachang.started&&n.city.active?{...n,city:{...n.city,active:false}}:n));const migrated=attachG1A(attachEyeV6(core));if(migrated!==core&&validSettlement(core)){migrated.settlement=structuredClone(core.settlement);for(const session of [migrated.settlement.active,...Object.values(migrated.settlement.pending||{})])if(session)session.binding=settlementCoreToken(migrated);}const withPotential=attachPotential(migrated);if(withPotential!==migrated&&validSettlement(migrated)){withPotential.settlement=structuredClone(migrated.settlement);for(const session of [withPotential.settlement.active,...Object.values(withPotential.settlement.pending||{})])if(session)session.binding=settlementCoreToken(withPotential);}return withPotential;};
 export function knowledge(s, id) { return s.knowledge[id] || { clues: [], hypotheses: {} }; }
 function baseAvailable(s) {
@@ -113,20 +120,57 @@ function mechanismAvailable(input,context=null){
  if(s.g1a?.production?.rope.actorId){const id=s.g1a.production.rope.actorId;legal=legal.filter(a=>!['ability','practice'].includes(a)&&!['combat:ability:','practice:','study:','abandon:'].some(p=>a===p+id));}
  return [...g1dFilter(s,[...g1bFilter(s,g1cFilter(s,[...legal,...(legal.includes('rest')?g1aAvailable(s):[]),...(s.combat||legal.includes('rest')?candidateAvailable(s,context):[]),...(s.combat||legal.includes('rest')||legal.includes('combat:start')?productionAvailable(s,context):[])])),...g1bAvailable(s,context),...g1cAvailable(s,context)]),...g1dAvailable(s,context)];
 }
-export function available(input,context=null){
+function previewPreparationPaid(input,context,target){
+ if(!['echo','shadow'].includes(target?.template))return [];
+ const s=clone(input);s.scene=target.template;s.phase='异常';s.combat=newCombat(target.template,s);s.raid.node=3;s.raid.route.current=target.id;
+ // Call the same pre-raid authority filtering without generating or committing an action.
+ return mechanismAvailable(s,context).filter(a=>/^combat:(ability:|focus:|cover:|combo$)/.test(a));
+}
+function nativeActions(input,context){
+ if (input?.resourcesR){
+  if(!validResourcesR(input,context)||!validItemsR3(input,context))return [];
+  const resources=resourceActions(input,context);
+  if(!context?.item)return resources;
+  return [...resources,...itemActions(input,context,mechanismAvailable(input,context))];
+ }
  const legal=mechanismAvailable(input,context);
  if(!legal.length)return legal;
- if(!validRaid(input))return [];
+ if(!validRaid(input,context))return [];
  if(!g1dAllowed(input,context)||!g1cAllowed(input,context)||!g1bAllowed(input,context)||!productionAllowed(input,context)||g1cBodyBlocked(input,context))return legal;
- return input.investigation&&input.systems&&input.evolution&&input.bus?raidActions(input,legal):legal;
+ const existing=input.investigation&&input.systems&&input.evolution&&input.bus?raidActions(input,legal,context,target=>previewPreparationPaid(input,context,target)):legal;
+ return [...existing,...resourceActions(input,context)];
+}
+export function available(input,context=null){
+ if(!validCanonDomain(input,context))return [];
+ if(isCanonRescue(context)){
+  if(!validate(input,context))return [];
+  const mechanism=mechanismAvailable(input,context);
+  const legal=[...resourceActions(input,context),...itemActions(input,context,mechanism)];
+  if(!input.resourcesR?.r3)legal.push(...mechanism);
+  return legal.filter(action=>rescueAdmission(action,input,context,legal));
+ }
+ if(isCanonContext(context)){
+  if(!validate(input,context))return [];
+  return canonActions(input,nativeActions(input,null));
+ }
+ return nativeActions(input,context);
 }
 export function act(input, action,context=null) {
+  if (typeof action === 'string' && action.startsWith('r2:')) {
+    if (!validate(input,context) || input.revision >= 1e9 || isCanonRescue(context)&&!available(input,context).includes(action)) return input;
+    const next = actResource(input,action,context);
+    if (next === input) return input;
+    next.revision = input.revision + 1;
+    next.actionReceipt = actionReceipt(input,next,action);
+    return next;
+  }
+  if(input.resourcesR?.r3&&!validate(input,context))return input;
   if(raidDuplicate(input,context)||g1dDuplicate(input,action,context))return input;
   if(input.g1c?.completed?.includes(context?.requestId))return input;
   if(input.g1b?.completed.includes(context?.requestId))return input;
   if(input.g1a?.production?.completed.includes(context?.requestId))return input;
   if (input.g1a?.candidate?.completed.includes(context?.requestId)||!available(input,context).includes(action)) return input;
-  const before=upgrade(input), s = clone(before); const log = text => s.journal.push(text);
+  const before=upgrade(input), s = clone(before); initializeRaidAudit(s); const log = text => s.journal.push(text);
   prepareProduction(s,context);
   prepareG1B(s,context);
   prepareG1C(s,context);
@@ -138,7 +182,7 @@ export function act(input, action,context=null) {
   let eyeResult=null,candidateResult=null;
   if(action.startsWith('eye6:react:')||action==='eye6:pass'){
    eyeResult=applyEye(s,action);if(eyeResult.used)settleSpirits(s,eyeResult.used,null,{[eyeResult.used]:eyeResult.usage},false);
-   finishEyeCost(s);continueEyeReaction(s);advanceCandidate(before,s,action,context);advanceProduction(before,s,action,context);advanceG1B(before,s,action,context);advanceG1C(before,s,action,context);advanceG1D(before,s,action,context);s.revision=before.revision+1;s.actionReceipt=actionReceipt(before,s,action);s.journal=s.journal.slice(-100);return observeSettlement(before,s,action,eyeResult.used,context);
+   finishEyeCost(s);continueEyeReaction(s);advanceCandidate(before,s,action,context);advanceProduction(before,s,action,context);advanceG1B(before,s,action,context);advanceG1C(before,s,action,context);advanceG1D(before,s,action,context);advanceRaid(before,s,action,eyeResult.used,context);s.revision=before.revision+1;s.actionReceipt=actionReceipt(before,s,action);s.journal=s.journal.slice(-100);return observeSettlement(before,s,action,eyeResult.used,context);
   }
   s.tick++; let usedId = null, stimulusId = null;
   const wasMirrorCrisis=mirrorCrisis(s);
@@ -146,7 +190,12 @@ export function act(input, action,context=null) {
   const mallCrisis=s.mall.active&&s.mall.phase==='CRISIS';
   const reunionCrisis=s.reunion.active&&['D','F'].includes(s.reunion.phase);
   const reunionWindow=s.reunion.active&&s.reunion.phase==='D'&&s.reunion.party.state==='TRAPPED';
-  if(action.startsWith('raid:'))applyRaid(s,action);
+  beginRedWindow(s,action);
+  if(action.startsWith('r3:')){
+   if(action==='r3:gold:custody')applyInvestigation(s,'inv:seal');
+   applyItemAction(s,action,context);
+  }
+  else if(action.startsWith('raid:'))applyRaid(s,action,context,target=>previewPreparationPaid(s,context,target));
   else if(action.startsWith('g1dp:')){candidateResult=applyG1D(s,action,context);usedId=candidateResult.used;if(s.combat)applyCombat(s,'combat:eye-action');}
   else if(action.startsWith('g1cp:')){candidateResult=applyG1C(s,action,context);usedId=candidateResult.used;if(s.combat)applyCombat(s,'combat:eye-action');}
   else if(action.startsWith('g1bp:')){candidateResult=applyG1B(s,action,context);usedId=candidateResult.used;if(s.combat)applyCombat(s,'combat:eye-action');}
@@ -269,6 +318,8 @@ export function act(input, action,context=null) {
   advanceReunion(s,action,reunionWindow);
 
   postRegional(s);
+  finishItemAction(before,s,action);
+  finishRedWindow(s);
   advanceCandidate(before,s,action,context);
   advanceProduction(before,s,action,context);
   advanceG1B(before,s,action,context);
@@ -289,13 +340,13 @@ export function act(input, action,context=null) {
 function systemAction(a){return ['second:','release:','abandon:','reaction:','death:','balance:','study:'].some(p=>a.startsWith(p));}
 
 export function validate(s,context=null) {
-  if(!validRaid(s)||!validG1D(s,context)||!validG1B(s,context)||!validG1C(s,context))return false;
+  if(!validCanonDomain(s,context)||!validResourcesR(s,context)||!validItemsR3(s,context)||!validRaid(s,context)||!validG1D(s,context)||!validG1B(s,context)||!validG1C(s,context))return false;
   if(!s||!validPotential(s)||!validG1A(s)||!validCandidate(s,context)||!validProduction(s,context)||!validEyeV6(s)||!validReceipt(s)||!validSettlement(s))return false;
   if(s.spirits.some(g=>g.sourceId==='g1a-rope-candidate')&&!candidateEnabled(context)&&!(s.g1a?.production?.testOnly&&integrationAllowed(s,context)))return false;
   if(!s||!Array.isArray(s.spirits)||!Array.isArray(s.relations))return false;
   if(!validCase24(s)||!validCalendar(s)||!validWorldRegistry(s)||!validContracts(s)||!validXArchives(s)||!validIdentityCase(s)||!validPostwar(s)||!validFinale(s)||!validHungry(s)||!validCityCrisis(s)||!validMirror(s)||!validRegional(s)||!validReunion(s)||!validDual(s)||!validVillage(s)||!validSocial(s)||!validMall(s)||!validDachang(s)||!validSchool(s)||!validDoorCase(s)||!validInvestigation(s)||!validEvolution(s))return false;
   if (s && (Object.hasOwn(s, 'pressure') || Object.hasOwn(s, 'ghost') || Object.hasOwn(s, 'totalRevival'))) return false;
-  if (!s || !validSpirits(s, events) || !validBus(s)||!validCity(s)||!validAdvanced(s)||!validV1(s)||s.contentVersion!==undefined&&s.contentVersion!==1 || !validChapter(s.chapter) || !validJourney(s.journey)||!validSystems(s)||!validCombat(s) || s.version !== VERSION || !backgrounds.includes(s.background) || typeof s.name !== 'string' || s.name.length > 24 ||
+  if (!s || !validSpirits(s, events) || !validBus(s)||!validCity(s)||!validAdvanced(s)||!validV1(s)||s.contentVersion!==undefined&&s.contentVersion!==1&&s.contentVersion!==FUTURE_CONTENT_VERSION&&s.contentVersion!==CANON_RESCUE_VERSION&&!s.resourcesR || !validChapter(s.chapter) || !validJourney(s.journey)||!validSystems(s)||!validCombat(s) || s.version !== VERSION || !backgrounds.includes(s.background) || typeof s.name !== 'string' || s.name.length > 24 ||
       !Number.isInteger(s.seed) || s.seed < 0 || s.seed > 4294967295 ||
       !['hub', ...Object.keys(events)].includes(s.scene) || !['异常', '调查', '规律暴露', '限制', '处理'].includes(s.phase) || typeof s.crisis !== 'boolean') return false;
   for (const [key, max] of Object.entries({ life: 100, energy: 3, bags: 2, ward: 1, tick: 1e9, revision: 1e9 }))

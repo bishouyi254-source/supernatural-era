@@ -1,0 +1,861 @@
+{
+  "schema_version": 1,
+  "project_id": "supernatural-era-phase-05",
+  "status": "technical-candidate-awaiting-user",
+  "approved_source_pages": [
+    "lobby",
+    "route",
+    "combat",
+    "build"
+  ],
+  "families": {
+    "panel": {
+      "states": [
+        "default",
+        "selected",
+        "disabled"
+      ],
+      "slice": [
+        18,
+        18,
+        18,
+        18
+      ]
+    },
+    "primary": {
+      "states": [
+        "default",
+        "hover",
+        "pressed",
+        "disabled"
+      ],
+      "slice": [
+        18,
+        18,
+        18,
+        18
+      ]
+    },
+    "secondary": {
+      "states": [
+        "default",
+        "hover",
+        "pressed",
+        "selected",
+        "disabled"
+      ],
+      "slice": [
+        18,
+        18,
+        18,
+        18
+      ]
+    },
+    "card": {
+      "states": [
+        "default",
+        "selected",
+        "locked",
+        "cooldown",
+        "disabled"
+      ],
+      "slice": null
+    },
+    "node": {
+      "states": [
+        "current",
+        "selected",
+        "available",
+        "future",
+        "complete",
+        "disabled",
+        "locked"
+      ],
+      "slice": null
+    },
+    "route-line": {
+      "states": [
+        "selected",
+        "available",
+        "future",
+        "complete",
+        "disabled"
+      ],
+      "slice": null
+    },
+    "meter": {
+      "states": [
+        "track",
+        "body",
+        "energy",
+        "burden",
+        "revival"
+      ],
+      "slice": [
+        4,
+        4,
+        4,
+        4
+      ]
+    }
+  },
+  "text_policy": "all runtime text/data separate; static brand logo sole intentional text-bearing asset; reference and preview images never runtime assets",
+  "components": [
+    {
+      "id": "lobby-background",
+      "screen": "lobby",
+      "purpose": "独立背景",
+      "frame_family": null,
+      "icons": [],
+      "runtime_text": false,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "asset_id": "lobby-background-v1",
+      "authority_source": "Existing app.js lobby routing; engine state/available()/act(); no new entry or resource"
+    },
+    {
+      "id": "route-background",
+      "screen": "route",
+      "purpose": "独立背景",
+      "frame_family": null,
+      "icons": [],
+      "runtime_text": false,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "asset_id": "route-background-v1",
+      "authority_source": "raid.js / raid-view; current v0.24.9 sequential legal actions; graph positions/types are future design only"
+    },
+    {
+      "id": "combat-background",
+      "screen": "combat",
+      "purpose": "独立背景",
+      "frame_family": null,
+      "icons": [],
+      "runtime_text": false,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "asset_id": "combat-background-v1",
+      "authority_source": "combat-stage4-ui.js / buildRealCombatData / mountCombatUI; legal action list and callbacks"
+    },
+    {
+      "id": "build-background",
+      "screen": "build",
+      "purpose": "独立背景",
+      "frame_family": null,
+      "icons": [],
+      "runtime_text": false,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "asset_id": "lobby-background-v1",
+      "authority_source": "rpg-workshop.js / spirits state; held instances, activated IDs, legal actions; display slots != spiritSlotLimit"
+    },
+    {
+      "id": "lobby-logo",
+      "screen": "lobby",
+      "purpose": "游戏品牌静态文字",
+      "frame_family": null,
+      "icons": [],
+      "runtime_text": false,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "asset_id": "game-logo-v1",
+      "authority_source": "Existing app.js lobby routing; engine state/available()/act(); no new entry or resource"
+    },
+    {
+      "id": "lobby-hero",
+      "screen": "lobby",
+      "purpose": "普通人立绘",
+      "frame_family": null,
+      "icons": [],
+      "runtime_text": false,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "asset_id": "hero-standing-v1",
+      "authority_source": "Existing app.js lobby routing; engine state/available()/act(); no new entry or resource"
+    },
+    {
+      "id": "shared-avatar",
+      "screen": "shared",
+      "purpose": "共用人物头像",
+      "frame_family": null,
+      "icons": [],
+      "runtime_text": false,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "asset_id": "hero-avatar-v1",
+      "authority_source": "shared presentation only; existing navigation, status and accessibility; no new state authority"
+    },
+    {
+      "id": "lobby-status",
+      "screen": "lobby",
+      "purpose": "角色状态面板",
+      "frame_family": "panel",
+      "icons": [
+        "body",
+        "energy",
+        "burden"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "engine character body/energy and actual host burden; display only"
+    },
+    {
+      "id": "lobby-possession",
+      "screen": "lobby",
+      "purpose": "当前驾驭状态",
+      "frame_family": "panel",
+      "icons": [
+        "ghost"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "s.spirits/activeIds; no ghost inferred from art"
+    },
+    {
+      "id": "lobby-profile-button",
+      "screen": "lobby",
+      "purpose": "角色档案",
+      "frame_family": "secondary",
+      "icons": [
+        "document"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "Existing app.js lobby routing; engine state/available()/act(); no new entry or resource"
+    },
+    {
+      "id": "lobby-build-button",
+      "screen": "lobby",
+      "purpose": "厉鬼构筑",
+      "frame_family": "secondary",
+      "icons": [
+        "puzzle"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "Existing app.js lobby routing; engine state/available()/act(); no new entry or resource"
+    },
+    {
+      "id": "lobby-bag-button",
+      "screen": "lobby",
+      "purpose": "背包物资",
+      "frame_family": "secondary",
+      "icons": [
+        "bag"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "Existing app.js lobby routing; engine state/available()/act(); no new entry or resource"
+    },
+    {
+      "id": "lobby-codex-button",
+      "screen": "lobby",
+      "purpose": "厉鬼图鉴",
+      "frame_family": "secondary",
+      "icons": [
+        "book"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "Existing app.js lobby routing; engine state/available()/act(); no new entry or resource"
+    },
+    {
+      "id": "lobby-map-button",
+      "screen": "lobby",
+      "purpose": "世界地图",
+      "frame_family": "secondary",
+      "icons": [
+        "map"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "Existing app.js lobby routing; engine state/available()/act(); no new entry or resource"
+    },
+    {
+      "id": "lobby-start-button",
+      "screen": "lobby",
+      "purpose": "开始挑战",
+      "frame_family": "primary",
+      "icons": [
+        "arrow"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "existing raid readiness and legal raid:start; branching demo not a runtime grant"
+    },
+    {
+      "id": "route-position-node",
+      "screen": "route",
+      "purpose": "节点类别仅视觉",
+      "frame_family": "node",
+      "icons": [
+        "person"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "raid.js / raid-view; current v0.24.9 sequential legal actions; graph positions/types are future design only",
+      "overlay_policy": "locked adds icon-lock-default-v1 and explicit lock; completed adds icon-check-default-v1 and status text; no availability inferred from color"
+    },
+    {
+      "id": "route-encounter-node",
+      "screen": "route",
+      "purpose": "节点类别仅视觉",
+      "frame_family": "node",
+      "icons": [
+        "encounter"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "raid.js / raid-view; current v0.24.9 sequential legal actions; graph positions/types are future design only",
+      "overlay_policy": "locked adds icon-lock-default-v1 and explicit lock; completed adds icon-check-default-v1 and status text; no availability inferred from color"
+    },
+    {
+      "id": "route-event-node",
+      "screen": "route",
+      "purpose": "节点类别仅视觉",
+      "frame_family": "node",
+      "icons": [
+        "event"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "raid.js / raid-view; current v0.24.9 sequential legal actions; graph positions/types are future design only",
+      "overlay_policy": "locked adds icon-lock-default-v1 and explicit lock; completed adds icon-check-default-v1 and status text; no availability inferred from color"
+    },
+    {
+      "id": "route-supply-node",
+      "screen": "route",
+      "purpose": "节点类别仅视觉",
+      "frame_family": "node",
+      "icons": [
+        "supply"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "raid.js / raid-view; current v0.24.9 sequential legal actions; graph positions/types are future design only",
+      "overlay_policy": "locked adds icon-lock-default-v1 and explicit lock; completed adds icon-check-default-v1 and status text; no availability inferred from color"
+    },
+    {
+      "id": "route-rest-node",
+      "screen": "route",
+      "purpose": "节点类别仅视觉",
+      "frame_family": "node",
+      "icons": [
+        "rest"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "raid.js / raid-view; current v0.24.9 sequential legal actions; graph positions/types are future design only",
+      "overlay_policy": "locked adds icon-lock-default-v1 and explicit lock; completed adds icon-check-default-v1 and status text; no availability inferred from color"
+    },
+    {
+      "id": "route-elite-node",
+      "screen": "route",
+      "purpose": "节点类别仅视觉",
+      "frame_family": "node",
+      "icons": [
+        "elite"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "raid.js / raid-view; current v0.24.9 sequential legal actions; graph positions/types are future design only",
+      "overlay_policy": "locked adds icon-lock-default-v1 and explicit lock; completed adds icon-check-default-v1 and status text; no availability inferred from color"
+    },
+    {
+      "id": "route-source-node",
+      "screen": "route",
+      "purpose": "节点类别仅视觉",
+      "frame_family": "node",
+      "icons": [
+        "source"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "raid.js / raid-view; current v0.24.9 sequential legal actions; graph positions/types are future design only",
+      "overlay_policy": "locked adds icon-lock-default-v1 and explicit lock; completed adds icon-check-default-v1 and status text; no availability inferred from color"
+    },
+    {
+      "id": "route-connector",
+      "screen": "route",
+      "purpose": "按图节点坐标动态连接",
+      "frame_family": "route-line",
+      "icons": [],
+      "runtime_text": false,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "dynamic_geometry": true,
+      "authority_source": "raid.js / raid-view; current v0.24.9 sequential legal actions; graph positions/types are future design only",
+      "state_assets": {
+        "available": "route-line-available-v1",
+        "complete": "route-line-complete-v1",
+        "disabled": "route-line-disabled-v1",
+        "future": "route-line-future-v2",
+        "selected": "route-line-selected-v1"
+      },
+      "overlay_policy": "complete = actual completion badge/text; future locked = actual lock glyph; direction geometry from view"
+    },
+    {
+      "id": "route-node-detail",
+      "screen": "route",
+      "purpose": "节点风险和要求",
+      "frame_family": "panel",
+      "icons": [],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "raid.js / raid-view; current v0.24.9 sequential legal actions; graph positions/types are future design only"
+    },
+    {
+      "id": "route-retreat",
+      "screen": "route",
+      "purpose": "合法撤离",
+      "frame_family": "secondary",
+      "icons": [
+        "door"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "raid.js / raid-view; current v0.24.9 sequential legal actions; graph positions/types are future design only; available()/act() only"
+    },
+    {
+      "id": "route-confirm",
+      "screen": "route",
+      "purpose": "确认合法路线",
+      "frame_family": "primary",
+      "icons": [
+        "arrow"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "raid.js / raid-view; current v0.24.9 sequential legal actions; graph positions/types are future design only; available()/act() only"
+    },
+    {
+      "id": "shared-settings",
+      "screen": "shared",
+      "purpose": "设置及返回",
+      "frame_family": "secondary",
+      "icons": [
+        "gear",
+        "back"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "shared presentation only; existing navigation, status and accessibility; no new state authority"
+    },
+    {
+      "id": "combat-player",
+      "screen": "combat",
+      "purpose": "非Q版战斗立绘",
+      "frame_family": null,
+      "icons": [],
+      "runtime_text": false,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "asset_id": "hero-battle-v1",
+      "authority_source": "combat-stage4-ui.js / buildRealCombatData / mountCombatUI; legal action list and callbacks"
+    },
+    {
+      "id": "combat-anomaly",
+      "screen": "combat",
+      "purpose": "可替换未识别异常图示",
+      "frame_family": null,
+      "icons": [],
+      "runtime_text": false,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "asset_id": "unidentified-anomaly-v1",
+      "authority_source": "combat-stage4-ui.js / buildRealCombatData / mountCombatUI; legal action list and callbacks"
+    },
+    {
+      "id": "combat-state",
+      "screen": "combat",
+      "purpose": "标题、阶段、源头行动窗口",
+      "frame_family": "panel",
+      "icons": [],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "combat-stage4-ui.js / buildRealCombatData / mountCombatUI; legal action list and callbacks"
+    },
+    {
+      "id": "combat-player-hud",
+      "screen": "combat",
+      "purpose": "身体/能量/宿主负荷和逐鬼记录",
+      "frame_family": "panel",
+      "icons": [
+        "body",
+        "energy",
+        "burden"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "combat-stage4-ui.js / buildRealCombatData / mountCombatUI; legal action list and callbacks"
+    },
+    {
+      "id": "combat-ghost-hud",
+      "screen": "combat",
+      "purpose": "规则目标状态",
+      "frame_family": "panel",
+      "icons": [
+        "ghost"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "combat-stage4-ui.js / buildRealCombatData / mountCombatUI; legal action list and callbacks; sourceGauge/action window is not enemy HP"
+    },
+    {
+      "id": "combat-skill-card",
+      "screen": "combat",
+      "purpose": "动态技能卡",
+      "frame_family": "card",
+      "icons": [],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "combat-stage4-ui.js / buildRealCombatData / mountCombatUI; legal action list and callbacks",
+      "overlay_policy": "cooldown/locked/disabled text and legal state are required; never infer from art"
+    },
+    {
+      "id": "combat-skill-detail",
+      "screen": "combat",
+      "purpose": "技能条件与实际代价",
+      "frame_family": "panel",
+      "icons": [],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "combat-stage4-ui.js / buildRealCombatData / mountCombatUI; legal action list and callbacks"
+    },
+    {
+      "id": "combat-revival",
+      "screen": "combat",
+      "purpose": "逐鬼独立复苏",
+      "frame_family": "meter",
+      "icons": [],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "combat-stage4-ui.js / buildRealCombatData / mountCombatUI; legal action list and callbacks; per real ghost revival, never fabricated slots"
+    },
+    {
+      "id": "combat-feedback",
+      "screen": "combat",
+      "purpose": "行动/压制反馈独立层",
+      "frame_family": null,
+      "icons": [],
+      "runtime_text": false,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "asset_ids": [
+        "effect-action-line-v1",
+        "effect-suppression-ring-v1"
+      ],
+      "layers": [
+        {
+          "asset_id": "effect-action-line-v1",
+          "rule": "neutral pre-action directional indicator; never success"
+        },
+        {
+          "asset_id": "effect-suppression-ring-v1",
+          "rule": "confirmed legal resolution receipt only; no premature success"
+        }
+      ],
+      "authority_source": "combat-stage4-ui.js / buildRealCombatData / mountCombatUI; legal action list and callbacks; separate neutral direction and confirmed result"
+    },
+    {
+      "id": "combat-filter",
+      "screen": "combat",
+      "purpose": "筛选",
+      "frame_family": "secondary",
+      "icons": [
+        "filter"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "combat-stage4-ui.js / buildRealCombatData / mountCombatUI; legal action list and callbacks"
+    },
+    {
+      "id": "combat-ordinary",
+      "screen": "combat",
+      "purpose": "普通行动",
+      "frame_family": "secondary",
+      "icons": [
+        "person"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "combat-stage4-ui.js / buildRealCombatData / mountCombatUI; legal action list and callbacks"
+    },
+    {
+      "id": "combat-rules",
+      "screen": "combat",
+      "purpose": "查看规律",
+      "frame_family": "secondary",
+      "icons": [
+        "book"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "combat-stage4-ui.js / buildRealCombatData / mountCombatUI; legal action list and callbacks"
+    },
+    {
+      "id": "combat-items",
+      "screen": "combat",
+      "purpose": "物品",
+      "frame_family": "secondary",
+      "icons": [
+        "bag"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "combat-stage4-ui.js / buildRealCombatData / mountCombatUI; legal action list and callbacks"
+    },
+    {
+      "id": "combat-retreat",
+      "screen": "combat",
+      "purpose": "撤离",
+      "frame_family": "secondary",
+      "icons": [
+        "door"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "combat-stage4-ui.js / buildRealCombatData / mountCombatUI; legal action list and callbacks"
+    },
+    {
+      "id": "combat-execute",
+      "screen": "combat",
+      "purpose": "执行行动",
+      "frame_family": "primary",
+      "icons": [
+        "arrow"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "combat-stage4-ui.js / buildRealCombatData / mountCombatUI; legal action list and callbacks"
+    },
+    {
+      "id": "build-hero",
+      "screen": "build",
+      "purpose": "复用同一立绘",
+      "frame_family": null,
+      "icons": [],
+      "runtime_text": false,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "asset_id": "hero-standing-v1",
+      "authority_source": "rpg-workshop.js / spirits state; held instances, activated IDs, legal actions; display slots != spiritSlotLimit"
+    },
+    {
+      "id": "build-overview",
+      "screen": "build",
+      "purpose": "构筑总览和展示节点",
+      "frame_family": "node",
+      "icons": [],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "rpg-workshop.js / spirits state; held instances, activated IDs, legal actions; display slots != spiritSlotLimit; presentation only, relations from real state; never grant ghost or capacity",
+      "overlay_policy": "locked adds icon-lock-default-v1 and explicit lock; completed adds icon-check-default-v1 and status text; no availability inferred from color"
+    },
+    {
+      "id": "build-core",
+      "screen": "build",
+      "purpose": "核心鬼展示",
+      "frame_family": "node",
+      "icons": [
+        "source"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "rpg-workshop.js / spirits state; held instances, activated IDs, legal actions; display slots != spiritSlotLimit; presentation only, relations from real state; never grant ghost or capacity",
+      "overlay_policy": "locked adds icon-lock-default-v1 and explicit lock; completed adds icon-check-default-v1 and status text; no availability inferred from color"
+    },
+    {
+      "id": "build-relation",
+      "screen": "build",
+      "purpose": "有记录相容连线",
+      "frame_family": "route-line",
+      "icons": [],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "dynamic_geometry": true,
+      "authority_source": "rpg-workshop.js / spirits state; held instances, activated IDs, legal actions; display slots != spiritSlotLimit; presentation only, relations from real state; never grant ghost or capacity"
+    },
+    {
+      "id": "build-detail",
+      "screen": "build",
+      "purpose": "选中实例能力、代价及相容关系",
+      "frame_family": "panel",
+      "icons": [],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "rpg-workshop.js / spirits state; held instances, activated IDs, legal actions; display slots != spiritSlotLimit"
+    },
+    {
+      "id": "build-revival-meter",
+      "screen": "build",
+      "purpose": "各鬼独立复苏",
+      "frame_family": "meter",
+      "icons": [],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "rpg-workshop.js / spirits state; held instances, activated IDs, legal actions; display slots != spiritSlotLimit; independent real ghost revival, read only"
+    },
+    {
+      "id": "build-instance-card",
+      "screen": "build",
+      "purpose": "持有实例卡",
+      "frame_family": "card",
+      "icons": [],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "rpg-workshop.js / spirits state; held instances, activated IDs, legal actions; display slots != spiritSlotLimit; instance vs puzzle vs codex are separate collections",
+      "overlay_policy": "cooldown/locked/disabled text and legal state are required; never infer from art"
+    },
+    {
+      "id": "build-puzzle-card",
+      "screen": "build",
+      "purpose": "实际拼图收藏卡",
+      "frame_family": "card",
+      "icons": [
+        "puzzle"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "rpg-workshop.js / spirits state; held instances, activated IDs, legal actions; display slots != spiritSlotLimit; instance vs puzzle vs codex are separate collections",
+      "overlay_policy": "cooldown/locked/disabled text and legal state are required; never infer from art"
+    },
+    {
+      "id": "build-tab",
+      "screen": "build",
+      "purpose": "工坊导航",
+      "frame_family": "secondary",
+      "icons": [],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "rpg-workshop.js / spirits state; held instances, activated IDs, legal actions; display slots != spiritSlotLimit"
+    },
+    {
+      "id": "build-cassette-art",
+      "screen": "build",
+      "purpose": "已有原创媒介示例",
+      "frame_family": null,
+      "icons": [],
+      "runtime_text": false,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "asset_id": "cassette-art-v1",
+      "authority_source": "rpg-workshop.js / spirits state; held instances, activated IDs, legal actions; display slots != spiritSlotLimit; example artwork never opens 009-014 gate"
+    },
+    {
+      "id": "build-echo-art",
+      "screen": "build",
+      "purpose": "已有原创媒介示例",
+      "frame_family": null,
+      "icons": [],
+      "runtime_text": false,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "asset_id": "echo-phone-art-v1",
+      "authority_source": "rpg-workshop.js / spirits state; held instances, activated IDs, legal actions; display slots != spiritSlotLimit; example artwork never opens 009-014 gate"
+    },
+    {
+      "id": "build-equip",
+      "screen": "build",
+      "purpose": "装配",
+      "frame_family": "secondary",
+      "icons": [
+        "puzzle"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "rpg-workshop.js / spirits state; held instances, activated IDs, legal actions; display slots != spiritSlotLimit"
+    },
+    {
+      "id": "build-swap",
+      "screen": "build",
+      "purpose": "更换",
+      "frame_family": "secondary",
+      "icons": [
+        "swap"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "rpg-workshop.js / spirits state; held instances, activated IDs, legal actions; display slots != spiritSlotLimit"
+    },
+    {
+      "id": "build-compat",
+      "screen": "build",
+      "purpose": "相容",
+      "frame_family": "secondary",
+      "icons": [
+        "sync"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "rpg-workshop.js / spirits state; held instances, activated IDs, legal actions; display slots != spiritSlotLimit"
+    },
+    {
+      "id": "build-revival-action",
+      "screen": "build",
+      "purpose": "复苏",
+      "frame_family": "secondary",
+      "icons": [
+        "revival"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "rpg-workshop.js / spirits state; held instances, activated IDs, legal actions; display slots != spiritSlotLimit; existing legal action only, not meter click"
+    },
+    {
+      "id": "build-develop",
+      "screen": "build",
+      "purpose": "开发树",
+      "frame_family": "secondary",
+      "icons": [
+        "tree"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "rpg-workshop.js / spirits state; held instances, activated IDs, legal actions; display slots != spiritSlotLimit"
+    },
+    {
+      "id": "build-return",
+      "screen": "build",
+      "purpose": "返回行动",
+      "frame_family": "primary",
+      "icons": [
+        "arrow"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "rpg-workshop.js / spirits state; held instances, activated IDs, legal actions; display slots != spiritSlotLimit"
+    },
+    {
+      "id": "shared-crisis",
+      "screen": "shared",
+      "purpose": "危机与危险提示",
+      "frame_family": "panel",
+      "icons": [
+        "warning"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "shared presentation only; existing navigation, status and accessibility; no new state authority"
+    },
+    {
+      "id": "shared-resource-meter",
+      "screen": "shared",
+      "purpose": "真实资源条",
+      "frame_family": "meter",
+      "icons": [],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "shared presentation only; existing navigation, status and accessibility; no new state authority"
+    },
+    {
+      "id": "shared-dialog",
+      "screen": "shared",
+      "purpose": "弹窗",
+      "frame_family": "panel",
+      "icons": [],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "shared presentation only; existing navigation, status and accessibility; no new state authority"
+    },
+    {
+      "id": "shared-lock",
+      "screen": "shared",
+      "purpose": "锁定条件",
+      "frame_family": "card",
+      "icons": [
+        "lock"
+      ],
+      "runtime_text": true,
+      "dynamic_state_source": "engine/view projections; no asset grants actions or ownership",
+      "authority_source": "shared presentation only; existing navigation, status and accessibility; no new state authority",
+      "overlay_policy": "cooldown/locked/disabled text and legal state are required; never infer from art"
+    }
+  ]
+}

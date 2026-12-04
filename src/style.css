@@ -5,7 +5,7 @@
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto;animation:none;transition:none}}
 
 /* 用户2026-10-06圈选规范：书法字、血痕泼墨面板、底部角色式导航。 */
-@font-face{font-family:'Era Brush';src:url('../assets/fonts/MaShanZheng-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Era Brush';src:url('../assets/fonts/MaShanZheng-Regular.woff2') format('woff2'),url('../assets/fonts/MaShanZheng-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
 :root{--display-font:'Era Brush','STXingkai','KaiTi',serif;--panel-art:url('../assets/ink-panel.svg')}
 h1,h2,h3,h4,.view-heading,.identity strong,.game-title>p,.game-title small,.chapter-cover>p:first-of-type,.locked-chapters p,button,.file{font-family:var(--display-font);font-weight:400}
 h2{font-size:30px}h3{font-size:24px}h4{font-size:21px}
